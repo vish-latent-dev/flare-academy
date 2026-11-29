@@ -6,7 +6,7 @@ Phoenix AI is a free AI-fluency learning portal for high school students in grad
 
 ## Status
 
-The skeleton is built: all 8 pages, the navigation with the progress display, the design system, saving, XP and module addresses. Lessons, quizzes, activities and Ember's art come next; `documentation/team-tasks.md` says who builds what. Nothing counts as finished until `documentation/competition-checklist.md` says so.
+The Monday version works end to end: all 8 pages, the Aha Arc lesson player, five Try-it engines, Module 1 (three lessons, the Training Lab and the quiz), lesson 1 of Modules 2 to 5, Ember's art and behavior, the home warm-up, the Toolkit and the References page. All lesson text, questions and sources are first drafts marked DRAFT that the team rewrites and checks. Nothing counts as finished until `documentation/competition-checklist.md` says so.
 
 ## Open it on your computer
 
@@ -19,17 +19,15 @@ The skeleton is built: all 8 pages, the navigation with the progress display, th
 | Path | What's in it | Built in |
 |---|---|---|
 | `index.html`, `learn.html`, `module.html`, `toolkit.html`, `progress.html`, `references.html`, `help.html`, `404.html` | The pages | Built |
-| `css/styles.css` | The design system: colors, type, layouts, the sky | Built (Member A refines) |
-| `css/phoenix.css` | Ember's animations | Stage 5 |
+| `css/styles.css`, `css/lesson.css` | The design system, the sky, and the look of lessons, engines, quiz and Training Lab | Built (Member A refines) |
+| `css/phoenix.css`, `js/ember-art.js` | Ember's art (5 stages, 5 feathers) and poses | Built (Member A refines) |
 | `js/config.js` | Site name, tagline and team ID, in one place | Built |
-| `js/curriculum.js` | Modules and lesson titles (full lesson content comes in Stage 2) | Started |
-| `js/questions.js`, `js/sources.js` | Quiz questions and sources | Stages 3 and 6 |
+| `js/curriculum.js`, `js/questions.js`, `js/sources.js` | Lessons, Training Lab, warm-up, Toolkit, quiz questions and sources | Monday content drafted (DRAFT) |
 | `js/storage.js`, `js/progress.js` | Saving progress; XP, badges and Ember's stage | Built |
-| `js/app.js` | Navigation, progress display, settings and footer on every page | Built |
-| `js/hub.js`, `js/progress-page.js` | The learning path, the next step and the Progress page | Built |
-| `js/lesson-player.js` | Module pages: addresses, step list, Previous and Next (the Aha Arc cards come in Stage 2) | Started |
-| `js/tryit.js`, `js/quiz.js`, `js/activities.js`, `js/phoenix.js` | Try-it engines, quizzes, activities, Ember's behavior | Stages 2 to 5 |
-| `assets/` | Ember (a placeholder for now) and the lesson diagrams | Started |
+| `js/app.js`, `js/hub.js`, `js/progress-page.js`, `js/info-pages.js` | Navigation and progress display, learning path, warm-up, Progress, Toolkit and References | Built |
+| `js/lesson-player.js`, `js/tryit.js` | The Aha Arc lesson cards and the five Try-it engines | Built |
+| `js/quiz.js`, `js/activities.js`, `js/phoenix.js` | Quizzes, the Training Lab, Ember's behavior | Built (other modules' activities and quizzes: State) |
+| `assets/` | Ember's still image, the placeholder and the lesson 1.1 diagram | Started |
 | `documents/` | The two required PDFs for the References page | Before submission |
 | `documentation/` | Lesson design, logs, registers and checklists | Ongoing |
 

@@ -34,8 +34,8 @@ function createEmber(fixedStage) {
   if (typeof createEmberSvg === "function") {
     wrapper.append(createEmberSvg());
   } else {
-    const image = document.createElement("img");   // stand-in until the art file loads
-    image.src = "assets/ember-placeholder.svg";
+    const image = document.createElement("img");   // a still Ember, used only if js/ember-art.js fails to load
+    image.src = "assets/phoenix.svg";
     image.alt = "";
     wrapper.append(image);
   }

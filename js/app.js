@@ -11,7 +11,7 @@ const NAV_LINKS = [
   { page: "help", label: "Help", href: "help.html" }
 ];
 
-const EMBER_IMAGE = "assets/ember-placeholder.svg";  // swap for assets/phoenix.svg when Ember's art is ready
+const EMBER_IMAGE = "assets/phoenix.svg";  // a still Ember, used only if js/ember-art.js fails to load
 
 const SETTINGS_LIST = [
   { name: "tips", label: "Ember's tips", help: "Ember offers at most one tip per page." },
@@ -148,10 +148,11 @@ function buildProgressHud() {
   const hud = makeElement("a", "hud");
   hud.id = "progress-hud";
   hud.href = "progress.html";
+  hud.setAttribute("aria-label", "Your progress: Ember is a " + stage.name + ", " + getXP(state) + " XP, " + feathers + " of 5 feathers, " + ahaCards + " of 15 Aha cards");
 
   const text = makeElement("span", "hud-text");
-  const stageLine = makeElement("span", "hud-stage", stage.name + " ");
-  stageLine.append(makeElement("span", "hud-xp", getXP(state) + " XP"));
+  const stageLine = makeElement("span", "hud-stage");
+  stageLine.append(makeElement("span", "hud-stage-name", stage.name + " "), makeElement("span", "hud-xp", getXP(state) + " XP"));
 
   const meter = makeElement("span", "meter");
   meter.setAttribute("role", "progressbar");

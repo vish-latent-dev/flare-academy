@@ -286,7 +286,9 @@ button.nav-link { width: 100%; border: 0; background: transparent; font: inherit
   .site-header[data-menu-open="true"] .site-nav { display: block; }
   .site-nav ul { flex-direction: column; }
   .hud-counts, .hud .meter { display: none; }
-  .brand-mark { display: none; }  /* the progress display already shows Ember */
+  .site-header .brand-mark { display: none; }  /* the progress display already shows Ember */
+  .site-header .hud { min-width: 0; gap: 0.4rem; padding: 0.3rem 0.4rem; }
+  .hud-stage-name { display: none; }           /* phones show Ember and XP; the full text is in the link's label */
   .hud-ember { width: 32px; height: 32px; }
   .header-tools .settings-button { display: none; }  /* Settings moves into the menu on phones */
   .nav-settings { display: block; }
