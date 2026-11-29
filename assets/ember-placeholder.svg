@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- Placeholder for Ember. Member A replaces this with the original phoenix
+       art in assets/phoenix.svg (separate body, wings, eyes, crest and tail). -->
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="62%" r="50%">
+      <stop offset="0" stop-color="#F5B301" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#F5B301" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="flame" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F97316"/>
+      <stop offset="1" stop-color="#DC2626"/>
+    </linearGradient>
+  </defs>
+  <circle cx="60" cy="68" r="52" fill="url(#glow)"/>
+  <path d="M60 12 C72 34 92 48 92 74 A32 32 0 0 1 28 74 C28 54 42 46 49 28 C54 40 58 40 60 12 Z" fill="url(#flame)"/>
+  <path d="M60 52 C70 62 80 70 80 84 A20 20 0 0 1 40 84 C40 70 50 62 60 52 Z" fill="#F5B301"/>
+  <circle cx="51" cy="76" r="5" fill="#0B1F44"/>
+  <circle cx="69" cy="76" r="5" fill="#0B1F44"/>
+  <circle cx="52.6" cy="74.4" r="1.7" fill="#FFFFFF"/>
+  <circle cx="70.6" cy="74.4" r="1.7" fill="#FFFFFF"/>
+  <path d="M56 84 L64 84 L60 90 Z" fill="#9A3412"/>
+</svg>

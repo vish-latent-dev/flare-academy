@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Learning Hub | Phoenix AI</title>
+  <meta name="description" content="All five Phoenix AI modules, your progress in each, and your next step.">
+  <link rel="icon" href="assets/ember-placeholder.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/config.js" defer></script>
+  <script src="js/curriculum.js" defer></script>
+  <script src="js/storage.js" defer></script>
+  <script src="js/progress.js" defer></script>
+  <script src="js/app.js" defer></script>
+  <script src="js/hub.js" defer></script>
+</head>
+<body data-page="learn">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header" id="site-header"></header>
+
+  <main class="site-main" id="main" tabindex="-1">
+    <section class="sky page-head" aria-labelledby="page-title">
+      <h1 id="page-title">Learning Hub</h1>
+      <p>Five modules, each with three lessons, an activity and a quiz. All of them are open; Module 1 makes the rest easier.</p>
+    </section>
+
+    <div class="content">
+      <section class="panel next-step" id="next-step" aria-label="Your next step"></section>
+
+      <section aria-labelledby="path-title">
+        <h2 id="path-title">All modules</h2>
+        <div id="module-path"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer" id="site-footer"></footer>
+  <div class="toast-region" id="toast-region" aria-live="polite"></div>
+  <noscript><p class="notice">Phoenix AI needs JavaScript for lessons and saved progress.</p></noscript>
+</body>
+</html>

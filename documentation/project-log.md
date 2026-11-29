@@ -13,3 +13,4 @@ A dated record of real work on Phoenix AI. It shows judges how the site was made
 |---|---|---|---|
 | 2026-11-29 | Member C | Turned the team's brief into a context document, requirements document (PRD) and lesson drafts, using a Claude project. These planning files stay private because they contain names. | Yes, AI-use log #2 |
 | 2026-11-29 | Member C | Created this repository with Claude Code, checked the plan against the official rating form, and chose the lesson design (the Aha Arc) that Claude Code proposed. | Yes, AI-use log #3 |
+| 2026-11-29 | Member C | Had Claude Code build the site's skeleton (all pages, navigation, saving, XP, the design system) and split the next tasks between Members A and B. | Yes, AI-use log #4 |
