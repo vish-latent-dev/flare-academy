@@ -127,6 +127,92 @@ Order matters: each file uses things the files before it made.
 | `renderNotFound` | Shows a friendly message for a link to a module that doesn't exist. |
 | `startModulePage` | Checks the address, then draws the module page. |
 
+## How a lesson plays (the Aha Arc)
+
+1. `startModulePage` reads the address and sees a lesson with full content, so it calls `playLesson`.
+2. `buildArcFrame` draws the progress bar (Ember rides it), the card area and the Back and Continue buttons.
+3. `showCard` draws one of the 8 cards. Continue stays off until `canContinue` says the card's task is done, and the hint says why.
+4. The Try it card calls `renderTryIt`, which picks one of the five engines in `tryit.js`.
+5. Every answer calls `handleAnswer`: Ember reacts, and the flame combo grows or quietly resets.
+6. Complete Lesson calls `completeLesson`: `recordLessonComplete` saves it once, the toast shows "+10 XP", `celebrateNewProgress` plays any new feather or growth, and `showLessonComplete` shows the results.
+
+## lesson-player.js (lesson parts)
+
+| Function | What it does |
+|---|---|
+| `hasLessonContent` | Checks a lesson has everything the 8 cards need. |
+| `loadLessonMemory` / `saveLessonMemory` | Remember the card, bet and answers for this tab, so a refresh returns to the same card. |
+| `playLesson` | Starts a lesson. |
+| `buildArcFrame` | Draws the progress bar, card area and controls. |
+| `continueOnEnter` | Lets Enter press Continue. |
+| `showCard` / `buildCard` / `getCardTitle` | Draw one card and its heading. |
+| `updateBar` | Moves the progress bar and Ember along it. |
+| `canContinue` / `updateControls` | Turn Continue on only when the card's task is done, and explain why when it's off. |
+| `handleAnswer` / `updateCombo` | Make Ember react and track the flame combo. |
+| `buildBetCard` … `buildFinishCard` | Build each of the 8 cards. |
+| `buildQuickCheck` | Builds a quick check where a wrong answer explains why and allows another try. |
+| `toggleWholeView` / `showWholeLesson` | Switch to seeing every card on one page. |
+| `completeLesson` / `showLessonComplete` | Save the finished lesson and show the results. |
+| `refreshStepNavigator` | Redraws the step list after something is finished. |
+
+## tryit.js
+
+| Function | What it does |
+|---|---|
+| `renderTryIt` | Picks the right engine for a lesson's Try it. |
+| `buildEngineFrame` / `setFeedback` / `setAction` / `finishEngine` | The parts every engine shares: instructions, label, feedback, Next button, summary. |
+| `renderPickReveal` | Pick an option, then see the odds or best answer and why. |
+| `buildOddsChart` | Draws a bar for each word's odds. |
+| `applyCreativity` / `pickByOdds` / `buildCreativityLab` | The Creativity slider: flattens the odds, then picks a word using them as chances. |
+| `renderCompare` | Two versions side by side; pick one, see why. |
+| `renderTapSentence` | Tap the false or unsupported sentence. |
+| `renderSort` / `buildPermissionCard` | Sort cards into bins; the privacy lesson shows them as app permission requests. |
+| `renderBuild` | Build a prompt one part at a time; each part peels off one thing the AI had to guess. |
+
+## quiz.js
+
+| Function | What it does |
+|---|---|
+| `shuffle` | Puts a copy of a list in random order. |
+| `drawQuiz` | Picks 5 questions: one from each lesson, then 2 more. |
+| `loadAttempt` / `saveAttempt` / `clearAttempt` | Keep an attempt through a refresh, and clear it after submitting. |
+| `renderQuiz` / `showQuizStart` / `startAttempt` | Start screen, then a fresh draw. |
+| `showQuestion` | One question with radio buttons, Previous, Next and Submit. |
+| `submitQuiz` | Scores it if every question is answered, otherwise names the missing ones; keeps the best score. |
+| `showResults` / `buildReviewItem` | The score and a review with a reason for every choice and the source. |
+
+## activities.js (Training Lab)
+
+| Function | What it does |
+|---|---|
+| `tokenize` | Splits text into words, skipping short and common ones. |
+| `trainSorter` | Counts how often each word appears in each category's training examples. |
+| `classify` | Labels new text with the category whose words it matches most, or "Not sure." |
+| `renderTrainingLab` | Draws Part A (train and test) and Part B (spot the unsupported claim). |
+| `togglePick` / `updatePickCounter` | Pick 8 announcements and show how they split by category. |
+| `showTraining` / `showTestResults` | Show what the sorter learned, then test it on new announcements. |
+| `checkLabDone` | When both parts are done, saves the activity once and celebrates. |
+
+## phoenix.js (Ember)
+
+| Function | What it does |
+|---|---|
+| `createEmber` / `mountEmbers` | Make Ember and put it in every marked spot. |
+| `setPhoenixState` | Picks Ember's pose: feedback cuts in, celebrations wait their turn, the same request twice in a second plays once. |
+| `playPose` / `finishPose` / `showPose` | Play a pose, then go back to idle or the next celebration. |
+| `updateEmbers` | Grows every Ember after new progress. |
+| `emberSay` / `closeEmberBubble` / `setupEmberBubble` | Ember's speech bubble: at most one unasked tip per page, Escape closes it. |
+| `celebrateNewProgress` / `showEvolution` | Celebrate a new feather or growth stage exactly once. |
+
+## info-pages.js and hub.js additions
+
+| Function | What it does |
+|---|---|
+| `renderWarmup` | The home page's five Myth or Fact cards. |
+| `copyText` | Copies an example prompt, or selects it and says how to copy if the browser blocks that. |
+| `buildWorkflowCard` / `filterWorkflows` / `startToolkitPage` | The Toolkit page. |
+| `buildSourceList` / `renderSourcesByModule` / `renderQuestionTotals` / `startReferencesPage` | The References page, built from `sources.js` and `questions.js`. |
+
 ## Safety rules in the code
 
 - Text always goes in with `textContent` (inside `makeElement`), never `innerHTML`, so anything typed or stored shows as plain text.

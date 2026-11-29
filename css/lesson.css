@@ -1,0 +1,490 @@
+/* lesson.css: the look of everything students do: lesson cards, Try-it engines,
+   quick checks, the quiz, the Training Lab, Ember's guide spot, the warm-up and
+   the Toolkit. Uses the tokens from styles.css. Owner: Member A. */
+
+/* ==========================================================================
+   1. Ember's spots on the page
+   ========================================================================== */
+.ember { display: block; flex: none; }
+.ember > svg, .ember > img { display: block; width: 100%; height: auto; }
+.ember-perch .ember, .ember-spot .ember { width: 100%; }
+
+/* Module page: steps on the left, the lesson in the middle, Ember beside it when there's room */
+.module-layout {
+  grid-template-columns: 15rem minmax(0, 1fr);
+  grid-template-areas: "nav guide" "nav step";
+}
+.step-nav { grid-area: nav; }
+.step-area { grid-area: step; min-width: 0; scroll-margin-top: var(--space-2); }
+/* Leave room for the sticky top bar when a new card scrolls into view */
+@media (max-width: 1023px) { .step-area { scroll-margin-top: 11.5rem; } }
+@media (max-width: 639px) { .step-area { scroll-margin-top: 5rem; } }
+.ember-guide {
+  grid-area: guide;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 4rem;
+}
+.ember-guide .ember-spot { width: 64px; flex: none; }
+
+@media (min-width: 1280px) {
+  .module-layout {
+    grid-template-columns: 15rem minmax(0, 1fr) 12rem;
+    grid-template-areas: "nav step guide";
+  }
+  .ember-guide {
+    position: sticky;
+    top: var(--space-4);
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .ember-guide .ember-spot { width: 150px; align-self: center; }
+}
+@media (max-width: 1023px) {
+  .module-layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "nav" "guide" "step"; }
+}
+
+/* Ember's speech bubble: never covers anything, because it sits in the page flow */
+.ember-bubble {
+  flex: 1;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 6px 18px rgb(11 31 68 / 0.08);
+}
+.ember-bubble[data-open="false"] { display: none; }
+.ember-bubble-text { margin: 0 0 0.5rem; font-weight: 600; color: var(--night); }
+.ember-bubble-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.text-button {
+  padding: 0.35rem 0.2rem;
+  border: 0;
+  background: none;
+  color: var(--signal);
+  font: inherit;
+  font-size: var(--text-small);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+.text-button:hover { color: var(--signal-deep); }
+
+html[data-ember="minimized"] .ember-guide .ember-spot { width: 40px; }
+html[data-ember="minimized"] .ember-bubble { display: none; }
+
+/* ==========================================================================
+   2. The Aha Arc: progress bar with Ember riding it, cards and controls
+   ========================================================================== */
+.arc { display: grid; gap: var(--space-3); }
+.arc-top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); }
+
+.lesson-bar {
+  position: relative;
+  flex: 1 1 16rem;
+  height: 12px;
+  margin: 18px 0 10px;
+  border-radius: var(--radius-pill);
+  background: var(--line);
+}
+.lesson-bar-fill {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--gold), var(--ember), var(--flame));
+  transition: width 400ms var(--ease-out);
+}
+.lesson-rider.ember {
+  position: absolute;
+  top: -22px;
+  left: 0;
+  width: 34px;
+  transition: left 400ms var(--ease-out);
+}
+.flame-combo { margin: 0; color: #B42318; font-weight: 800; min-width: 7rem; }
+.flame-combo:empty { min-width: 0; }
+
+.arc-card {
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-surface);
+  background: var(--surface);
+}
+.arc-card + .arc-card { margin-top: var(--space-3); }
+.arc-card-title { margin-bottom: var(--space-2); font-size: 1.6rem; }
+.arc-card-title:focus { outline: none; }
+.arc-card-enter { animation: card-in var(--duration-base) var(--ease-out); }
+@keyframes card-in { from { opacity: 0; transform: translateX(16px); } }
+
+.arc-controls {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.75rem 0;
+  background: linear-gradient(180deg, rgb(246 248 252 / 0), var(--paper) 30%);
+}
+.arc-controls[hidden] { display: none; }
+.arc-hint { margin: 0; color: var(--ink-soft); font-size: var(--text-small); text-align: right; }
+.arc-controls .button[hidden] { display: none; }
+
+.card-note { color: var(--ink-soft); font-size: var(--text-small); }
+
+/* Choice buttons: used by bets, quick checks and pick-reveal */
+.choice-list { display: grid; gap: 0.6rem; margin-bottom: var(--space-2); }
+.choice {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--line);
+  transition: border-color var(--duration-quick), background-color var(--duration-quick), transform var(--duration-quick) var(--ease-out);
+}
+.choice:hover:not(:disabled) { border-color: var(--signal); background: var(--signal-wash); }
+.choice:active:not(:disabled) { transform: translateY(3px); box-shadow: none; }
+.choice:disabled { cursor: default; }
+.choice[aria-pressed="true"] { border-color: var(--signal); background: var(--signal-wash); box-shadow: 0 3px 0 var(--signal); }
+.choice[aria-pressed="true"]::before { content: "✓ "; color: var(--signal); }
+.choice[data-picked="true"] { border-color: var(--signal); }
+.choice[data-best="true"], .choice[data-state="right"] { border-color: var(--done); background: var(--done-wash); color: var(--ink); }
+.choice[data-best="true"]::after, .choice[data-state="right"]::after { content: " ✓"; color: var(--done); font-weight: 800; }
+.choice[data-state="wrong"] { border-color: #B42318; background: #FEF3F2; color: var(--ink); }
+.choice[data-state="wrong"]::after { content: " ✗"; color: #B42318; font-weight: 800; }
+.choice-small { min-height: 44px; padding: 0.55rem 0.8rem; font-size: 1rem; }
+
+.bet-question, .pick-prompt, .warmup-statement {
+  margin-bottom: var(--space-2);
+  color: var(--night);
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+/* The aha moment */
+.aha-compare { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--space-2); margin-bottom: var(--space-3); }
+.aha-box { padding: var(--space-2); border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
+.aha-box p { margin: 0; }
+.aha-box-label { color: var(--ink-soft); font-size: var(--text-small); font-weight: 700; }
+.aha-belief { margin-bottom: var(--space-1); color: var(--ink-soft); font-size: 1.1rem; }
+.aha-belief s { text-decoration-color: var(--marker); text-decoration-thickness: 3px; }
+.aha-line-big {
+  max-width: 30ch;
+  margin-bottom: var(--space-2);
+  color: var(--night);
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 2.2vw + 1rem, 2.4rem);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  animation: aha-in 500ms var(--ease-out);
+}
+@keyframes aha-in { from { opacity: 0; transform: translateY(10px) scale(0.98); } }
+
+/* Explain cards and quick checks */
+.explain-visual { margin: 0 0 var(--space-3); }
+.explain-visual img { width: 100%; max-width: 40rem; border-radius: 14px; }
+.explain-text { font-size: 1.15rem; }
+.quick-check { margin-top: var(--space-3); padding: var(--space-3); border-radius: 16px; background: var(--paper); }
+.quick-check-label { margin-bottom: 0.25rem; color: var(--ink-soft); font-size: var(--text-small); font-weight: 700; }
+.quick-check-question { color: var(--night); font-weight: 700; }
+
+.takeaways li { margin-bottom: 0.5rem; }
+.myth-card {
+  display: grid;
+  gap: 0.35rem;
+  width: 100%;
+  max-width: 36rem;
+  margin-top: var(--space-2);
+  padding: var(--space-3);
+  border: 2px dashed var(--line-strong);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.myth-card[aria-pressed="true"] { border-style: solid; border-color: var(--done); background: var(--done-wash); }
+.myth-label { color: #B42318; font-weight: 800; }
+.myth-card[aria-pressed="true"] .myth-label { color: var(--done); }
+.myth-text { font-weight: 600; }
+.myth-tip { color: var(--ink-soft); font-size: var(--text-small); }
+
+.use-today { font-size: 1.2rem; font-weight: 600; color: var(--night); }
+.reflection-label { display: block; margin: var(--space-2) 0 0.4rem; font-weight: 700; }
+.reflection-field {
+  width: 100%;
+  max-width: 40rem;
+  padding: 0.75rem;
+  border: 2px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  font: inherit;
+}
+
+.finish-label { margin-bottom: 0.4rem; color: var(--ink-soft); font-size: var(--text-small); font-weight: 700; }
+.source-list { padding-left: 1.1rem; }
+.source-list li { margin-bottom: 0.6rem; overflow-wrap: anywhere; }
+.source-checking { color: var(--ink-soft); font-size: var(--text-small); }
+.complete-button { margin-top: var(--space-2); }
+
+/* Lesson complete */
+.lesson-complete { display: grid; gap: var(--space-3); padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-surface); background: var(--surface); }
+.lesson-complete .figures dd { font-size: 1.6rem; }
+.lesson-complete .aha-card { min-height: 0; }
+
+/* ==========================================================================
+   3. Try-it engines
+   ========================================================================== */
+.tryit { display: grid; gap: var(--space-2); }
+.practice-label {
+  justify-self: start;
+  margin: 0;
+  padding: 0.3rem 0.7rem;
+  border-radius: var(--radius-pill);
+  background: #FFF4DB;
+  color: #7A4B00;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.tryit-instructions { margin: 0; }
+.tryit-progress { margin: 0; color: var(--ink-soft); font-size: var(--text-small); font-weight: 600; }
+.tryit-progress:empty { display: none; }
+.tryit-feedback { min-height: 1.6em; margin: 0; }
+.tryit-feedback[data-kind="right"] strong { color: var(--done); }
+.tryit-feedback[data-kind="wrong"] strong { color: #B42318; }
+.tryit-feedback[data-kind="info"] strong { color: var(--signal); }
+.tryit-actions { display: flex; gap: var(--space-2); }
+.tryit-actions:empty { display: none; }
+.tryit-done { padding: var(--space-2) var(--space-3); border-left: 4px solid var(--done); border-radius: 12px; background: var(--done-wash); }
+.tryit-done p { margin: 0 0 0.25rem; }
+.tryit-done-title { color: var(--done); font-weight: 800; }
+
+/* pick-reveal odds */
+.odds-chart { display: grid; gap: 0.4rem; margin: var(--space-2) 0; }
+.odds-row { display: grid; grid-template-columns: minmax(5rem, 9rem) minmax(0, 1fr) 3.5rem; align-items: center; gap: 0.75rem; }
+.odds-word { font-weight: 600; overflow-wrap: anywhere; }
+.odds-bar { height: 14px; border-radius: var(--radius-pill); background: var(--line); overflow: hidden; }
+.odds-fill { display: block; height: 100%; border-radius: inherit; background: var(--signal); transition: width 300ms var(--ease-out); }
+.odds-row[data-best="true"] .odds-fill { background: var(--done); }
+.odds-value { color: var(--ink-soft); font-variant-numeric: tabular-nums; text-align: right; }
+
+.creativity-lab { display: grid; gap: 0.6rem; margin-top: var(--space-2); padding: var(--space-3); border: 1px solid var(--line); border-radius: 16px; background: var(--paper); }
+.creativity-lab p { margin: 0; }
+.creativity-label { font-weight: 800; color: var(--night); }
+.creativity-lab input[type="range"] { width: 100%; max-width: 24rem; accent-color: var(--ember); }
+.creativity-setting { color: var(--ink-soft); font-size: var(--text-small); }
+.creativity-lab .button { justify-self: start; }
+.creativity-picks { font-weight: 600; }
+
+/* compare */
+.compare-context { color: var(--ink-soft); }
+.compare-question { color: var(--night); font-weight: 800; font-size: 1.2rem; }
+.compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: var(--space-2); }
+.compare-panel { display: grid; align-content: start; gap: 0.6rem; padding: var(--space-3); border: 2px solid var(--line); border-radius: 16px; background: var(--paper); }
+.compare-panel p { margin: 0; }
+.compare-name { color: var(--ink-soft); font-size: var(--text-small); font-weight: 800; }
+.compare-text { white-space: pre-line; }
+.compare-panel[data-answer="true"] { border-color: var(--done); background: var(--done-wash); }
+.compare-panel[data-picked="true"]:not([data-answer="true"]) { border-color: #B42318; }
+
+/* tap-sentence */
+.tap-passage { padding: var(--space-3); border: 1px solid var(--line); border-radius: 16px; background: var(--paper); }
+.tap-heading { color: var(--ink-soft); font-size: var(--text-small); font-weight: 700; }
+.tap-text { margin: 0; line-height: 2; }
+.tap-sentence {
+  display: inline;
+  padding: 0.15rem 0.2rem;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  text-decoration: underline dotted var(--line-strong);
+  text-underline-offset: 0.3em;
+  cursor: pointer;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.tap-sentence:hover:not(:disabled) { background: var(--signal-wash); text-decoration-color: var(--signal); }
+.tap-sentence:disabled { cursor: default; }
+.tap-sentence[data-state="found"] { background: #FFE4E0; color: var(--ink); text-decoration: line-through 2px #B42318; }
+.tap-sentence[data-state="fine"] { background: var(--done-wash); color: var(--ink); text-decoration: none; }
+
+/* sort */
+.sort-card {
+  padding: var(--space-3);
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+  color: var(--night);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+.sort-bins { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.sort-bin[data-answer="true"] { border-color: var(--done); background: var(--done-wash); }
+.sort-bin[data-picked="true"]:not([data-answer="true"]) { border-color: #B42318; background: #FEF3F2; }
+.sort-bin:disabled { opacity: 1; cursor: default; }
+
+.permission-card {
+  max-width: 26rem;
+  padding: var(--space-3);
+  border-radius: 18px;
+  background: var(--night);
+  color: var(--on-night);
+  box-shadow: 0 12px 32px rgb(11 31 68 / 0.25);
+}
+.permission-card p { color: var(--on-night); }
+.permission-app { margin-bottom: 0.4rem; color: var(--on-night-soft) !important; font-size: var(--text-small); font-weight: 600; }
+.permission-request { margin: 0; font-size: 1.25rem; font-weight: 800; }
+
+/* build */
+.build-preview { padding: var(--space-3); border-radius: 16px; background: var(--night); color: var(--on-night); }
+.build-preview-label { margin-bottom: 0.25rem; color: var(--on-night-soft); font-size: var(--text-small); font-weight: 700; }
+.build-preview-text { margin: 0; color: var(--on-night); font-size: 1.1rem; font-weight: 600; }
+.guess-board-label { margin-bottom: 0.4rem; color: var(--ink-soft); font-size: var(--text-small); font-weight: 700; }
+.guess-notes { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0; padding: 0; list-style: none; }
+.guess-note {
+  max-width: 15rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 6px;
+  background: #FFF4C2;
+  color: #5C4300;
+  font-size: 0.95rem;
+  font-weight: 600;
+  box-shadow: 0 2px 6px rgb(11 31 68 / 0.12);
+  transform: rotate(-1.5deg);
+  transition: opacity 300ms var(--ease-out), transform 300ms var(--ease-out);
+}
+.guess-note:nth-child(even) { transform: rotate(1.5deg); }
+.guess-note[data-gone="true"] { opacity: 0.35; transform: rotate(0) scale(0.96); text-decoration: line-through; }
+.build-slots { display: grid; gap: var(--space-2); }
+.build-slot { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; padding: var(--space-2); border: 1px solid var(--line); border-radius: 14px; }
+.build-slot legend { padding: 0 0.4rem; color: var(--night); font-weight: 800; }
+.build-slot .choice { width: auto; flex: 1 1 14rem; }
+
+/* ==========================================================================
+   4. Quiz
+   ========================================================================== */
+.quiz-card, .activity-card { display: grid; gap: var(--space-2); padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-surface); background: var(--surface); }
+.quiz-card h2:focus, .activity-card h2:focus { outline: none; }
+.quiz-question { margin: 0; padding: 0; border: 0; }
+.quiz-question legend { margin-bottom: var(--space-2); }
+.quiz-question legend h2 { margin: 0; font-size: 1.4rem; }
+.quiz-choice { display: flex; align-items: flex-start; gap: 0.75rem; margin-bottom: 0.5rem; padding: 0.75rem 1rem; border: 2px solid var(--line); border-radius: var(--radius-control); }
+.quiz-choice:has(input:checked) { border-color: var(--signal); background: var(--signal-wash); }
+.quiz-choice input { width: 1.25rem; height: 1.25rem; margin-top: 0.2rem; flex: none; accent-color: var(--signal); }
+.quiz-choice label { flex: 1; font-weight: 600; cursor: pointer; }
+.quiz-nav { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.quiz-message { min-height: 1.5em; margin: 0; color: #B42318; font-weight: 700; }
+.quiz-review summary { font-weight: 800; color: var(--signal); cursor: pointer; padding: 0.5rem 0; }
+.review-item { padding: var(--space-2) 0; border-top: 1px solid var(--line); }
+.review-question { font-weight: 800; color: var(--night); }
+.review-choices { padding-left: 1.1rem; }
+.review-choices li { margin-bottom: 0.4rem; }
+.review-choices li[data-correct="true"] strong { color: var(--done); }
+.review-source { color: var(--ink-soft); font-size: var(--text-small); overflow-wrap: anywhere; }
+
+/* ==========================================================================
+   5. Training Lab
+   ========================================================================== */
+.activity-part { display: grid; gap: var(--space-2); padding-top: var(--space-3); border-top: 1px solid var(--line); }
+.activity-part h3 { margin: 0; }
+.pick-counter { margin: 0; font-weight: 700; color: var(--night); }
+.training-pool { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.6rem; margin: 0; padding: 0; list-style: none; }
+.pool-item {
+  display: grid;
+  gap: 0.4rem;
+  width: 100%;
+  height: 100%;
+  padding: 0.75rem;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.95rem;
+  text-align: left;
+  cursor: pointer;
+}
+.pool-item:hover { border-color: var(--signal); }
+.pool-item[aria-pressed="true"] { border-color: var(--signal); background: var(--signal-wash); box-shadow: inset 0 0 0 1px var(--signal); }
+.pool-item[aria-pressed="true"] .pool-tag::before { content: "✓ In training, "; }
+.pool-tag { justify-self: start; padding: 0.1rem 0.5rem; border-radius: var(--radius-pill); background: var(--paper); color: var(--ink-soft); font-size: 0.8rem; font-weight: 700; }
+.training-results { display: grid; gap: var(--space-2); }
+.training-results:empty { display: none; }
+.learned { padding: var(--space-2) var(--space-3); border-radius: 14px; background: var(--paper); }
+.learned-row { margin: 0 0 0.3rem; }
+.test-results { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.test-results li { padding: 0.75rem 1rem; border-left: 4px solid var(--done); border-radius: 10px; background: var(--done-wash); }
+.test-results li[data-right="false"] { border-left-color: #B42318; background: #FEF3F2; }
+.test-results p { margin: 0; }
+.test-text { font-weight: 600; }
+.test-summary { font-size: 1.1rem; }
+.activity-done:empty { display: none; }
+.activity-done { display: grid; gap: 0.5rem; justify-items: start; padding: var(--space-3); border-radius: 14px; background: var(--done-wash); }
+.activity-done p { margin: 0; }
+
+/* ==========================================================================
+   6. Home warm-up, Toolkit and References
+   ========================================================================== */
+.warmup-card { display: grid; gap: var(--space-2); max-width: 44rem; padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-surface); background: var(--surface); }
+.warmup-card p { margin: 0; }
+
+.filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: var(--space-3); }
+.filter-button {
+  min-height: 44px;
+  padding: 0.45rem 1rem;
+  border: 2px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--night);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.filter-button[aria-pressed="true"] { border-color: var(--night); background: var(--night); color: #fff; }
+.workflow-list { display: grid; gap: var(--space-3); }
+.workflow-card { display: grid; gap: var(--space-1); max-width: 52rem; padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-surface); background: var(--surface); }
+.workflow-card[hidden] { display: none; }
+.workflow-card h3 { margin: 0; font-size: 1.4rem; }
+.workflow-category { margin: 0; color: var(--ink-soft); font-size: var(--text-small); font-weight: 700; }
+.workflow-example { display: grid; gap: 0.5rem; justify-items: start; padding: var(--space-3); border-radius: 14px; background: var(--paper); }
+.workflow-example p { margin: 0; }
+.workflow-example-text { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.95rem; white-space: pre-wrap; }
+.copy-status { color: var(--done); font-weight: 700; min-height: 1.2em; }
+.workflow-details dt { margin-top: var(--space-1); font-weight: 800; color: var(--night); }
+.workflow-details dd { margin: 0; }
+
+.citation i { font-style: italic; }
+
+/* ==========================================================================
+   7. Evolution scene
+   ========================================================================== */
+.evolution-dialog { text-align: center; }
+.evolution-dialog h2 { font-size: 1.8rem; }
+.evolution-dialog .dialog-actions { justify-content: center; }
+.evolution-art { width: 200px; margin: 0 auto var(--space-2); }
+.evolution-art .ember { width: 100%; }
+.evolution-dialog::backdrop { background: radial-gradient(circle at 50% 45%, rgb(245 179 1 / 0.35), rgb(11 31 68 / 0.85) 60%); }
+
+@media (max-width: 639px) {
+  .arc-card, .quiz-card, .activity-card, .lesson-complete, .warmup-card, .workflow-card { padding: var(--space-3); }
+  .arc-controls { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .arc-hint { font-size: 0.8rem; }
+  .odds-row { grid-template-columns: minmax(4rem, 6rem) minmax(0, 1fr) 3rem; }
+}

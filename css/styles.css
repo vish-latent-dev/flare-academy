@@ -554,16 +554,12 @@ button.nav-link { width: 100%; border: 0; background: transparent; font: inherit
 .breadcrumbs li + li::before { content: "/"; margin-right: 0.4rem; color: var(--on-night-soft); }
 .breadcrumbs [aria-current] { color: var(--on-night); font-weight: 600; }
 
+/* Columns and Ember's guide spot are set in lesson.css */
 .module-layout {
   display: grid;
-  grid-template-columns: 15rem minmax(0, 1fr);
-  gap: var(--space-4);
+  gap: var(--space-3) var(--space-4);
   align-items: start;
   padding: var(--space-4);
-}
-/* Ember gets its own column only when there's room for it beside the lesson */
-@media (min-width: 1280px) {
-  .module-layout { grid-template-columns: 15rem minmax(0, 1fr) 11rem; }
 }
 .step-nav-title { margin-bottom: var(--space-1); color: var(--ink-soft); font-size: var(--text-small); font-weight: 600; }
 .step-nav ol { display: grid; gap: 0.25rem; margin: 0; padding: 0; list-style: none; }
@@ -594,13 +590,8 @@ button.nav-link { width: 100%; border: 0; background: transparent; font: inherit
 .step-number { margin-bottom: 0.25rem; color: var(--ink-soft); font-weight: 600; }
 .step-buttons { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); margin-top: var(--space-3); }
 
-.ember-column { display: none; position: sticky; top: var(--space-4); }
-@media (min-width: 1280px) {
-  .ember-column { display: block; }
-}
-
 @media (max-width: 1023px) {
-  .module-layout { grid-template-columns: minmax(0, 1fr); padding: var(--space-3); }
+  .module-layout { padding: var(--space-3); }
   .step-nav ol { grid-auto-flow: column; grid-auto-columns: minmax(11rem, 1fr); overflow-x: auto; padding-bottom: 0.25rem; }
 }
 
@@ -657,8 +648,8 @@ button.nav-link { width: 100%; border: 0; background: transparent; font: inherit
   background: var(--surface);
   text-align: center;
 }
-.stage img { align-self: end; }
-.stage[data-reached="false"] img { filter: grayscale(1); opacity: 0.45; }
+.stage > :first-child { align-self: end; }
+.stage[data-reached="false"] > :first-child { filter: grayscale(1); opacity: 0.45; }
 .stage[aria-current] { border-color: var(--marker); box-shadow: inset 0 0 0 1px var(--marker); }
 .stage-name { margin: 0; font-family: var(--font-display); font-weight: 800; color: var(--night); }
 .stage-xp, .stage-change { margin: 0; color: var(--ink-soft); font-size: 0.85rem; }

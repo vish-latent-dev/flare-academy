@@ -28,16 +28,6 @@ function getModuleAction(state, module) {
   return { label: verb + " Module " + module.number, href: getStepAddress(module.id, openStep.stepId) };
 }
 
-// Builds a status line: icon, word and detail, so color is never the only clue.
-function buildStatusLine(status) {
-  const line = makeElement("p", "status status-" + status.kind);
-  const icon = makeElement("span", "status-icon", status.icon);
-  icon.setAttribute("aria-hidden", "true");
-  line.append(icon, makeElement("span", "", status.word));
-  if (status.detail) line.append(makeElement("span", "status-detail", "(" + status.detail + ")"));
-  return line;
-}
-
 // Lists a module's five steps, each marked Done or Not done.
 function buildStepList(state, module) {
   const list = makeElement("ul", "step-list");
@@ -121,8 +111,65 @@ function renderNextStep(container) {
   container.replaceChildren(text, button);
 }
 
-// Home page: the path preview, and "Continue learning" when there's saved progress.
+// Home page warm-up: five quick Myth or Fact cards. Nothing is saved and no XP is given.
+function renderWarmup(container) {
+  if (!container || typeof WARMUP_CARDS === "undefined") return;
+  let index = 0;
+  let right = 0;
+  const missed = [];
+
+  // Shows the current card with Myth and Fact buttons.
+  function showWarmupCard() {
+    const card = WARMUP_CARDS[index];
+    const box = makeElement("div", "warmup-card");
+    const feedback = makeElement("p", "tryit-feedback");
+    feedback.setAttribute("aria-live", "polite");
+    const buttons = makeElement("div", "sort-bins");
+    const next = makeElement("div", "tryit-actions");
+    [{ label: "Myth", isFact: false }, { label: "Fact", isFact: true }].forEach((option) => {
+      buttons.append(makeButton("button button-quiet sort-bin", option.label, () => answer(option.isFact)));
+    });
+    box.append(makeElement("p", "tryit-progress", "Card " + (index + 1) + " of " + WARMUP_CARDS.length), makeElement("p", "warmup-statement", card.statement), buttons, feedback, next);
+    container.replaceChildren(box);
+
+    // Shows whether the answer was right, and why.
+    function answer(saidFact) {
+      const isRight = saidFact === card.isFact;
+      if (isRight) right += 1;
+      else missed.push(card.lesson);
+      buttons.querySelectorAll("button").forEach((button) => { button.disabled = true; });
+      feedback.dataset.kind = isRight ? "right" : "wrong";
+      feedback.replaceChildren(makeElement("strong", "", (isRight ? "Right. " : "Not quite. ") + "It's a " + (card.isFact ? "fact. " : "myth. ")), makeElement("span", "", card.why));
+      setPhoenixState(isRight ? "correct" : "retry");
+      const isLast = index === WARMUP_CARDS.length - 1;
+      next.append(makeButton("button button-primary", isLast ? "See your score" : "Next card", () => {
+        if (isLast) showWarmupScore();
+        else { index += 1; showWarmupCard(); }
+      }));
+    }
+  }
+
+  // Shows the score and points to Module 1.
+  function showWarmupScore() {
+    const box = makeElement("div", "warmup-card");
+    const message = missed.length
+      ? "Lessons " + Array.from(new Set(missed)).join(", ") + " bust the ones you missed."
+      : "You know your stuff. The lessons go deeper than these cards.";
+    const start = makeElement("a", "button button-primary", "Start lesson 1.1");
+    start.href = getStepAddress("foundations", "lesson-1");
+    const again = makeButton("button button-quiet", "Try the cards again", () => { index = 0; right = 0; missed.length = 0; showWarmupCard(); });
+    const actions = makeElement("div", "actions");
+    actions.append(start, again);
+    box.append(makeElement("p", "warmup-statement", "You got " + right + " of " + WARMUP_CARDS.length + "."), makeElement("p", "", message), actions);
+    container.replaceChildren(box);
+  }
+
+  showWarmupCard();
+}
+
+// Home page: the warm-up, the path preview, and "Continue learning" when there's saved progress.
 function startHomePage() {
+  renderWarmup(document.getElementById("warmup"));
   renderPath(document.getElementById("module-path"), false);
   const state = loadState();
   const startLink = document.getElementById("start-link");

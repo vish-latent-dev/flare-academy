@@ -122,6 +122,14 @@ function recordLastLocation(address) {
   saveState(state);
 }
 
+// Remembers which feathers and growth stage the student has already seen celebrated,
+// so each celebration plays exactly once.
+function recordSeen(badgeIds, stageNumber) {
+  const state = loadState();
+  state.seen = { badges: badgeIds.slice(), stage: stageNumber };
+  saveState(state);
+}
+
 // Changes one setting: tips, motion, emberMinimized or saveReflections.
 function updateSetting(name, value) {
   const state = loadState();

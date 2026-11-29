@@ -64,7 +64,7 @@ function renderStageGallery(state) {
     if (stage.number === current.number) item.setAttribute("aria-current", "step");
     const size = 48 + stage.number * 10;
     item.append(
-      makeEmberImage("", size),
+      makeEmberImage("", size, stage.number),
       makeElement("p", "stage-name", stage.name),
       makeElement("p", "stage-xp", stage.minXP + " XP"),
       buildStatusLine(reached ? { kind: "done", icon: "✓", word: "Reached", detail: "" } : { kind: "todo", icon: "○", word: "Not yet", detail: "" }),

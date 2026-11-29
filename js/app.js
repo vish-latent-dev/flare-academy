@@ -28,14 +28,59 @@ function makeElement(tag, className, text) {
   return element;
 }
 
-// Makes a decorative image of Ember that screen readers skip.
-function makeEmberImage(className, size) {
+// Makes a decorative Ember that screen readers skip. Uses the live Ember from
+// phoenix.js when it's loaded; otherwise the placeholder picture.
+// A class sets the size through CSS; without one, size sets it directly.
+function makeEmberImage(className, size, fixedStage) {
+  if (typeof createEmber === "function") {
+    const ember = createEmber(fixedStage);
+    if (className) ember.classList.add(className);
+    else ember.style.width = size + "px";
+    return ember;
+  }
   const image = makeElement("img", className);
   image.src = EMBER_IMAGE;
   image.alt = "";
   image.width = size;
   image.height = size;
   return image;
+}
+
+// Builds a status line: icon, word and detail, so color is never the only clue.
+function buildStatusLine(status) {
+  const line = makeElement("p", "status status-" + status.kind);
+  const icon = makeElement("span", "status-icon", status.icon);
+  icon.setAttribute("aria-hidden", "true");
+  line.append(icon, makeElement("span", "", status.word));
+  if (status.detail) line.append(makeElement("span", "status-detail", "(" + status.detail + ")"));
+  return line;
+}
+
+// Makes a button with a class, text and click action.
+function makeButton(className, text, onClick) {
+  const button = makeElement("button", className, text);
+  button.type = "button";
+  if (onClick) button.addEventListener("click", onClick);
+  return button;
+}
+
+// Finds a source by its id in SOURCES (from sources.js), or null if it isn't there.
+function findSource(sourceId) {
+  if (typeof SOURCES === "undefined") return null;
+  return SOURCES.find((source) => source.id === sourceId) || null;
+}
+
+// Builds one APA citation: the title in italics and the link at the end.
+function buildCitation(source) {
+  const citation = makeElement("span", "citation");
+  citation.append(document.createTextNode(source.lead + " "), makeElement("i", "", source.title), document.createTextNode(source.tail + " "));
+  if (/^https?:\/\//.test(source.url)) {
+    const link = makeElement("a", "", source.url);
+    link.href = source.url;
+    link.rel = "noopener";
+    citation.append(link);
+  }
+  return citation;
 }
 
 // Builds the site header: logo, progress display, page links and buttons.
@@ -124,11 +169,12 @@ function buildProgressHud() {
   return hud;
 }
 
-// Redraws the progress display and the sky after the student earns something.
+// Redraws the progress display, the sky and every Ember after the student earns something.
 function refreshProgressHud() {
   const oldHud = document.getElementById("progress-hud");
   if (oldHud) oldHud.replaceWith(buildProgressHud());
   applyStage();
+  if (typeof updateEmbers === "function") updateEmbers();
 }
 
 // Opens or closes the page links on phones.
@@ -253,6 +299,7 @@ function startSharedLayout() {
   renderSiteHeader();
   renderFooter();
   showStorageMessage();
+  if (typeof startEmber === "function") startEmber();
 }
 
 startSharedLayout();
