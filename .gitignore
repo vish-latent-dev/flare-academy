@@ -1,0 +1,6 @@
+# Private planning files: contain names and school details (TSA team-ID rule)
+planning/
+
+# System files
+.DS_Store
+Thumbs.db
