@@ -1,0 +1,15 @@
+# Project log
+
+A dated record of real work on Phoenix AI. It shows judges how the site was made, and Git history plus these dates show it was built this school year.
+
+**Rules**
+
+- Use member letters (Member A, B, C), never names.
+- Each person writes their own entries. Nobody logs work for someone else.
+- When AI helped, say so and point to the entry number in `ai-use-log.md`.
+- Add earlier work (September to November) from your own notes, files and messages. Don't copy dates from the Gantt chart: it's a plan, not a record.
+
+| Date | Who | What we did | AI help |
+|---|---|---|---|
+| 2026-11-29 | Member C | Turned the team's brief into a context document, requirements document (PRD) and lesson drafts, using a Claude project. These planning files stay private because they contain names. | Yes, AI-use log #2 |
+| 2026-11-29 | Member C | Created this repository with Claude Code, checked the plan against the official rating form, and chose the lesson design (the Aha Arc) that Claude Code proposed. | Yes, AI-use log #3 |
