@@ -153,26 +153,31 @@ function setupEmberBubble() {
 }
 
 // After new progress: celebrate feathers and growth the student hasn't seen yet, exactly once.
+// When a reward panel (js/rewards.js) is showing this progress, the panel shows the growth
+// and feathers itself and records them as seen, so this only updates and poses Ember.
 function celebrateNewProgress() {
   const state = loadState();
   const earnedBadges = getModuleBadges(state).filter((badge) => badge.earned);
   const newBadges = earnedBadges.filter((badge) => !state.seen.badges.includes(badge.id));
   const stage = getStage(state);
+  const panelShowsIt = typeof isRewardMomentOpen === "function" && isRewardMomentOpen();
 
   updateEmbers();
   if (newBadges.length) {
     setPhoenixState("badgeEarned");
-    newBadges.forEach((badge) => showToast("New feather: " + badge.name));
+    if (!panelShowsIt) newBadges.forEach((badge) => showToast("New feather: " + badge.name));
   }
   if (stage.number > state.seen.stage) {
     setPhoenixState("evolve");
     showEvolution(stage);
   }
-  recordSeen(earnedBadges.map((badge) => badge.id), Math.max(stage.number, state.seen.stage));
+  if (!panelShowsIt) recordSeen(earnedBadges.map((badge) => badge.id), Math.max(stage.number, state.seen.stage));
 }
 
 // Shows the evolution scene: the page dims and Ember appears at the new stage.
+// Skipped while a reward panel shows the growth in place, so nothing covers the next action.
 function showEvolution(stage) {
+  if (typeof isRewardMomentOpen === "function" && isRewardMomentOpen()) return;
   let dialog = document.getElementById("evolution-dialog");
   if (!dialog) {
     dialog = makeElement("dialog", "evolution-dialog");
@@ -184,7 +189,7 @@ function showEvolution(stage) {
   const ember = createEmber(stage.number);
   ember.dataset.pose = "evolve";
   art.append(ember);
-  const title = makeElement("h2", "", "Ember grew into a " + stage.name + "!");
+  const title = makeElement("h2", "", "Ember grew to " + stage.name);
   title.id = "evolution-title";
   const closeButton = makeElement("button", "button button-primary", "Keep going");
   closeButton.type = "button";

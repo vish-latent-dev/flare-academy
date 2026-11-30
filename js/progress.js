@@ -5,6 +5,7 @@
 const XP_PER_LESSON = 10;
 const XP_PER_ACTIVITY = 20;
 const XP_PER_QUIZ_PASS = 50;
+const XP_PER_FIRST_TRY = 2;   // bonus per question a lesson's student gets right on the first try
 const PASSING_SCORE = 4;      // out of 5
 
 // Ember's growth stages. "share" is the part of all possible XP needed to reach each one,
@@ -72,7 +73,9 @@ function isModuleComplete(state, module) {
   return getModuleStepsDone(state, module) === getStepsInModule(module);
 }
 
-// XP = 10 per finished lesson + 20 per finished activity + 50 per module with a passing quiz.
+// XP = 10 per finished lesson + 20 per finished activity + 50 per module with a passing quiz,
+// plus the first-try bonus. Ember's stages still use the base total (getMaxXP), so the
+// bonus only gets her there a little sooner.
 function getXP(state) {
   let xp = 0;
   MODULES.forEach((module) => {
@@ -80,7 +83,13 @@ function getXP(state) {
     if (isActivityDone(state, module)) xp += XP_PER_ACTIVITY;
     if (hasPassedQuiz(state, module.id)) xp += XP_PER_QUIZ_PASS;
   });
-  return xp;
+  return xp + getBonusXP(state);
+}
+
+// The first-try bonus XP: 2 for every question answered right on the first try, saved once per lesson.
+function getBonusXP(state) {
+  const bonus = state.bonus || {};
+  return Object.keys(bonus).reduce((sum, key) => sum + (Number(bonus[key]) || 0) * XP_PER_FIRST_TRY, 0);
 }
 
 // Lists the module badges (Ember's feathers, one per module), each marked earned or not.
@@ -119,8 +128,8 @@ function getStagePercent(state) {
   return Math.round(((getXP(state) - from) / (getStageMinXP(next) - from)) * 100);
 }
 
-// Lists every Aha card, one per lesson. A card is earned when its lesson is finished.
-function getAhaCards(state) {
+// Lists every key idea card, one per lesson. A card is earned when its lesson is finished.
+function getKeyIdeaCards(state) {
   const cards = [];
   MODULES.forEach((module) => {
     module.lessons.forEach((lesson, index) => {
@@ -133,6 +142,11 @@ function getAhaCards(state) {
     });
   });
   return cards;
+}
+
+// The older name for getKeyIdeaCards, kept so pages that still call it keep working.
+function getAhaCards(state) {
+  return getKeyIdeaCards(state);
 }
 
 // Builds the address of one step, like "module.html?id=foundations&step=quiz".
@@ -164,4 +178,81 @@ function getNextStep(state) {
     if (openStep) return openStep;
   }
   return null;
+}
+
+
+/* ---------- Days: streak, today's XP and daily goals ---------- */
+
+const DAILY_GOALS = [10, 20, 30, 50];   // the choices offered in first-visit setup
+const WEEKDAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+// Today's date key, like "2026-11-29", in the student's own time zone.
+function getTodayKey() {
+  return formatDayKey(new Date());
+}
+
+// The date key for a day some number of days before today.
+function getDayKeyBefore(daysBack) {
+  const date = new Date();
+  date.setDate(date.getDate() - daysBack);
+  return formatDayKey(date);
+}
+
+// What was earned on one day, with zeros when nothing was.
+function getDay(state, key) {
+  return { xp: 0, lessons: 0, activities: 0, quizzes: 0, ...((state.days || {})[key]) };
+}
+
+// The XP earned today.
+function getTodayXP(state) {
+  return getDay(state, getTodayKey()).xp;
+}
+
+// The student's daily XP goal from setup, or 20 if it was never set.
+function getDailyGoal(state) {
+  const goal = state.profile && state.profile.dailyGoal;
+  return DAILY_GOALS.includes(goal) ? goal : 20;
+}
+
+// Days in a row with some XP. Today counts once it has XP; until then the streak
+// still stands if yesterday had XP, so it doesn't drop to 0 every morning.
+function getStreak(state) {
+  let daysBack = getTodayXP(state) > 0 ? 0 : 1;
+  let streak = 0;
+  while (getDay(state, getDayKeyBefore(daysBack)).xp > 0) {
+    streak += 1;
+    daysBack += 1;
+  }
+  return streak;
+}
+
+// The last 7 days, oldest first, each with a one-letter label and whether it had XP.
+function getWeekDays(state) {
+  const days = [];
+  for (let daysBack = 6; daysBack >= 0; daysBack -= 1) {
+    const date = new Date();
+    date.setDate(date.getDate() - daysBack);
+    const name = WEEKDAY_NAMES[date.getDay()];
+    days.push({
+      key: formatDayKey(date),
+      name: name,
+      letter: name.charAt(0),
+      isToday: daysBack === 0,
+      done: getDay(state, formatDayKey(date)).xp > 0
+    });
+  }
+  return days;
+}
+
+// Today's three goals, counted only from what was really saved today.
+function getDailyQuests(state) {
+  const today = getDay(state, getTodayKey());
+  const goal = getDailyGoal(state);
+  const quests = [
+    { id: "xp", title: "Earn " + goal + " XP", current: Math.min(today.xp, goal), target: goal, unit: "XP" },
+    { id: "lesson", title: "Finish a lesson", current: Math.min(today.lessons, 1), target: 1, unit: "lesson" },
+    { id: "check", title: "Improve a quiz score or finish an activity", current: Math.min(today.quizzes + today.activities, 1), target: 1, unit: "" }
+  ];
+  quests.forEach((quest) => { quest.done = quest.current >= quest.target; });
+  return quests;
 }

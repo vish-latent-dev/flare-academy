@@ -66,6 +66,14 @@ function fxRandom(low, high) {
    Ambient embers: a quiet canvas behind a section's content
    ========================================================================== */
 
+// Puts the ember canvas first in the section, but just above a molten backdrop
+// (js/backdrop.js) if there is one, so the embers always float over the light.
+function placeAmbientCanvas(container, canvas) {
+  const backdrop = container.querySelector(":scope > .molten-backdrop");
+  if (backdrop) backdrop.after(canvas);
+  else container.prepend(canvas);
+}
+
 // Starts embers rising behind everything inside container. They pause when the
 // section is off-screen or the tab is hidden, and never run with reduced motion.
 // Returns { stop } to remove them again.
@@ -78,7 +86,7 @@ function startAmbientEmbers(container) {
   canvas.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1;";
   if (getComputedStyle(container).position === "static") container.style.position = "relative";
   container.style.isolation = "isolate";   // keeps the canvas above the section's background, below its content
-  container.prepend(canvas);
+  placeAmbientCanvas(container, canvas);
 
   const ctx = canvas.getContext("2d");
   const sprites = getFxSprites();
@@ -166,6 +174,7 @@ function startAmbientEmbers(container) {
   refresh();
 
   return {
+    // Stops the embers and removes their canvas.
     stop() {
       cancelAnimationFrame(frame);
       frame = 0;

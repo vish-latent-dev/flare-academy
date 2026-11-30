@@ -42,6 +42,7 @@ registerModule({
             visual: {
               type: "grid",
               caption: "Four tests of fluent AI use",
+              layout: "checks",
               alt: "Four tiles. Effective: the result actually meets your goal. Efficient: it saves real time and effort. Ethical: it's honest and follows your class rules. Safe: it protects you and others from harm.",
               tiles: [
                 { label: "Effective", note: "The result actually meets your goal" },
@@ -188,6 +189,7 @@ registerModule({
             visual: {
               type: "columns",
               caption: "The three modes side by side",
+              pairing: "contrast",
               alt: "Three columns. Automation: you define the task exactly, AI carries it out, you check the result. Augmentation: you and AI think together, ideas go back and forth, both shape the result. Agency: you set up AI's knowledge and rules, AI acts on its own later, you check in and stay responsible.",
               columns: [
                 { label: "Automation", points: ["You define the task exactly", "AI carries it out", "You check the result"] },

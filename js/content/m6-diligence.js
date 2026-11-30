@@ -41,6 +41,7 @@ registerModule({
             visual: {
               type: "grid",
               caption: "Four questions to ask before you use an AI tool.",
+              layout: "checks",
               alt: "Four tiles. Allowed: does your school permit this tool for this task? Who sees it: who can read what you type? Kept or trained on: are chats saved or used for training? Right for you: does its age rule include you, and is it built for this job?",
               tiles: [
                 { label: "Allowed?", note: "Does your school or teacher permit this tool for this task?", tone: "diligence" },
@@ -353,7 +354,7 @@ registerModule({
                 { label: "Verify", note: "Check facts, numbers and quotes in real sources." },
                 { label: "Check for bias", note: "Who is shown, left out or treated unfairly?" },
                 { label: "Check rights", note: "Can you use it? Did the people in it agree?" },
-                { label: "Then decide", note: "Share it, fix it or keep it to yourself." }
+                { label: "Then decide", note: "Share it, fix it or keep it to yourself.", gate: true }
               ]
             },
             check: {
@@ -375,6 +376,7 @@ registerModule({
             visual: {
               type: "grid",
               caption: "Three questions that bring hidden bias into view.",
+              layout: "checks",
               alt: "Three tiles. Who is shown: count who appears, and how often. Who is missing: which groups never appear? What roles: who leads, who helps and who is a stereotype?",
               tiles: [
                 { label: "Who is shown?", note: "Count who appears, and how often.", tone: "diligence" },

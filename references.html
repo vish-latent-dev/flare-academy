@@ -3,12 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>References | Phoenix AI</title>
+  <title>References | Flare Academy</title>
   <meta name="description" content="Sources, licenses, technology used, how we used AI, and our required documents.">
-  <link rel="icon" href="assets/phoenix.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/brand/favicon-64.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/brand/touch-icon-180.png">
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/lesson.css">
   <link rel="stylesheet" href="css/phoenix.css">
+  <link rel="stylesheet" href="css/references.css">
   <script src="js/config.js" defer></script>
   <script src="js/curriculum.js" defer></script>
   <script src="js/sources.js" defer></script>
@@ -25,32 +27,56 @@
   <script src="js/ember-art.js" defer></script>
   <script src="js/phoenix.js" defer></script>
   <script src="js/app.js" defer></script>
-  <script src="js/info-pages.js" defer></script>
+  <script src="js/references-page.js" defer></script>
 </head>
 <body data-page="references">
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header" id="site-header"></header>
 
-  <main class="site-main" id="main" tabindex="-1">
-    <section class="sky page-head" aria-labelledby="page-title">
+  <main class="site-main refs" id="main" tabindex="-1">
+    <section class="refs-head" aria-labelledby="page-title">
       <h1 id="page-title">References</h1>
-      <p>Where our lessons come from, what we're allowed to use, how we built the site and how we used AI along the way.</p>
+      <p class="refs-lead">Where our lessons come from, what we're allowed to use, how we built the site and how we used AI along the way.</p>
+      <ul class="refs-facts" id="refs-facts" aria-label="At a glance"></ul>
     </section>
 
-    <div class="content">
-      <section aria-labelledby="sources-title">
+    <nav class="refs-jump" aria-label="On this page">
+      <a href="#sources-title">Sources</a>
+      <a href="#questions-title">Quiz questions</a>
+      <a href="#assets-title">Credits</a>
+      <a href="#licenses-title">Licenses</a>
+      <a href="#ai-title">How we used AI</a>
+      <a href="#documents-title">Documents</a>
+    </nav>
+
+    <section class="refs-section refs-sources" aria-labelledby="sources-title">
+      <div class="refs-section-head">
         <h2 id="sources-title">Sources by module</h2>
         <p>APA 7th edition. A teammate opens every source and confirms it says what our lesson claims.</p>
-        <div id="source-groups"></div>
-      </section>
+      </div>
+      <p class="refs-status" id="refs-status" hidden></p>
+      <div class="refs-tools">
+        <label class="refs-search">
+          <span class="visually-hidden">Search sources</span>
+          <input id="refs-search" type="search" placeholder="Search by author, title or website" autocomplete="off">
+        </label>
+        <div class="refs-filters" id="refs-filters" role="group" aria-label="Show sources for"></div>
+      </div>
+      <div class="refs-groups" id="source-groups"></div>
+      <p class="refs-empty" id="refs-empty" hidden>No sources match that search.</p>
+      <p class="visually-hidden" id="refs-announcer" aria-live="polite"></p>
+    </section>
 
-      <section aria-labelledby="questions-title">
+    <section class="refs-section" aria-labelledby="questions-title">
+      <div class="refs-section-head">
         <h2 id="questions-title">How our questions were made</h2>
         <p>Each quiz question is imported, adapted, or written by our team and backed by a source we opened. Every question is reviewed by two teammates before it's final.</p>
-        <div id="question-totals"></div>
-      </section>
+      </div>
+      <div class="refs-origins" id="question-totals"></div>
+    </section>
 
-      <section aria-labelledby="assets-title">
+    <div class="refs-facts-grid">
+      <section class="refs-note" aria-labelledby="assets-title">
         <h2 id="assets-title">Asset and animation credits</h2>
         <ul>
           <li><strong>Lesson 1.1 diagram</strong> (how AI, machine learning and generative AI nest): original SVG, drafted with Claude Code (AI) for our team.</li>
@@ -59,34 +85,34 @@
         <p>We use no stock photos and no TSA or school logos. Every asset, its maker and any AI help is listed in our asset register.</p>
       </section>
 
-      <section aria-labelledby="permissions-title">
+      <section class="refs-note" aria-labelledby="permissions-title">
         <h2 id="permissions-title">Permissions</h2>
         <p>So far we use no copyrighted text, images or sound that needs written permission. If that changes, the permission is recorded here.</p>
       </section>
 
-      <section aria-labelledby="licenses-title">
+      <section class="refs-note" aria-labelledby="licenses-title">
         <h2 id="licenses-title">Licenses</h2>
         <p><strong>Lesson content:</strong> Lessons adapt the AI Fluency Framework by Rick Dakan, Joseph Feller and Anthropic (2025), licensed <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="noopener">CC BY-NC-SA 4.0</a>. Changes: rewritten for high school students, with original examples and activities. Our lessons are shared under the same license.</p>
         <p><strong>Code:</strong> MIT License.</p>
       </section>
 
-      <section aria-labelledby="tech-title">
+      <section class="refs-note" aria-labelledby="tech-title">
         <h2 id="tech-title">Technology used</h2>
         <p>HTML, CSS and JavaScript written by our team, with the AI help described below. No frameworks, outside libraries, web fonts or trackers. Hosted on GitHub Pages, with our version history in Git.</p>
       </section>
 
-      <section aria-labelledby="ai-title">
+      <section class="refs-note refs-note-wide" aria-labelledby="ai-title">
         <h2 id="ai-title">How we used AI</h2>
         <p>We used Claude (Anthropic), including Claude Code, to help plan the project, design lessons and draft code, which we review and edit. Our rules: we choose what to build, we rewrite every lesson in our own words, we check every fact against a source we opened, and we don't publish code none of us can explain. Every AI session is recorded in our AI-use log, and our Resources and AI Reflection explains what we kept, changed and rejected.</p>
         <p>Nothing on this site runs a live AI. Any made-up AI answer is labeled as a practice example written by our team.</p>
       </section>
 
-      <section aria-labelledby="documents-title">
+      <section class="refs-note refs-note-wide" aria-labelledby="documents-title">
         <h2 id="documents-title">Required documents</h2>
-        <ul>
-          <li><strong>Student Copyright Checklist (PDF, 1 page):</strong> Pending: waiting for advisor signature.</li>
-          <li><strong>Resources and AI Reflection (PDF, up to 4 pages):</strong> Pending: being written.</li>
-          <li><strong>Project log:</strong> Pending: linked here at submission.</li>
+        <ul class="refs-docs">
+          <li><strong>Student Copyright Checklist (PDF, 1 page)</strong><span class="refs-pending">Pending: waiting for advisor signature</span></li>
+          <li><strong>Resources and AI Reflection (PDF, up to 4 pages)</strong><span class="refs-pending">Pending: being written</span></li>
+          <li><strong>Project log</strong><span class="refs-pending">Pending: linked here at submission</span></li>
         </ul>
       </section>
     </div>
@@ -94,6 +120,6 @@
 
   <footer class="site-footer" id="site-footer"></footer>
   <div class="toast-region" id="toast-region" aria-live="polite"></div>
-  <noscript><p class="notice">Phoenix AI needs JavaScript for lessons and saved progress.</p></noscript>
+  <noscript><p class="notice">Flare Academy needs JavaScript for lessons and saved progress.</p></noscript>
 </body>
 </html>

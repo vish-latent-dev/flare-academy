@@ -42,6 +42,7 @@ registerModule({
             visual: {
               type: "grid",
               caption: "Four checks for product discernment. A good answer passes all four.",
+              layout: "checks",
               alt: "Four tiles. Accurate: are the facts true? Relevant: does it answer your question? Complete: does it cover what you need? Appropriate: does it fit your audience and purpose?",
               tiles: [
                 { label: "Accurate", note: "Are the facts true? Can you confirm them?", tone: "discernment" },
@@ -72,8 +73,8 @@ registerModule({
               alt: "Four steps from left to right: the claim; does the source exist; does the source say this; use it, citing the source you opened.",
               steps: [
                 { label: "The claim", note: "What exactly does the answer say?" },
-                { label: "Does the source exist?", note: "Search a library, database or the publisher's site." },
-                { label: "Does it say this?", note: "Find the exact sentence or page." },
+                { label: "Does the source exist?", note: "Search a library, database or the publisher's site.", gate: true },
+                { label: "Does it say this?", note: "Find the exact sentence or page.", gate: true },
                 { label: "Use it", note: "Cite the source you opened, not the AI." }
               ]
             },
@@ -389,6 +390,7 @@ registerModule({
             visual: {
               type: "columns",
               caption: "The three kinds of discernment, side by side.",
+              pairing: "contrast",
               alt: "Three columns. Product: what it made; is it accurate, relevant, complete and appropriate? Process: how it worked it out; are the steps and assumptions sound? Performance: how it works with you; is it honest, on-brief and responsive?",
               columns: [
                 { label: "Product", points: ["What it made", "Is it accurate, relevant, complete and appropriate?"] },
@@ -415,6 +417,7 @@ registerModule({
             visual: {
               type: "columns",
               caption: "Three signs of flattery, and a reply for each.",
+              pairing: "change",
               alt: "Two columns. Warning signs: praise with no specifics; caving when you ask are you sure; going along with a false claim you made. What to say back: name the weakest part and why; recheck it and don't change it just because I asked; is anything I said wrong?",
               columns: [
                 { label: "Warning sign", points: ["Praise with no specifics", "It caves when you say \"Are you sure?\"", "It goes along with a false claim you made"] },

@@ -3,13 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Phoenix AI: Learn AI. Think critically. Take responsibility.</title>
-  <meta name="description" content="A free, hands-on AI learning portal for high school students. Seven modules on how AI works, how to use it well, how to check it and how to use it responsibly.">
-  <link rel="icon" href="assets/phoenix.svg" type="image/svg+xml">
+  <title>Flare Academy: a free AI fluency course for high school students</title>
+  <meta name="description" content="Flare Academy is a free, hands-on course that teaches high school students how AI works, how to describe what they need, how to check what they get, and how to use it responsibly, guided by Ember the phoenix.">
+  <meta name="theme-color" content="#140C0A">
+  <link rel="icon" href="assets/brand/favicon-64.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/brand/touch-icon-180.png">
   <link rel="stylesheet" href="css/styles.css">
-  <link rel="stylesheet" href="css/lesson.css">
   <link rel="stylesheet" href="css/phoenix.css">
-  <link rel="stylesheet" href="css/intro.css">
+  <link rel="stylesheet" href="css/launch.css">
   <script src="js/config.js" defer></script>
   <script src="js/curriculum.js" defer></script>
   <script src="js/sources.js" defer></script>
@@ -20,70 +21,140 @@
   <script src="js/content/m5-discernment.js" defer></script>
   <script src="js/content/m6-diligence.js" defer></script>
   <script src="js/content/m7-frontier.js" defer></script>
-  <script src="js/storage.js" defer></script>
   <script src="js/progress.js" defer></script>
-  <script src="js/fx.js" defer></script>
   <script src="js/ember-art.js" defer></script>
-  <script src="js/phoenix.js" defer></script>
-  <script src="js/app.js" defer></script>
-  <script src="js/hub.js" defer></script>
-  <script src="js/intro.js" defer></script>
+  <script src="js/launch-gl.js" defer></script>
+  <script src="js/launch.js" defer></script>
 </head>
-<body data-page="home">
-  <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header" id="site-header"></header>
+<body class="launch" data-page="launch">
+  <a class="skip-link" href="#launch-main">Skip to content</a>
 
-  <main class="site-main" id="main" tabindex="-1">
-    <section class="sky hero" aria-labelledby="hero-title">
-      <div>
-        <h1 class="hero-title" id="hero-title">
-          <span>Learn AI.</span>
-          <span>Think critically.</span>
-          <span>Take responsibility.</span>
-        </h1>
-        <p class="lead">Seven modules and 22 short lessons on how AI works, how to describe what you need, how to check what it gives you, and how to use it responsibly. Every lesson starts with your guess, lets you test it yourself, and ends with an aha.</p>
-        <div class="actions">
-          <a class="button button-primary" id="start-link" href="module.html?id=foundations&amp;step=lesson-1">Start lesson 1.1</a>
-          <a class="button button-quiet" href="learn.html">See all seven modules</a>
-        </div>
-        <p class="hero-note">Your progress saves in this browser. No account, no sign-in.</p>
+  <!-- The 3D scene sits behind everything. The poster shows instead when 3D is off. -->
+  <canvas class="launch-canvas" id="launch-canvas" aria-hidden="true"></canvas>
+  <div class="launch-poster" aria-hidden="true">
+    <img src="assets/brand/flame-mark.webp" alt="" width="512" height="512">
+  </div>
+  <div class="launch-labels" id="launch-labels" aria-hidden="true"></div>
+  <div class="launch-veil" aria-hidden="true"></div>
+  <div class="launch-progress" aria-hidden="true"><span class="launch-progress-fill" id="launch-progress-fill"></span></div>
+
+  <header class="launch-bar">
+    <a class="launch-brand" href="home.html">
+      <img src="assets/brand/wordmark-ivory.webp" alt="Flare Academy home" width="1994" height="331">
+    </a>
+    <a class="launch-skip button-glass" href="home.html">Skip intro</a>
+  </header>
+
+  <nav class="launch-rail" aria-label="Chapters">
+    <ol>
+      <li><a href="#how-ai-works" data-chapter="1"><span class="rail-number">01</span><span class="rail-name">How AI works</span></a></li>
+      <li><a href="#four-skills" data-chapter="2"><span class="rail-number">02</span><span class="rail-name">Four skills</span></a></li>
+      <li><a href="#practice" data-chapter="3"><span class="rail-number">03</span><span class="rail-name">Practice</span></a></li>
+      <li><a href="#ember" data-chapter="4"><span class="rail-number">04</span><span class="rail-name">Ember</span></a></li>
+      <li><a href="#enter" data-chapter="5"><span class="rail-number">05</span><span class="rail-name">Start</span></a></li>
+    </ol>
+  </nav>
+
+  <main class="launch-main" id="launch-main" tabindex="-1">
+    <!-- DRAFT: rewrite the launch page copy in our own words -->
+    <section class="launch-hero" id="top" data-chapter="0" aria-labelledby="launch-title">
+      <h1 class="launch-title" id="launch-title">
+        <span class="launch-title-line">Flare</span>
+        <span class="launch-title-line">Academy</span>
+      </h1>
+      <div class="launch-hero-foot">
+        <p class="launch-motto">Learn AI. Think critically. Take responsibility.</p>
+        <p class="launch-hero-note">A free, hands-on course for high school students on using AI well, and catching it when it's wrong.</p>
+        <p class="launch-hero-note">Guided by Ember, a phoenix that grows as you learn.</p>
       </div>
-      <div class="hero-ember">
-        <div class="ember-bubble hero-bubble" id="ember-bubble" data-open="false">
-          <p class="ember-bubble-text" id="ember-bubble-text"></p>
-          <div class="ember-bubble-actions">
-            <button class="text-button" id="ember-dismiss" type="button">Dismiss</button>
+      <a class="launch-cue" href="#how-ai-works"><span>Scroll to begin</span><span class="launch-cue-line" aria-hidden="true"></span></a>
+    </section>
+
+    <section class="launch-chapter" id="how-ai-works" data-chapter="1" data-side="left" aria-labelledby="chapter-1-title">
+      <div class="launch-pin">
+        <div class="launch-panel">
+          <p class="launch-number"><span>01</span> How AI works</p>
+          <h2 id="chapter-1-title">It's the world's best guesser.</h2>
+          <p>A chatbot writes one small piece of text at a time, picking what usually comes next. Once you see the guessing, you know when to trust it and when to check.</p>
+          <div class="launch-odds" role="group" aria-label="The sky is, then three possible next words">
+            <p class="launch-odds-prompt">The sky is …</p>
+            <ul>
+              <li><span class="launch-odds-word">blue</span><span class="launch-odds-bar" style="--odds: 0.72"></span><span class="launch-odds-value">72%</span></li>
+              <li><span class="launch-odds-word">clear</span><span class="launch-odds-bar" style="--odds: 0.18"></span><span class="launch-odds-value">18%</span></li>
+              <li><span class="launch-odds-word">falling</span><span class="launch-odds-bar" style="--odds: 0.04"></span><span class="launch-odds-value">4%</span></li>
+            </ul>
+            <p class="launch-small">Example odds, made up to show the idea.</p>
           </div>
         </div>
-        <div class="ember-perch" data-ember-spot="hero"></div>
-        <p class="hero-ember-hint">Ember grows as you finish lessons. Press Ember to say hi.</p>
-        <p class="visually-hidden" id="ember-announcer" aria-live="polite"></p>
       </div>
     </section>
 
-    <div class="content">
-      <section aria-labelledby="warmup-title">
-        <h2 id="warmup-title">Myth or fact?</h2>
-        <p class="section-intro">Five quick cards to test what you already believe about AI.</p>
-        <div id="warmup"></div>
-      </section>
+    <section class="launch-chapter" id="four-skills" data-chapter="2" data-side="right" aria-labelledby="chapter-2-title">
+      <div class="launch-pin">
+        <div class="launch-panel">
+          <p class="launch-number"><span>02</span> Four skills</p>
+          <h2 id="chapter-2-title">Four skills make you fluent.</h2>
+          <dl class="launch-skills">
+            <div class="launch-skill" style="--skill: #4FC2B6"><dt>Delegation</dt><dd>Should AI help with this, and how?</dd></div>
+            <div class="launch-skill" style="--skill: #E8B54A"><dt>Description</dt><dd>How do I tell AI what I need?</dd></div>
+            <div class="launch-skill" style="--skill: #8EA8F2"><dt>Discernment</dt><dd>Is what AI gave me any good?</dd></div>
+            <div class="launch-skill" style="--skill: #EE86AD"><dt>Diligence</dt><dd>Am I using and sharing this responsibly?</dd></div>
+          </dl>
+          <p class="launch-small">From the AI Fluency Framework (<a href="references.html">Dakan et al., 2025</a>).</p>
+        </div>
+      </div>
+    </section>
 
-      <section aria-labelledby="inside-title">
-        <h2 id="inside-title">Your path through Phoenix AI</h2>
-        <p class="section-intro">Four tracks: understand AI, work well with it, check it and use it responsibly, then look ahead. Every module is open from the start.</p>
-        <div id="module-path"></div>
-      </section>
+    <section class="launch-chapter" id="practice" data-chapter="3" data-side="left" aria-labelledby="chapter-3-title">
+      <div class="launch-pin">
+        <div class="launch-panel">
+          <p class="launch-number"><span>03</span> Practice</p>
+          <h2 id="chapter-3-title">Learn it by doing it.</h2>
+          <ol class="launch-steps">
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"/></svg>
+              <div><h3>Try it</h3><p>Predict what AI will do, test it, then explain what happened.</p></div>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <div><h3>Quick check</h3><p>Answer a question and see why each choice is right or wrong.</p></div>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6-4.5-4.1 6-.7z"/></svg>
+              <div><h3>Quiz</h3><p>Five questions to finish each unit. Get four right to pass, and retake it any time.</p></div>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
 
-      <section aria-labelledby="why-title">
-        <h2 id="why-title">Why we built this</h2>
-        <p>Students use AI for homework, research and studying, often without anyone showing them how it works or where it goes wrong. Phoenix AI teaches the four skills of AI fluency, the 4Ds: Delegation (deciding what to hand to AI), Description (asking for what you need), Discernment (checking what you get) and Diligence (using it honestly and safely). Checking and improving AI's work is the habit we push hardest.</p>
-        <p>It is our answer to the 2027 <a href="https://tsaweb.org/competitions/themes-and-problems" rel="noopener">TSA Webmaster challenge</a>: an interactive portal that helps high school students understand AI and use it well. Ember, the phoenix in the corner, grows as you finish real work.</p>
-      </section>
-    </div>
+    <section class="launch-chapter" id="ember" data-chapter="4" data-side="right" aria-labelledby="chapter-4-title">
+      <div class="launch-pin">
+        <div class="launch-panel">
+          <p class="launch-number"><span>04</span> Ember</p>
+          <h2 id="chapter-4-title">Ember grows as you do.</h2>
+          <p>A lesson earns <span data-xp="lesson">10</span> XP, an activity <span data-xp="activity">20</span> and a passed unit quiz <span data-xp="quiz">50</span>. Ember starts as a small Spark and grows into a full Phoenix.</p>
+          <div class="launch-ember-demo">
+            <div class="launch-ember-perch" id="launch-ember-perch"></div>
+            <p class="launch-stage-change" id="launch-stage-change" aria-live="polite"></p>
+            <div class="launch-stages" id="launch-stages" role="group" aria-label="Ember's growth stages. Press one to see Ember at that stage."></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="launch-finale" id="enter" data-chapter="5" aria-labelledby="chapter-5-title">
+      <div class="launch-finale-inner">
+        <p class="launch-number"><span>05</span> Start</p>
+        <h2 id="chapter-5-title">Ready when you are.</h2>
+        <p><span data-count="units">7</span> units and <span data-count="lessons">22</span> lessons, free, right in your browser. No account and no sign-in: your progress stays on this device.</p>
+        <a class="button button-gold button-large" id="enter-link" href="home.html">Enter Flare Academy</a>
+      </div>
+      <footer class="launch-foot">
+        <p>A TSA Webmaster entry. <span id="launch-team">Team ID pending</span>.</p>
+        <p><a href="references.html">References</a> <a href="help.html">Help</a></p>
+      </footer>
+    </section>
   </main>
-
-  <footer class="site-footer" id="site-footer"></footer>
-  <div class="toast-region" id="toast-region" aria-live="polite"></div>
-  <noscript><p class="notice">Phoenix AI needs JavaScript for lessons and saved progress.</p></noscript>
 </body>
 </html>

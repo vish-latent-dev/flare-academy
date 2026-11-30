@@ -83,6 +83,12 @@ registerModule({
             visual: {
               type: "cycle",
               caption: "How a chatbot writes, one token at a time",
+              example: {
+                tokens: ["The", "cafeteria", "smelled", "like"],
+                options: [{ text: "pizza", odds: 38 }, { text: "fries", odds: 24 }, { text: "tacos", odds: 16 }],
+                pick: 0,
+                label: "Example odds written by our team to show the idea, not taken from a real model."
+              },
               alt: "A loop of four steps. Read your message and everything written so far. Score each possible next token. Pick one, with temperature deciding how bold. Add it to the answer, then go back to reading.",
               steps: [
                 { label: "Read", note: "Your message and every token written so far" },
@@ -111,6 +117,7 @@ registerModule({
             visual: {
               type: "columns",
               caption: "Two different jobs",
+              pairing: "contrast",
               alt: "Two columns. Search engine: finds pages that already exist, shows links you can open, and leaves you to judge which page to trust. Chatbot on its own: writes new text from learned patterns, has no links unless it uses a search tool, and can sound sure about things it never checked.",
               columns: [
                 { label: "Search engine", points: ["Finds pages that already exist", "Shows you links you can open", "You judge which page to trust"] },
@@ -297,6 +304,7 @@ registerModule({
             visual: {
               type: "grid",
               caption: "Three ingredients behind modern LLMs",
+              center: "Modern LLMs",
               alt: "Three tiles. Transformer: a 2017 design that tracks how words relate across a passage. Data: huge amounts of digital text to learn from. Compute: powerful computers to run all that training.",
               tiles: [
                 { label: "Transformer", note: "A 2017 design that tracks how words relate across a passage" },
@@ -315,6 +323,7 @@ registerModule({
             visual: {
               type: "columns",
               caption: "Learning happens in training, not in your chat",
+              pairing: "contrast",
               alt: "Two columns. Training, before you chat: reads huge amounts of text, changes the model's numbers, and is finished before release. Your chat, right now: your words fill the context window, the model's numbers don't change, and corrections stay in that chat.",
               columns: [
                 { label: "Training (before you chat)", points: ["Reads huge amounts of text", "Changes the model's numbers", "Finished before the model is released"] },
@@ -484,6 +493,7 @@ registerModule({
             visual: {
               type: "stack",
               caption: "What fills the context window",
+              frame: "Context window",
               alt: "A stack of four layers, top to bottom: your instructions, the conversation so far, files and pasted text, and the reply being written. All four must fit inside one limit.",
               layers: [
                 { label: "Your instructions", note: "What you asked for and how" },

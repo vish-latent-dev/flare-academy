@@ -146,6 +146,7 @@ Exercises always say to use an AI tool the student's school allows and never to 
 | `assets/ember/`, `assets/intro/`, `js/ember-art.js`, `css/phoenix.css`, `js/fx.js`, `js/intro.js`, `css/intro.css` | Art helper |
 | Everything else (pages, `styles.css`, `lesson.css`, `diagrams.js`, lesson page, progress math, integration) | Main session |
 
+The helpers worked from a private scratch folder outside the repository (old content and the raw art); nothing there is published.
 
 ## Main session to-do (status as of the helpers' launch)
 

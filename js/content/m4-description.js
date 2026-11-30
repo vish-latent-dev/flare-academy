@@ -68,6 +68,18 @@ registerModule({
             visual: {
               type: "grid",
               caption: "The five parts of a strong request.",
+              layout: "anatomy",
+              example: {
+                before: "Help me with history.",
+                request: "Quiz me on the causes of World War I. I'm in 10th grade, and my test is Friday. I keep mixing up the alliances. Ask one question at a time and wait for my answer.",
+                phrases: [
+                  { label: "Task", text: "Quiz me on the causes of World War I." },
+                  { label: "Audience", text: "I'm in 10th grade" },
+                  { label: "Context", text: "my test is Friday. I keep mixing up the alliances." },
+                  { label: "Constraints", text: "wait for my answer" },
+                  { label: "Format", text: "Ask one question at a time" }
+                ]
+              },
               alt: "Five tiles. Task: explain, quiz me, compare or give feedback. Audience: who it's for and their level. Context: background, purpose and what you've tried. Constraints: length, reading level and what to avoid. Format: list, table, steps or one question at a time.",
               tiles: [
                 { label: "Task", note: "Explain, quiz me, compare, give feedback", tone: "description" },
@@ -240,6 +252,7 @@ registerModule({
             visual: {
               type: "columns",
               caption: "A reason lets the AI handle cases your rule didn't cover.",
+              pairing: "change",
               alt: "Two columns. Rule only: no abbreviations, keep it short, make it simple. Rule plus reason: no abbreviations since a screen reader will read it aloud, keep it short since I have 2 minutes to present, make it simple since my audience is 6th graders.",
               columns: [
                 { label: "Rule only", points: ["\"No abbreviations.\"", "\"Keep it short.\"", "\"Make it simple.\""] },
@@ -265,6 +278,7 @@ registerModule({
             visual: {
               type: "grid",
               caption: "Four ways to fence in an answer.",
+              center: "The answer",
               alt: "Four tiles. Example: show one finished sample of what you want. Length: under 150 words or 5 cards. Level: words a 9th grader knows. Shape: table, list, steps or paragraphs.",
               tiles: [
                 { label: "Example", note: "Show one finished sample of what you want" },
@@ -486,6 +500,7 @@ registerModule({
             visual: {
               type: "stack",
               caption: "What fills an AI's context window, from the start of the chat down to the newest reply.",
+              frame: "Context window",
               alt: "A stack of six layers, top to bottom: instructions set by the app and by you; documents you shared; examples; earlier turns, meaning every message and reply so far; your newest message; and the reply being written.",
               layers: [
                 { label: "Instructions", note: "Rules set by the app, plus your own standing instructions" },

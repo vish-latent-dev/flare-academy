@@ -1,0 +1,767 @@
+/* hub.css: the Learning Hub (learn.html). Uses only the tokens from styles.css.
+   Order: 1 header band, 2 What's next?, 3 Ember's side, 4 track tiles,
+   5 track drawings, 6 course syllabus, 7 reveal motion.
+   Text colors: ink and muted ink on ivory, on-stage colors on the dark band,
+   module and 4D tones only at text sizes where they pass 4.5:1. */
+
+.hub {
+  --hub-overlap: clamp(4.5rem, 7vw, 6.5rem);   /* how far What's next? rises into the band */
+  --hub-section-gap: clamp(3rem, 6vw, 5rem);
+}
+
+/* A copy of the shared rule, so labels stay hidden even if styles.css changes */
+.hub .visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* The shared focus ring sets a 6 px radius; keep each surface's own shape instead */
+.hub-tile:focus-visible { border-radius: var(--radius-surface); }
+.hub-module-summary:focus-visible,
+.hub-step:focus-visible,
+.hub-text-link:focus-visible { border-radius: var(--radius-control); }
+
+
+/* ==========================================================================
+   1. Header band: the page title on the dark stage, one quiet bronze curve
+   ========================================================================== */
+.hub-band {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(2.5rem, 5vw, 4rem) var(--page-inset) calc(var(--hub-overlap) + clamp(1.75rem, 3vw, 2.5rem));
+  background:
+    radial-gradient(48rem 20rem at 88% 120%, color-mix(in srgb, var(--action) 34%, transparent), transparent 70%),
+    radial-gradient(42rem 22rem at 18% -30%, var(--stage-burgundy), transparent 72%),
+    var(--stage);
+  color: var(--on-stage);
+}
+.hub-band-inner { position: relative; max-width: 44rem; }
+.hub-band h1 {
+  margin: 0 0 var(--space-1);
+  color: var(--on-stage);
+  font-size: clamp(2.4rem, 3.2vw + 1.2rem, 3.75rem);
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+.hub-band-lead { margin: 0 0 var(--space-3); color: var(--on-stage-muted); font-size: var(--text-lead); }
+
+/* The facts row: big numbers with small words, split by fine lines. Like the dotted runs,
+   the row is pulled left past the first divider and that strip is clipped, so a wrapped
+   line never starts with a divider. */
+.hub-facts {
+  --hub-fact-pad: var(--space-3);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) 0;
+  margin: 0 0 0 calc(-1 * (var(--hub-fact-pad) + 1px));
+  padding: 0;
+  clip-path: inset(-1rem -1rem -1rem calc(var(--hub-fact-pad) + 1px));
+  list-style: none;
+  color: var(--on-stage-muted);
+  font-size: 0.95rem;
+}
+.hub-fact { padding: 0 var(--hub-fact-pad); border-left: 1px solid color-mix(in srgb, var(--on-stage) 20%, transparent); }
+.hub-fact strong {
+  color: var(--on-stage);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The still curve: a soft vermilion glow, an orange body and a fine gold edge.
+   It fades out at both ends and hides once the live backdrop is drawing. */
+.hub-band-curve {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent 22%, #000 48%, #000 86%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 22%, #000 48%, #000 86%, transparent 100%);
+}
+.hub-band-curve path { fill: none; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+.hub-curve-glow { stroke: var(--action); stroke-width: 44; opacity: 0.55; }
+.hub-curve-body { stroke: var(--orange); stroke-width: 7; opacity: 0.32; }
+.hub-curve-edge { stroke: var(--gold); stroke-width: 1.5; opacity: 0.85; }
+.hub-band[data-backdrop="live"] .hub-band-curve { display: none; }
+
+
+/* ==========================================================================
+   2. What's next?: one card that rises into the band
+   ========================================================================== */
+.hub-content {
+  display: grid;
+  gap: var(--hub-section-gap);
+  width: 100%;
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: 0 var(--gutter) var(--space-6);
+}
+
+.hub-resume {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(17rem, 21rem);
+  margin-top: calc(-1 * var(--hub-overlap));
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-surface);
+  background: var(--raised);
+  box-shadow: var(--shadow-lift);
+  overflow: hidden;
+}
+
+.hub-resume-main {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+}
+.hub-resume-main h2 {
+  margin: 0;
+  font-size: clamp(2rem, 1.6vw + 1.4rem, 2.75rem);
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+
+.hub-resume-module {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.6rem;
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.98rem;
+}
+.hub-resume-track { color: var(--ink-muted); }
+.hub-dot {
+  width: 0.7rem;
+  height: 0.7rem;
+  flex: none;
+  border-radius: 50%;
+  background: var(--module-color, var(--action));
+}
+
+/* The next step: kind and number in the module's color, the title large */
+.hub-next {
+  display: grid;
+  gap: 0.35rem;
+  width: 100%;
+  padding: var(--space-3) 0 var(--space-2);
+  border-top: 1px solid var(--hairline);
+}
+.hub-next-label { margin: 0; color: var(--ink-muted); font-size: var(--text-small); font-weight: 600; }
+.hub-next-title { display: grid; gap: 0.15rem; margin: 0; max-width: 34rem; }
+.hub-next-kind { color: var(--module-color, var(--action)); font-weight: 700; font-size: 1rem; }
+.hub-next-name {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 1.2vw + 1.25rem, 2.15rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.hub-next-note { margin: 0; color: var(--ink-muted); }
+/* Runs of facts split by dots. Every item carries its dot in front; the run is pulled
+   left by one dot's width and that strip is clipped, so no line ever starts with a dot. */
+.hub-dotted {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 0 0 -1rem;
+  padding: 0;
+  list-style: none;
+  clip-path: inset(-0.5rem -0.5rem -0.5rem 1rem);
+}
+.hub-dotted > * { position: relative; max-width: none; padding-left: 1rem; }
+.hub-dotted > *::before { content: "·"; position: absolute; left: 0.36rem; color: var(--control-line); }
+
+.hub-next-facts { margin-top: 0.2rem; color: var(--ink-muted); font-size: 0.95rem; }
+
+.hub-resume-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); }
+.hub-resume-button { min-height: 52px; padding-inline: 1.5rem; font-size: 1.05rem; }
+.hub-arrow { transition: translate var(--duration-quick) var(--ease-out); }
+.hub-resume-button:hover .hub-arrow { translate: 3px 0; }
+
+.hub-text-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--action);
+  font-weight: 600;
+  text-underline-offset: 0.22em;
+}
+
+/* Where this fits: every module as a dot on one line */
+.hub-fit {
+  display: grid;
+  gap: 0.6rem;
+  width: 100%;
+  margin-top: var(--space-2);
+  padding: var(--space-2) var(--space-3) var(--space-2);
+  border-radius: var(--radius-control);
+  background: var(--tint);
+}
+.hub-fit-label { margin: 0; font-size: var(--text-small); font-weight: 700; }
+.hub-fit-caption { color: var(--ink-muted); font-size: var(--text-small); }
+
+.hub-path {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0.25rem 0;
+  list-style: none;
+}
+.hub-path-stop {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: none;
+}
+.hub-path-stop:last-child { flex: 0 0 auto; }
+/* The line from each dot to the next: solid inside a track, dotted where a new track begins */
+.hub-path-stop:not(:last-child)::after {
+  content: "";
+  flex: 1;
+  height: 2px;
+  margin: 0 3px;
+  border-radius: 2px;
+  background: var(--control-line);
+  opacity: 0.45;
+}
+.hub-path-stop[data-status="done"]:not(:last-child)::after { background: var(--gold); opacity: 1; }
+.hub-path-stop:has(+ [data-new-track])::after {
+  background: none;
+  opacity: 1;
+  border-top: 2px dotted var(--control-line);
+  height: 0;
+}
+.hub-path-stop[data-status="done"]:has(+ [data-new-track])::after { background: none; border-top-color: var(--gold); }
+.hub-path-dot {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+  border: 2px solid var(--module-color);
+  border-radius: 50%;
+  background: var(--raised);
+  color: var(--module-color);
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.hub-path-stop[data-status="done"] .hub-path-dot { background: var(--module-color); color: var(--on-action); }
+.hub-path-stop[aria-current] .hub-path-dot {
+  width: 2.4rem;
+  height: 2.4rem;
+  font-size: 1rem;
+  box-shadow: 0 0 0 3px var(--raised), 0 0 0 5px var(--gold);
+}
+
+
+/* ==========================================================================
+   3. Ember's side of the card: Ember, his line and his growth meter
+   ========================================================================== */
+.hub-ember-zone {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: clamp(1.5rem, 2.5vw, 2rem) clamp(1.25rem, 2vw, 1.75rem);
+  border-left: 1px solid var(--hairline);
+  background:
+    radial-gradient(14rem 9rem at 50% 30%, color-mix(in srgb, var(--gold) 26%, transparent), transparent 72%),
+    var(--tint);
+  text-align: center;
+}
+
+.hub-ember-perch { position: relative; display: grid; justify-items: center; }
+.hub-ember-perch::after {   /* a soft pool of light under Ember's feet */
+  content: "";
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  bottom: -4%;
+  z-index: 0;
+  height: 12%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--orange) 40%, transparent), transparent);
+}
+.hub-ember { position: relative; z-index: 1; width: clamp(7.5rem, 11vw, 9.5rem); }
+html[data-ember="minimized"] .hub-ember { width: 4.5rem; }
+
+/* Ember's line: a speech bubble whose tail points left, toward the resume action */
+.hub-bubble {
+  position: relative;
+  max-width: 17rem;
+  margin: 0;
+  padding: 0.75rem 0.95rem;
+  border: 1px solid color-mix(in srgb, var(--gold) 70%, var(--hairline));
+  border-radius: 14px;
+  background: var(--gold-wash);
+  color: var(--ink);
+  font-size: 0.98rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: left;
+}
+.hub-bubble::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -7px;
+  width: 12px;
+  height: 12px;
+  border-left: 1px solid color-mix(in srgb, var(--gold) 70%, var(--hairline));
+  border-bottom: 1px solid color-mix(in srgb, var(--gold) 70%, var(--hairline));
+  background: var(--gold-wash);
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.hub-growth { display: grid; justify-items: center; gap: 0.3rem; width: 100%; }
+.hub-growth-title { margin: 0; font-size: 1.15rem; font-weight: 600; letter-spacing: -0.015em; }
+.hub-growth-title strong { font-weight: 800; }
+.hub-growth-detail { margin: 0; color: var(--ink-muted); font-size: var(--text-small); font-variant-numeric: tabular-nums; }
+.hub-growth-meter { width: 100%; max-width: 15rem; height: 10px; margin-top: 0.2rem; background: color-mix(in srgb, var(--ink-muted) 16%, transparent); }
+.hub-growth-next { margin: 0; color: var(--ink); font-size: var(--text-small); font-weight: 600; }
+.hub-growth .hub-text-link { font-size: var(--text-small); }
+
+
+/* ==========================================================================
+   4. Track tiles: four illustrated ways into the syllabus
+   ========================================================================== */
+.hub-syllabus { display: grid; gap: var(--space-3); }
+.hub-syllabus-head h2 { margin: 0 0 var(--space-1); letter-spacing: -0.03em; }
+.hub-syllabus-intro { margin: 0; color: var(--ink-muted); }
+
+.hub-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: var(--space-1) 0 var(--space-4);
+}
+.hub-tile {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-width: 0;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-surface);
+  background: var(--raised);
+  color: var(--ink);
+  text-decoration: none;
+  overflow: hidden;
+  transform-origin: 50% 100%;
+  transition:
+    transform var(--duration-base) var(--ease-out),
+    border-color var(--duration-quick) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-out);
+}
+.hub-tile:hover { color: var(--ink); border-color: var(--control-line); box-shadow: var(--shadow-lift); }
+.hub-tile[data-here="true"] { border-color: color-mix(in srgb, var(--gold) 80%, var(--hairline)); }
+
+.hub-tile-art {
+  display: block;
+  padding: 0.9rem 1.1rem 0.7rem;
+  border-bottom: 1px solid var(--hairline);
+  background:
+    radial-gradient(12rem 7rem at 70% 0%, color-mix(in srgb, var(--gold) 16%, transparent), transparent 75%),
+    var(--tint);
+}
+.hub-tile-text { display: grid; align-content: start; gap: 0.15rem; padding: 0.95rem 1.1rem 1.15rem; }
+.hub-tile-letter { color: var(--track-color); font-size: var(--text-small); font-weight: 700; }
+.hub-tile-name {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color var(--duration-quick) var(--ease-out);
+}
+.hub-tile:hover .hub-tile-name { text-decoration-color: currentColor; }
+.hub-tile-size { color: var(--ink-muted); font-size: 0.9rem; }
+.hub-tile-status { margin-top: 0.35rem; color: var(--ink-muted); font-size: 0.9rem; font-weight: 600; }
+.hub-tile[data-status="current"] .hub-tile-status { color: var(--action); }
+.hub-tile[data-status="done"] .hub-tile-status { color: var(--good); }
+
+.hub-tile-topline { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 0.5rem; }
+.hub-here {
+  padding: 0.05rem 0.6rem;
+  border: 1px solid color-mix(in srgb, var(--gold) 75%, var(--hairline));
+  border-radius: var(--radius-pill);
+  background: var(--gold-wash);
+  color: var(--action);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+/* Wide screens: the outer tiles fan out about 2 degrees and straighten on hover or focus */
+@media (min-width: 1100px) {
+  .hub-tile:first-child { transform: rotate(-2deg) translateY(6px); }
+  .hub-tile:last-child { transform: rotate(2deg) translateY(6px); }
+  .hub-tiles .hub-tile:hover,
+  .hub-tiles .hub-tile:focus-visible { transform: rotate(0deg) translateY(-4px); }
+}
+
+
+/* ==========================================================================
+   5. Track drawings: warm ink and paper with one restrained track accent
+   ========================================================================== */
+.track-art { display: block; width: 100%; height: auto; overflow: visible; }
+.track-art-tile { aspect-ratio: 16 / 10; }
+
+.track-art .art-text { fill: color-mix(in srgb, var(--ink-muted) 32%, transparent); }
+.track-art .art-text-strong { fill: color-mix(in srgb, var(--ink) 55%, transparent); }
+.track-art .art-ink { fill: var(--ink); }
+.track-art .art-accent { fill: var(--track-color); }
+.track-art .art-gold { fill: var(--gold); }
+.track-art .art-action { fill: var(--action); }
+.track-art .art-on-action { fill: none; stroke: var(--on-action); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Track A: nested rings */
+.track-art .art-ring { stroke-width: 1.4; }
+.track-art .art-ring-1 { fill: var(--raised); stroke: var(--control-line); }
+.track-art .art-ring-2 { fill: color-mix(in srgb, var(--track-color) 6%, var(--raised)); stroke: var(--ink-muted); }
+.track-art .art-ring-3 { fill: var(--gold-wash); stroke: var(--gold); }
+.track-art .art-ring-4 { fill: var(--track-color); stroke: var(--track-color); }
+.track-art .art-leader { stroke: var(--ink-muted); stroke-width: 1; stroke-dasharray: 2 2.5; }
+
+/* Track B: prompt and context stack */
+.track-art .art-sheet { fill: var(--raised); stroke: var(--control-line); stroke-width: 1; opacity: 0.85; }
+.track-art .art-sheet-accent { fill: color-mix(in srgb, var(--track-color) 9%, var(--raised)); stroke: color-mix(in srgb, var(--track-color) 55%, var(--control-line)); opacity: 1; }
+.track-art .art-card { fill: var(--raised); stroke: var(--ink-muted); stroke-width: 1.5; }
+.track-art .art-caret { stroke: var(--ink); stroke-width: 1.6; }
+
+/* Track C: magnifier over a checked line */
+.track-art .art-check { fill: none; stroke: var(--track-color); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.track-art .art-check-big { stroke-width: 4.5; }
+.track-art .art-lens { fill: color-mix(in srgb, var(--raised) 90%, transparent); stroke: var(--ink); stroke-width: 3.5; }
+.track-art .art-lens-rim { fill: none; stroke: var(--gold); stroke-width: 1.5; }
+.track-art .art-handle { stroke: var(--ink); stroke-width: 7; stroke-linecap: round; }
+
+/* Track D: a path that branches */
+.track-art .art-route { fill: none; stroke: var(--ink-muted); stroke-width: 2.6; stroke-linecap: round; }
+.track-art .art-route-thin { stroke-width: 1.8; }
+.track-art .art-route-future { stroke-width: 1.6; stroke-dasharray: 3 4; }
+.track-art .art-route-accent { stroke: var(--track-color); stroke-width: 3.4; }
+.track-art .art-node { fill: var(--raised); stroke: var(--ink); stroke-width: 2; }
+.track-art .art-node-thin { stroke: var(--ink-muted); stroke-width: 1.6; }
+.track-art .art-node-future { stroke: var(--ink-muted); stroke-width: 1.4; stroke-dasharray: 2 2; }
+.track-art .art-accent-ring { fill: color-mix(in srgb, var(--track-color) 12%, var(--raised)); stroke: var(--track-color); stroke-width: 1.6; }
+
+
+/* ==========================================================================
+   6. Course syllabus: one card per track, a row per module
+   ========================================================================== */
+.hub-tracks { display: grid; gap: var(--space-5); }
+
+.hub-track {
+  display: grid;
+  grid-template-columns: minmax(13rem, 17rem) minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+  scroll-margin-top: calc(var(--header-height) + var(--space-3));
+}
+.hub-track-head {
+  position: sticky;
+  top: calc(var(--header-height) + var(--space-3));
+  display: grid;
+  gap: var(--space-2);
+}
+.hub-track-art {
+  display: block;
+  width: 100%;
+  max-width: 13rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-control);
+  background:
+    radial-gradient(10rem 6rem at 70% 0%, color-mix(in srgb, var(--gold) 16%, transparent), transparent 75%),
+    var(--tint);
+}
+.hub-track-title { display: grid; gap: 0.1rem; margin: 0; font-size: 1.45rem; letter-spacing: -0.025em; }
+.hub-track-letter { color: var(--track-color); font-family: var(--font-body); font-size: var(--text-small); font-weight: 700; letter-spacing: 0; }
+.hub-track-note { margin: 0; color: var(--ink-muted); font-size: 0.98rem; line-height: 1.5; }
+.hub-track-size { display: grid; gap: 0.1rem; margin: 0; color: var(--ink-muted); font-size: 0.88rem; }
+.hub-track-progress { font-weight: 600; }
+.hub-track-progress-current { color: var(--action); }
+.hub-track-progress-done { color: var(--good); }
+.hub-track-text { display: grid; gap: 0.45rem; }
+
+.hub-module-list {
+  margin: 0;
+  padding: 0.35rem;
+  list-style: none;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-surface);
+  background: var(--raised);
+}
+.hub-module-item { max-width: none; }
+.hub-module-item + .hub-module-item { margin-top: 0.35rem; padding-top: 0.35rem; border-top: 1px solid var(--hairline); }
+
+.hub-module { border-radius: var(--radius-control); scroll-margin-top: calc(var(--header-height) + var(--space-3)); }
+.hub-module[data-current="true"] {
+  background: var(--gold-wash);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 75%, transparent);
+}
+
+/* The always-visible row: a summary that opens the module */
+.hub-module-summary {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr) 1.5rem;
+  gap: 0.25rem var(--space-2);
+  align-items: start;
+  min-height: 44px;
+  padding: 1rem 1rem 1.05rem;
+  border-radius: var(--radius-control);
+  list-style: none;
+  cursor: pointer;
+  transition: background-color var(--duration-quick) var(--ease-out);
+}
+.hub-module-summary::-webkit-details-marker { display: none; }
+.hub-module-summary::marker { content: ""; }
+.hub-module-summary:hover { background: var(--tint); }
+.hub-module[data-current="true"] > .hub-module-summary:hover { background: color-mix(in srgb, var(--gold) 12%, var(--gold-wash)); }
+
+.hub-module-number {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 2px solid var(--module-color);
+  border-radius: 50%;
+  background: var(--raised);
+  color: var(--module-color);
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.hub-module[data-status="done"] .hub-module-number { background: var(--module-color); color: var(--on-action); }
+
+.hub-module-main { display: grid; gap: 0.3rem; min-width: 0; }
+.hub-module-titleline { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.7rem; }
+.hub-module-title {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.22rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+.hub-module-tagline { color: var(--ink-muted); font-size: 0.98rem; line-height: 1.5; }
+
+.hub-marker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.12rem 0.6rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.hub-marker-current { border: 1px solid var(--action); background: var(--raised); color: var(--action); }
+.hub-marker-current::before { content: ""; width: 0.45rem; height: 0.55rem; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: var(--orange); }
+.hub-marker-done { background: var(--good-wash); color: var(--good); }
+.hub-marker-progress { background: var(--tint); color: var(--ink); }
+
+.hub-module-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 1.1rem;
+  margin-top: 0.15rem;
+  color: var(--ink-muted);
+  font-size: 0.88rem;
+}
+.hub-module-progress { display: inline-flex; align-items: center; gap: 0.5rem; font-variant-numeric: tabular-nums; }
+.hub-module-meter { width: 4.5rem; height: 6px; background: color-mix(in srgb, var(--ink-muted) 14%, transparent); }
+.hub-module-meter .meter-fill { background: var(--module-color); }
+.hub-module-feather { display: inline-flex; align-items: center; gap: 0.35rem; }
+.hub-chip {
+  padding: 0 0.55rem;
+  border: 1px solid color-mix(in srgb, var(--module-color) 45%, transparent);
+  border-radius: var(--radius-pill);
+  color: var(--module-color);
+  font-weight: 700;
+}
+
+.hub-feather { width: 1.1rem; height: 1.1rem; flex: none; }
+.hub-feather-vane { fill: none; stroke: var(--control-line); stroke-width: 1.4; stroke-dasharray: 2.2 1.8; }
+.hub-feather-shaft { fill: none; stroke: var(--control-line); stroke-width: 1.4; stroke-linecap: round; }
+.hub-feather.is-earned .hub-feather-vane { fill: var(--module-color); stroke: var(--module-color); stroke-dasharray: none; }
+.hub-feather.is-earned .hub-feather-shaft { stroke: var(--gold); stroke-width: 1.6; }
+
+.hub-chevron {
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-top: 0.6rem;
+  fill: none;
+  stroke: var(--ink-muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: rotate var(--duration-base) var(--ease-out);
+}
+.hub-module[open] .hub-chevron { rotate: 180deg; }
+
+/* The part that opens: the goal, every step as a link, the feather and the module action */
+.hub-module-body {
+  display: grid;
+  gap: var(--space-2);
+  padding: 0 1rem 1.15rem calc(1rem + 2.75rem + var(--space-2));
+}
+.hub-module-objective { margin: 0; color: var(--ink); font-size: 0.98rem; }
+
+.hub-steps { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.hub-steps li { max-width: none; }
+.hub-step {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.2rem 0.85rem;
+  min-height: 48px;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-control);
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color var(--duration-quick) var(--ease-out);
+}
+.hub-step:hover { background: var(--tint); color: var(--ink); }
+.hub-module[data-current="true"] .hub-step:hover { background: var(--raised); }
+.hub-step:hover .hub-step-name { text-decoration: underline; text-underline-offset: 0.2em; }
+.hub-step-icon { color: var(--control-line); font-weight: 800; text-align: center; }
+.hub-step[data-state="done"] .hub-step-icon,
+.hub-step[data-state="passed"] .hub-step-icon { color: var(--good); }
+.hub-step[data-state="next"] .hub-step-icon { color: var(--action); }
+.hub-step[data-state="next"] { background: var(--raised); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 70%, transparent); }
+.hub-step-text { display: grid; min-width: 0; }
+.hub-step-name { font-weight: 600; line-height: 1.35; }
+.hub-step-number { margin-right: 0.5rem; color: var(--module-color); font-weight: 700; font-variant-numeric: tabular-nums; }
+.hub-step-detail { color: var(--ink-muted); font-size: 0.88rem; line-height: 1.4; }
+.hub-step-time { color: var(--ink-muted); font-size: 0.88rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hub-step-word { font-size: 0.82rem; font-weight: 700; white-space: nowrap; }
+.hub-step-word-done { color: var(--good); }
+.hub-step-word-next { padding: 0.1rem 0.55rem; border-radius: var(--radius-pill); background: var(--action); color: var(--on-action); }
+.hub-step-word-tried { color: var(--ink-muted); }
+
+.hub-module-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--hairline);
+}
+.hub-module-foot-note { display: flex; align-items: center; gap: 0.5rem; margin: 0; color: var(--ink); font-size: var(--text-small); font-weight: 600; }
+.hub-module-foot-note .hub-feather { width: 1.35rem; height: 1.35rem; }
+.hub-module-action { min-height: 44px; padding: 0.55rem 1.1rem; }
+
+
+/* ==========================================================================
+   Tablets and phones
+   ========================================================================== */
+@media (max-width: 1023px) {
+  .hub-resume { grid-template-columns: minmax(0, 1fr) minmax(15rem, 17rem); }
+  .hub-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hub-track { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+  .hub-track-head { position: static; grid-template-columns: 9.5rem minmax(0, 1fr); align-items: center; gap: var(--space-3); }
+}
+
+@media (max-width: 767px) {
+  .hub { --hub-overlap: 3.5rem; }
+  .hub-band { padding-top: var(--space-4); }
+  .hub-facts { --hub-fact-pad: var(--space-2); }
+  .hub-fact strong { font-size: 1.25rem; }
+
+  /* What's next? stacks: the step and action first, then Ember */
+  .hub-resume { grid-template-columns: minmax(0, 1fr); }
+  .hub-ember-zone {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    justify-items: start;
+    gap: var(--space-2) var(--space-3);
+    border-left: 0;
+    border-top: 1px solid var(--hairline);
+    text-align: left;
+  }
+  .hub-bubble { grid-column: 1 / -1; grid-row: 1; max-width: none; justify-self: stretch; }
+  .hub-bubble::before {   /* the tail now points up, at the action above */
+    top: -7px;
+    left: 2rem;
+    border-left: 1px solid color-mix(in srgb, var(--gold) 70%, var(--hairline));
+    border-top: 1px solid color-mix(in srgb, var(--gold) 70%, var(--hairline));
+    border-bottom: 0;
+    transform: rotate(45deg);
+  }
+  .hub-ember { width: 6.5rem; }
+  .hub-growth { justify-items: start; }
+  .hub-growth-meter { max-width: none; }
+
+  /* Tiles stack: drawing on the left, words on the right */
+  .hub-tiles { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+  .hub-tile { grid-template-columns: 7.5rem minmax(0, 1fr); grid-template-rows: auto; }
+  .hub-tile-art { display: grid; align-items: center; padding: 0.6rem; border-bottom: 0; border-right: 1px solid var(--hairline); }
+  .hub-tile-text { padding: 0.8rem 0.95rem 0.9rem; }
+  .hub-tile-name { font-size: 1.1rem; }
+
+  .hub-track-head { grid-template-columns: 6.5rem minmax(0, 1fr); gap: var(--space-2); }
+  .hub-track-title { font-size: 1.25rem; }
+  .hub-module-list { padding: 0.25rem; }
+  .hub-module-summary { grid-template-columns: 2.4rem minmax(0, 1fr) 1.25rem; gap: 0.25rem 0.8rem; padding: 0.9rem 0.75rem; }
+  .hub-module-number { width: 2.4rem; height: 2.4rem; font-size: 1rem; }
+  .hub-chevron { width: 1.25rem; height: 1.25rem; }
+  .hub-module-body { padding: 0 0.6rem 1rem; }
+  .hub-step { grid-template-columns: 1.25rem minmax(0, 1fr) auto; padding: 0.5rem 0.55rem; }
+  .hub-step-time { grid-column: 2; grid-row: 2; }
+  .hub-step-word { grid-column: 3; grid-row: 1 / span 2; }
+}
+
+@media (max-width: 420px) {
+  .hub-facts { --hub-fact-pad: 0.7rem; }
+  .hub-resume-main { padding: 1.35rem 1.1rem 1.25rem; }
+  .hub-fit { padding: var(--space-2) 0.75rem; }
+  .hub-path-dot { width: 1.75rem; height: 1.75rem; font-size: 0.82rem; }
+  .hub-path-stop[aria-current] .hub-path-dot { width: 2.1rem; height: 2.1rem; }
+  .hub-path-stop:not(:last-child)::after { margin: 0 2px; }
+  .hub-ember-zone { padding: 1.25rem 1.1rem; }
+  .hub-tile { grid-template-columns: 6rem minmax(0, 1fr); }
+  .hub-track-head { grid-template-columns: 5rem minmax(0, 1fr); }
+  .hub-track-art { padding: 0.35rem 0.45rem; }
+}
+
+
+/* ==========================================================================
+   7. Reveal motion: plays once on load, and only when motion is allowed.
+      The card and Ember's side rise 55 ms apart, then the module path draws.
+   ========================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .hub-resume-main { animation: hub-rise 520ms var(--ease-out) both; }
+  html:not([data-motion="off"]) .hub-ember-zone { animation: hub-rise 520ms var(--ease-out) 55ms both; }
+  html:not([data-motion="off"]) .hub-path { animation: hub-draw 640ms var(--ease-out) 110ms both; }
+  html:not([data-motion="off"]) .hub-band-curve path { stroke-dasharray: 1; animation: hub-curve-draw 1600ms var(--ease-out) both; }
+}
+@keyframes hub-rise { from { opacity: 0; transform: translateY(10px); } }
+@keyframes hub-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes hub-curve-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }

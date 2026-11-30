@@ -1,4 +1,4 @@
-# Phoenix AI: Lesson Experience (the Aha Arc)
+# Phoenix AI: Lesson Experience (the Key Idea Arc)
 
 Team direction as of 2026-11-29. This file decides how every lesson looks and works, and how Ember shows progress. It replaces the lesson template in the PRD and Context Document. The official TSA rules still win over everything.
 
@@ -13,12 +13,12 @@ Every lesson is designed backward from five parts:
 | **Belief** | What do students wrongly think? | "If it sounds sure, it's right." |
 | **Bet** | How do we make them commit to that belief? | "Which of these three sentences sounds most trustworthy?" |
 | **Break** | What hands-on moment proves it wrong? | They hunt for the false sentence, and the most precise-sounding one is the fake |
-| **Aha line** | The one sentence they keep (12 words or fewer) | "The most convincing sentence was the fake one." |
-| **Lock-in** | How does it stick? | Two quick checks, then the Aha card goes into their deck |
+| **Key idea line** | The one sentence they keep (12 words or fewer) | "The most convincing sentence was the fake one." |
+| **Lock-in** | How does it stick? | Two quick checks, then the key idea card goes into their deck |
 
 If a lesson has no belief to break, it isn't ready to build.
 
-## The Aha Arc: one lesson, 8 cards, about 5 minutes
+## The Key Idea Arc: one lesson, 8 cards, about 5 minutes
 
 A lesson is a short stack of cards with one idea per screen. It borrows three proven patterns: the lesson navigator with check marks from Claude Academy, the progress bar across the top from Duolingo, and learning by doing before reading from interactive courses like Brilliant.
 
@@ -26,7 +26,7 @@ A lesson is a short stack of cards with one idea per screen. It borrows three pr
 |---|---|---|---|
 | 1 | **Bet** | A hook question with 2 to 4 answers. Nothing is right or wrong yet | 1 tap |
 | 2 | **Try it** | The hands-on moment, using one of the five engines below | 30 to 90 seconds |
-| 3 | **Aha** | Their bet appears next to what actually happened, the belief is crossed out, the Aha line slides in, Ember reacts, and the lesson's Aha card is added to their deck | Continue |
+| 3 | **Key idea** | Their bet appears next to what actually happened, the belief is crossed out, the Key idea line slides in, Ember reacts, and the lesson's key idea card is added to their deck | Continue |
 | 4 | **Explain 1** | One idea in 60 words or fewer, one original diagram, one quick check | 1 tap |
 | 5 | **Explain 2** | Same shape as Explain 1 | 1 tap |
 | 6 | **Takeaways** | Three bullets, plus a Myth vs. Fact card that flips | Flip |
@@ -59,11 +59,11 @@ Every Try it uses one of five engines, filled with data from `curriculum.js`. Me
 
 ## The 15 aha moments
 
-New lesson titles lead with the aha; the plain topic becomes the subtitle. Every bet, try-it and aha line below is a proposal for the team to sharpen in their own words.
+New lesson titles lead with the key idea; the plain topic becomes the subtitle. Every bet, try-it and key idea line below is a proposal for the team to sharpen in their own words.
 
 ### Module 1: AI Foundations (Track A)
 
-| Lesson | Belief we break | The bet | The hands-on moment | Aha line |
+| Lesson | Belief we break | The bet | The hands-on moment | Key idea line |
 |---|---|---|---|---|
 | **1.1 The world's best guesser** · AI, machine learning and generative AI | "Chatbots look answers up." | "Finish this: 'Peanut butter and ___.'" | Build a sentence one word at a time from example odds, then slide "creativity" up and watch unlikely words start to win (pick-reveal) | "You just wrote like a chatbot: one likely word at a time." |
 | **1.2 Reading, then coaching** · how a model learns | "Someone programmed in the answers." | "How does a chatbot 'know' Paris is the capital of France?" | Two practice replies to the same question: one answers it, the other just keeps writing more quiz questions. Which one was coached? (compare) | "Reading made it a word predictor. Coaching made it an assistant." |
@@ -71,7 +71,7 @@ New lesson titles lead with the aha; the plain topic becomes the subtitle. Every
 
 ### Module 2: Delegation (Track B)
 
-| Lesson | Belief we break | The bet | The hands-on moment | Aha line |
+| Lesson | Belief we break | The bet | The hands-on moment | Key idea line |
 |---|---|---|---|---|
 | **2.1 Don't skip the workout** · know your goal | "Using AI is always the smart move." | "AI writes your practice essay. Did you get better at writing?" | Sort 6 tasks into "the point is to finish it" or "the point is to learn from it." A skill meter shows what you actually practiced (sort) | "If the task is the workout, don't hand off the reps." |
 | **2.2 The right tool for the job** · AI Tool Tour | "One chatbot can do everything." | "You need last night's game score. Ask a chatbot with no web search?" | Match 6 school jobs to a tool type (chatbot, study mode, research tool, image tool, coding agent, connector), with what each is good and bad at (pick-reveal) | "Pick the tool for the job, not the job for the tool." |
@@ -79,7 +79,7 @@ New lesson titles lead with the aha; the plain topic becomes the subtitle. Every
 
 ### Module 3: Description and prompting (Track B)
 
-| Lesson | Belief we break | The bet | The hands-on moment | Aha line |
+| Lesson | Belief we break | The bet | The hands-on moment | Key idea line |
 |---|---|---|---|---|
 | **3.1 AI can't read your mind** · parts of a strong request | "Good prompts use magic words." | "'Help me with history.' How many things does the AI have to guess?" | Sticky notes showing the AI's guesses cover the screen. Each part you add (task, audience, context, limits, format) peels one off (build) | "Weak prompts aren't missing magic words. They're missing information." |
 | **3.2 Show, don't just tell** · examples, steps and questions | "Calling it an expert makes it an expert." | "Which prompt gets flashcards in the format you want?" | Practice outputs side by side: a prompt that says "you are a world-class teacher" versus one that includes a single example card (compare) | "One example beats a paragraph of instructions." |
@@ -87,7 +87,7 @@ New lesson titles lead with the aha; the plain topic becomes the subtitle. Every
 
 ### Module 4: Discernment (Track C)
 
-| Lesson | Belief we break | The bet | The hands-on moment | Aha line |
+| Lesson | Belief we break | The bet | The hands-on moment | Key idea line |
 |---|---|---|---|---|
 | **4.1 A citation is a claim too** · check claims and evidence | "If it cites a source, it's true." | "This answer cites a journal article. Trust it?" | Open the cited sources: one doesn't exist, and one exists but doesn't say that (tap-sentence) | "The source was real. It just didn't say that." |
 | **4.2 True isn't the same as good** · judge the whole answer | "If it's accurate, it's a good answer." | "AI says your essay 'has no weaknesses.' Good news?" | Sort 5 answers into Trust, Check it or Wrong, including one that is true but off-topic and one that only flatters (sort) | "True, on-topic and honest are three different checks." |
@@ -95,7 +95,7 @@ New lesson titles lead with the aha; the plain topic becomes the subtitle. Every
 
 ### Module 5: Diligence (Track C)
 
-| Lesson | Belief we break | The bet | The hands-on moment | Aha line |
+| Lesson | Belief we break | The bet | The hands-on moment | Key idea line |
 |---|---|---|---|---|
 | **5.1 Every "Allow" is a choice** · tool choice, privacy and consent | "Popular apps are safe to connect to everything." | "A study planner asks to read your email. Allow?" | Five permission pop-ups from a study-planner agent. Grant or deny each, then see what each permission could do (sort) | "Give only the access the job needs." |
 | **5.2 Rewording isn't writing** · honesty and transparency | "Change enough words and it's mine." | "You change a third of the words in an AI essay. Whose work is it?" | Sort 5 situations into Help or Cheat, then fill in a one-line AI-use note (sort) | "Ideas and effort make it yours. Rewording doesn't." |
@@ -103,7 +103,7 @@ New lesson titles lead with the aha; the plain topic becomes the subtitle. Every
 
 ### The five activities
 
-| Activity | The hands-on moment | Aha line |
+| Activity | The hands-on moment | Key idea line |
 |---|---|---|
 | **Training Lab** (Module 1) | Choose 8 of 16 school club announcements to train a simple keyword sorter, watch its keyword bars grow, then test it on 4 new announcements. Train it lopsided and it labels the robotics club "Sports." Part B: tap the unsupported claim in a practice answer. Labeled "A simple keyword counter, not a real language model." | "It only knows what you showed it." |
 | **Who Should Do This?** (Module 2) | 8 scenario cards with their conditions stated; choose Human-led, AI-assisted or Not appropriate | "The right answer depends on the task's rules." |
@@ -118,14 +118,14 @@ The theme asks for gamification that visibly tracks module completion. We don't 
 | Mechanic | What students see | Rule | Phase |
 |---|---|---|---|
 | **Ember rides the lesson bar** | Ember hops along the top progress bar as cards are finished, leaving a flame trail | With motion off, Ember sits still at the fill point | Monday |
-| **Progress in the navigation** | On every page: a mini Ember, XP toward the next stage, feathers earned and Aha cards collected | Built from `getXP` and `getStage`, never from stored totals | Monday |
+| **Progress in the navigation** | On every page: a mini Ember, XP toward the next stage, feathers earned and key idea cards collected | Built from `getXP` and `getStage`, never from stored totals | Monday |
 | **Feathers are badges** | Each module badge is a tail feather in that module's color; 5 feathers complete Phoenix Rising | The Ember SVG has feather parts 1 to 5 | Monday (first feather) |
 | **The sky dawns** | The header and hero background warm from night navy at Spark to sunrise gold at Phoenix | One CSS variable per stage; text contrast checked on every stage | Monday |
 | **Ember watches** | Ember's eyes glance toward the pointer and toward the next button | Moves 2 pixels at most; off with reduced motion | Monday |
 | **Evolution scene** | The page dims, Ember glows, and the new stage appears with its name and what changed | 3 seconds or less, plays once per stage, focus lands on Continue. Finishing Module 1 is exactly 100 XP, which reaches Hatchling | Monday |
-| **Lesson-complete screen** | XP counts up, quick checks right on the first try, best flame combo, and the new Aha card | Ember plays lessonComplete | Monday |
+| **Lesson-complete screen** | XP counts up, quick checks right on the first try, best flame combo, and the new key idea card | Ember plays lessonComplete | Monday |
 | **Flame combo** | Three or more first-try correct checks in a row shows "On fire ×3" | Breaks silently; worth 0 XP | Monday |
-| **Aha card deck** | The Progress page holds 15 cards, one per lesson, flipped face up when earned; tap any card to review it | Worth 0 XP | Monday |
+| **key idea card deck** | The Progress page holds 15 cards, one per lesson, flipped face up when earned; tap any card to review it | Worth 0 XP | Monday |
 | **Myth or Fact warm-up** | The Home page's interactive preview: 5 quick cards before starting, ending with "Module 1 busts the ones you missed" | Not saved; worth 0 XP | Monday |
 | **Spark onboarding** | First visit: tap the spark three times to wake Ember | Skippable; never asks for personal data | State |
 | **Flight-path map** | The Learning Hub path rises into the sky, and Ember perches on your current step | | State |
@@ -162,7 +162,7 @@ These rules are what make it feel professional instead of like a template.
 ## Monday scope and cut order
 
 **Monday ships:**
-- the Aha Arc lesson player and all five engines
+- the Key Idea Arc lesson player and all five engines
 - Module 1's three lessons, the Training Lab and the quiz
 - lesson 1 of Modules 2 to 5, which uses the sort, build, tap-sentence and sort engines
 - every mechanic marked Monday above

@@ -1,14 +1,41 @@
-// app.js: builds the parts every page shares (the navigation with the progress
-// display, the settings dialog and the footer). Each page's own script then
-// fills in that page's content. Owner: Member B.
+// app.js: builds the parts every page shares: the landing page's top nav, the course
+// frame (a sidebar or tab bar, and the streak, daily goal and XP at the top), the
+// settings dialog and the footer. Lessons get no frame at all. Each page's own script
+// then fills in that page's content. Owner: Member B.
 
-const NAV_LINKS = [
-  { page: "home", label: "Home", href: "index.html" },
-  { page: "learn", label: "Learn", href: "learn.html" },
-  { page: "toolkit", label: "Toolkit", href: "toolkit.html" },
-  { page: "progress", label: "Progress", href: "progress.html" },
-  { page: "references", label: "References", href: "references.html" },
-  { page: "help", label: "Help", href: "help.html" }
+// The course navigation (sidebar on computers, tab bar on phones). More holds the rest.
+const APP_LINKS = [
+  { page: "learn", label: "Path", href: "learn.html", icon: "path" },
+  { page: "toolkit", label: "Toolkit", href: "toolkit.html", icon: "toolkit" },
+  { page: "progress", label: "Progress", href: "progress.html", icon: "progress" }
+];
+
+// The landing page's few links: two jumps down the page and the learning path.
+const LANDING_LINKS = [
+  { label: "How it works", href: "#how-it-works" },
+  { label: "Skills", href: "#skills" },
+  { label: "Your path", href: "learn.html" }
+];
+
+// Line drawings for the course navigation icons, on a 24 by 24 grid.
+const ICON_PATHS = {
+  path: ["M7 20c0-3.5 10-3 10-7s-10-3.5-10-7", "M7 4.5a1.5 1.5 0 1 0 0 .01", "M17 19.5a1.5 1.5 0 1 0 0 .01"],
+  toolkit: ["M14.5 5.5a4 4 0 0 0-5 5L4 16l4 4 5.5-5.5a4 4 0 0 0 5-5l-2.5 2.5-2.5-.5-.5-2.5z"],
+  progress: ["M12 3c.5 2.6 2.2 3.9 3.6 5.4 1.3 1.4 2.4 3 2.4 5.1a6 6 0 0 1-12 0c0-2.3 1.3-3.9 2.7-5.2.3 1.4.9 2.4 1.9 2.9-.4-3.1.2-5.8 1.4-8.2z"],
+  more: ["M5 12h.01", "M12 12h.01", "M19 12h.01"]
+};
+
+// The Resources menu: support pages that don't need a spot in the main row.
+const RESOURCE_LINKS = [
+  { page: "references", label: "References", href: "references.html", note: "Sources, credits and licenses" },
+  { page: "help", label: "Help", href: "help.html", note: "How lessons, XP and saving work" }
+];
+
+// The footer's three groups of links.
+const FOOTER_GROUPS = [
+  { title: "Academy", links: [{ label: "Learn", href: "learn.html" }, { label: "Toolkit", href: "toolkit.html" }] },
+  { title: "Your learning", links: [{ label: "Progress", href: "progress.html" }, { label: "Help", href: "help.html" }] },
+  { title: "Project", links: [{ label: "References", href: "references.html" }, { label: "Licenses", href: "references.html#licenses-title" }, { label: "How we used AI", href: "references.html#ai-title" }] }
 ];
 
 const EMBER_IMAGE = "assets/phoenix.svg";  // a still Ember, used only if js/ember-art.js fails to load
@@ -97,129 +124,514 @@ function buildCitation(source) {
   return citation;
 }
 
-// Builds the site header: logo, progress display, page links and buttons.
+// Decides which frame this page gets: "landing" (home.html, a top nav with no XP),
+// "focus" (a lesson, quiz or activity takes over the screen, with no header) or "app"
+// (the course pages: a sidebar on computers, a tab bar on phones, stats top right).
+function getShell() {
+  const page = document.body.dataset.page;
+  if (document.body.dataset.shell === "focus" || page === "module") return "focus";
+  if (page === "home") return "landing";
+  return "app";
+}
+
+// Builds the header for this page's frame, and the course navigation on course pages.
 function renderSiteHeader() {
+  const shell = getShell();
+  document.body.dataset.shell = shell;
   const header = document.getElementById("site-header");
+  if (shell === "focus") {
+    if (header) header.hidden = true;
+    return;
+  }
   if (!header) return;
+  if (shell === "landing") renderLandingHeader(header);
+  else renderAppShell(header);
+  header.addEventListener("keydown", closeMenuOnEscape);
+  document.addEventListener("click", closeResourcesOnOutsideClick);
+  watchHeaderScroll(header);
+}
 
-  const brand = makeElement("a", "brand");
-  brand.href = "index.html";
-  const flame = makeElement("span", "brand-flame");
-  flame.setAttribute("aria-hidden", "true");
-  brand.append(flame, makeElement("span", "", SITE_CONFIG.siteName));
-
-  const tools = makeElement("div", "header-tools");
-  const settingsButton = makeElement("button", "header-button settings-button", "Settings");
-  settingsButton.type = "button";
-  settingsButton.addEventListener("click", openSettings);
-  const menuButton = makeElement("button", "header-button menu-button", "Menu");
+// The landing page's floating pill: the brand, a few links into the page, and Start
+// learning. No XP here: progress belongs to the course itself.
+function renderLandingHeader(header) {
+  header.dataset.tone = "paper";
+  const menuButton = makeElement("button", "menu-button", "Menu");
   menuButton.type = "button";
   menuButton.setAttribute("aria-expanded", "false");
   menuButton.setAttribute("aria-controls", "site-nav");
   menuButton.addEventListener("click", toggleMenu);
-  tools.append(settingsButton, menuButton);
 
-  header.replaceChildren(brand, buildProgressHud(), buildSiteNav(), tools);
-  header.addEventListener("keydown", closeMenuOnEscape);
+  const end = makeElement("div", "header-end");
+  const action = buildHeaderAction();
+  if (action) end.append(action);
+  end.append(menuButton);
+
+  const row = makeElement("div", "header-row");
+  row.append(buildBrand(), buildLandingNav(), end);
+  header.replaceChildren(row);
+  watchHeaderTone(header);
 }
 
-// Builds the list of page links and marks the page you're on.
-function buildSiteNav() {
+// The landing page's links: two jumps down the page and the learning path.
+function buildLandingNav() {
   const nav = makeElement("nav", "site-nav");
   nav.id = "site-nav";
   nav.setAttribute("aria-label", "Main");
-  const list = makeElement("ul");
-  const currentPage = document.body.dataset.page;
-
-  NAV_LINKS.forEach((link) => {
+  const list = makeElement("ul", "nav-list");
+  const action = getLearningAction();
+  const ctaItem = makeElement("li", "nav-cta");
+  const cta = makeElement("a", "button button-primary", action.label);
+  cta.href = action.href;
+  ctaItem.append(cta);
+  list.append(ctaItem);
+  LANDING_LINKS.forEach((link) => {
     const item = makeElement("li");
     const anchor = makeElement("a", "nav-link", link.label);
     anchor.href = link.href;
-    if (link.page === currentPage) anchor.setAttribute("aria-current", "page");
-    if (currentPage === "module" && link.page === "learn") anchor.setAttribute("aria-current", "true");
     item.append(anchor);
     list.append(item);
   });
-
-  // On phones the header has no room for Settings, so it also lives at the end of the menu.
-  const settingsItem = makeElement("li", "nav-settings");
-  const settingsButton = makeElement("button", "nav-link", "Settings");
-  settingsButton.type = "button";
-  settingsButton.addEventListener("click", openSettings);
-  settingsItem.append(settingsButton);
-  list.append(settingsItem);
-
   nav.append(list);
   return nav;
 }
 
-// Builds the progress display: mini Ember, stage, XP bar, feathers and Aha cards.
-function buildProgressHud() {
-  const state = loadState();
-  const stage = getStage(state);
-  const nextStage = getNextStage(state);
-  const feathers = getModuleBadges(state).filter((badge) => badge.earned).length;
-  const ahaCards = getAhaCards(state).filter((card) => card.earned).length;
-
-  const hud = makeElement("a", "hud");
-  hud.id = "progress-hud";
-  hud.href = "progress.html";
-  hud.setAttribute("aria-label", "Your progress: Ember is a " + stage.name + ", " + getXP(state) + " XP, " + feathers + " of " + MODULES.length + " feathers, " + ahaCards + " of " + getLessonCount() + " Aha cards");
-
-  const text = makeElement("span", "hud-text");
-  const stageLine = makeElement("span", "hud-stage");
-  stageLine.append(makeElement("span", "hud-stage-name", stage.name + " "), makeElement("span", "hud-xp", getXP(state) + " XP"));
-
-  const meterLabel = nextStage ? "XP toward " + nextStage.name : "Ember is fully grown";
-  const meter = makeMeter("meter", meterLabel, getStagePercent(state), 100);
-
-  const counts = makeElement("span", "hud-counts", feathers + " of " + MODULES.length + " feathers, " + ahaCards + " of " + getLessonCount() + " Aha cards");
-  text.append(stageLine, meter, counts);
-  hud.append(makeEmberImage("hud-ember", 40), text);
-  return hud;
+// While the landing header sits over the dark hero it turns dark too, then light below it.
+function watchHeaderTone(header) {
+  const hero = document.querySelector(".hero.on-stage");
+  if (!hero) return;
+  let waiting = false;
+  const update = () => {
+    waiting = false;
+    header.dataset.tone = hero.getBoundingClientRect().bottom > header.offsetHeight ? "stage" : "paper";
+  };
+  window.addEventListener("scroll", () => {
+    if (!waiting) { waiting = true; requestAnimationFrame(update); }
+  }, { passive: true });
+  window.addEventListener("resize", update);
+  update();
 }
 
-// Redraws the progress display, the sky and every Ember after the student earns something.
+// The course frame: a slim top bar with the brand (on phones) and the stats, plus the
+// course navigation, which is a sidebar on computers and a tab bar on phones.
+function renderAppShell(header) {
+  header.dataset.tone = "paper";
+  const row = makeElement("div", "header-row app-bar");
+  row.append(buildBrand(), makeElement("span", "app-bar-space"), buildProgressHud());
+  header.replaceChildren(row);
+  const nav = buildAppNav();
+  document.body.insertBefore(nav, header);
+}
+
+// The course navigation: the brand, Path, Toolkit, Progress and More, then Ember's card.
+function buildAppNav() {
+  const nav = makeElement("nav", "app-nav");
+  nav.id = "app-nav";
+  nav.setAttribute("aria-label", "Course");
+  const currentPage = document.body.dataset.page;
+  const top = makeElement("div", "app-nav-brand");
+  top.append(buildBrand());
+  const list = makeElement("ul", "app-nav-list");
+  APP_LINKS.forEach((link) => {
+    const item = makeElement("li");
+    const anchor = makeElement("a", "app-nav-link");
+    anchor.href = link.href;
+    anchor.append(makeIcon(link.icon), makeElement("span", "app-nav-label", link.label));
+    if (link.page === currentPage) anchor.setAttribute("aria-current", "page");
+    item.append(anchor);
+    list.append(item);
+  });
+  list.append(buildResourcesMenu(currentPage));
+  nav.append(top, list, buildEmberCard());
+  return nav;
+}
+
+// Ember's small card at the bottom of the sidebar: the stage and the XP to the next one.
+function buildEmberCard() {
+  const state = loadState();
+  const stage = getStage(state);
+  const next = getNextStage(state);
+  const card = makeElement("a", "app-ember-card");
+  card.href = "progress.html";
+  const words = makeElement("span", "app-ember-words");
+  words.append(
+    makeElement("span", "app-ember-stage", "Ember is a " + stage.name),
+    makeElement("span", "app-ember-next", next ? (getStageMinXP(next) - getXP(state)) + " XP to " + next.name : "Fully grown")
+  );
+  card.append(makeEmberImage("app-ember-art", 44), words, makeMeter("meter app-ember-meter", next ? "XP toward " + next.name : "Ember is fully grown", getStagePercent(state), 100));
+  return card;
+}
+
+// Makes one line icon for the course navigation from ICON_PATHS. It's decoration; the label names it.
+function makeIcon(name) {
+  const svgNS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(svgNS, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("class", "app-icon");
+  (ICON_PATHS[name] || []).forEach((shape) => {
+    const path = document.createElementNS(svgNS, "path");
+    path.setAttribute("d", shape);
+    svg.append(path);
+  });
+  return svg;
+}
+
+// Builds the brand: the flame mark on its ivory tile and the Flare Academy wordmark.
+// The wordmark comes in ink for ivory and in ivory for the dark stage; CSS shows one.
+function buildBrand() {
+  const brand = makeElement("a", "brand");
+  brand.href = "home.html";
+  brand.setAttribute("aria-label", SITE_CONFIG.siteName + ", home");
+  const tile = makeElement("span", "brand-tile");
+  tile.append(makeBrandImage("brand-mark", "flame-mark.webp"));
+  brand.append(tile, makeBrandImage("brand-word brand-word-ink", "wordmark-ink.webp"), makeBrandImage("brand-word brand-word-ivory", "wordmark-ivory.webp"));
+  return brand;
+}
+
+// Makes one decorative brand picture; the link around it carries the name for screen readers.
+function makeBrandImage(className, fileName) {
+  const image = makeElement("img", className);
+  image.src = "assets/brand/" + fileName;
+  image.alt = "";
+  image.decoding = "async";
+  return image;
+}
+
+// Finds where a returning student should pick up: the saved step if it isn't finished,
+// otherwise the next open step in that module, otherwise the next open step anywhere.
+// The Learning Hub's "What's next?" card follows the same order.
+function getResumeAddress(state) {
+  const saved = typeof state.lastLocation === "string" && state.lastLocation.startsWith("module.html?") ? state.lastLocation : "";
+  if (saved) {
+    const params = new URLSearchParams(saved.split("?")[1]);
+    const module = MODULES.find((item) => item.id === params.get("id"));
+    const stepId = params.get("step") || "lesson-1";
+    if (module) {
+      const done = stepId === "quiz" ? hasPassedQuiz(state, module.id)
+        : (stepId === "activity" ? isActivityDone(state, module) : isLessonDone(state, module.id, stepId));
+      if (!done) return saved;
+      const open = getOpenStepInModule(state, module);
+      if (open) return getStepAddress(module.id, open.stepId);
+    }
+  }
+  const next = getNextStep(state);
+  return next ? getStepAddress(next.module.id, next.stepId) : "";
+}
+
+// Picks the header's one primary action: continue where the student left off, start
+// learning, or review the course once everything is done.
+function getLearningAction() {
+  const state = loadState();
+  const resume = getResumeAddress(state);
+  if (!resume) return { label: "Review the course", href: "learn.html" };
+  const started = getXP(state) > 0 || Object.keys(state.quizBest).length > 0 || Boolean(state.lastLocation);
+  return started ? { label: "Continue learning", href: resume } : { label: "Start learning", href: "learn.html" };
+}
+
+// Builds the landing header's one primary action: Start or Continue learning.
+function buildHeaderAction() {
+  const action = getLearningAction();
+  const link = makeElement("a", "button button-primary header-cta", action.label);
+  link.href = action.href;
+  return link;
+}
+
+// Builds the More disclosure: a button that opens References, Help and Settings.
+function buildResourcesMenu(currentPage) {
+  const item = makeElement("li", "nav-resources");
+  const button = makeElement("button", "app-nav-link resources-button");
+  button.append(makeIcon("more"), makeElement("span", "app-nav-label", "More"));
+  button.type = "button";
+  button.setAttribute("aria-expanded", "false");
+  button.setAttribute("aria-controls", "resources-menu");
+  if (RESOURCE_LINKS.some((link) => link.page === currentPage)) button.setAttribute("aria-current", "true");
+  button.addEventListener("click", () => setResourcesOpen(button.getAttribute("aria-expanded") !== "true"));
+
+  const menu = makeElement("ul", "resources-menu");
+  menu.id = "resources-menu";
+  RESOURCE_LINKS.forEach((link) => {
+    const row = makeElement("li");
+    const anchor = makeElement("a", "resources-link");
+    anchor.href = link.href;
+    anchor.append(makeElement("span", "resources-label", link.label), makeElement("span", "resources-note", link.note));
+    if (link.page === currentPage) anchor.setAttribute("aria-current", "page");
+    row.append(anchor);
+    menu.append(row);
+  });
+  const settingsRow = makeElement("li");
+  const settings = makeElement("button", "resources-link");
+  settings.type = "button";
+  settings.append(makeElement("span", "resources-label", "Settings"), makeElement("span", "resources-note", "Animations, Ember's tips"));
+  settings.addEventListener("click", () => { setResourcesOpen(false); openSettings(); });
+  settingsRow.append(settings);
+  menu.append(settingsRow);
+
+  item.append(button, menu);
+  item.addEventListener("focusout", (event) => {
+    if (!item.contains(event.relatedTarget)) setResourcesOpen(false);
+  });
+  return item;
+}
+
+// Opens or closes the Resources menu.
+function setResourcesOpen(open) {
+  const button = document.querySelector(".resources-button");
+  if (!button) return;
+  button.setAttribute("aria-expanded", String(open));
+  button.closest(".nav-resources").dataset.open = String(open);
+}
+
+// Closes the Resources menu when the student clicks anywhere outside it.
+function closeResourcesOnOutsideClick(event) {
+  const holder = document.querySelector(".nav-resources");
+  if (holder && holder.dataset.open === "true" && !holder.contains(event.target)) setResourcesOpen(false);
+}
+
+// Marks the header once the page has scrolled, so the floating pill turns more solid.
+function watchHeaderScroll(header) {
+  let waiting = false;
+  const update = () => {
+    waiting = false;
+    header.dataset.scrolled = String(window.scrollY > 8);
+  };
+  window.addEventListener("scroll", () => {
+    if (!waiting) { waiting = true; requestAnimationFrame(update); }
+  }, { passive: true });
+  update();
+}
+
+// True when the browser animates between pages by itself (cross-document View Transitions).
+function hasPageTransitions() {
+  return "onpagereveal" in window && location.protocol !== "file:";
+}
+
+// Checks whether a click on a link should get our fade-out before the next page opens:
+// a plain left click on a link to another page of this site.
+function isPageChangeClick(event, link) {
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return false;
+  if (!link || link.target === "_blank" || link.hasAttribute("download")) return false;
+  const url = new URL(link.href, location.href);
+  if (url.origin !== location.origin || url.protocol !== location.protocol) return false;
+  return url.pathname !== location.pathname || url.search !== location.search;
+}
+
+// In browsers without View Transitions, fades the page out for a moment before the next one opens.
+function smoothPageExits() {
+  if (hasPageTransitions()) return;
+  document.addEventListener("click", (event) => {
+    const link = event.target.closest && event.target.closest("a[href]");
+    if (!isPageChangeClick(event, link) || !motionIsOn()) return;
+    event.preventDefault();
+    document.documentElement.classList.add("page-leaving");
+    setTimeout(() => { location.href = link.href; }, 180);
+  });
+  // Coming back with the Back button shows the page again instead of a faded one.
+  window.addEventListener("pageshow", () => document.documentElement.classList.remove("page-leaving"));
+}
+
+// True unless the device asks for reduced motion or the student turned animations off.
+function motionIsOn() {
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return !reduced && document.documentElement.dataset.motion !== "off";
+}
+
+// Builds the stats at the top right of the course: the streak (keeping Ember's fire
+// alight), today's goal ring (the fuel) and total XP (the flame), with Ember's stage bar.
+function buildProgressHud() {
+  const state = loadState();
+  const stats = makeElement("ul", "app-stats");
+  stats.id = "progress-hud";
+  stats.dataset.tour = "stats";   // the walkthrough's first stop
+  stats.setAttribute("aria-label", "Your progress");
+  if (typeof getStreak === "function") stats.append(buildStreakStat(getStreak(state)));
+  if (typeof getTodayXP === "function" && typeof getDailyGoal === "function") stats.append(buildGoalStat(getTodayXP(state), getDailyGoal(state)));
+  stats.append(buildXpStat(state));
+  return stats;
+}
+
+// The streak: a flame and the number of days in a row. Grey until today or yesterday had XP.
+function buildStreakStat(streak) {
+  const item = makeElement("li", "stat stat-streak");
+  item.dataset.lit = String(streak > 0);
+  item.title = streak ? streak + "-day streak: keep Ember's fire lit" : "Earn XP today to light your streak";
+  item.append(makeFlameIcon(), makeElement("span", "stat-number", String(streak)), makeElement("span", "visually-hidden", streak === 1 ? " day in a row" : " days in a row"));
+  return item;
+}
+
+// Today's goal as a ring that fills with the XP earned today.
+function buildGoalStat(todayXP, goal) {
+  const item = makeElement("li", "stat stat-goal");
+  const share = Math.min(1, goal ? todayXP / goal : 0);
+  item.dataset.done = String(share >= 1);
+  item.title = "Today: " + todayXP + " of " + goal + " XP, your daily goal";
+  const svgNS = "http://www.w3.org/2000/svg";
+  const ring = document.createElementNS(svgNS, "svg");
+  ring.setAttribute("viewBox", "0 0 24 24");
+  ring.setAttribute("aria-hidden", "true");
+  ring.setAttribute("class", "goal-ring");
+  const track = document.createElementNS(svgNS, "circle");
+  const fill = document.createElementNS(svgNS, "circle");
+  [track, fill].forEach((circle) => {
+    circle.setAttribute("cx", "12");
+    circle.setAttribute("cy", "12");
+    circle.setAttribute("r", "9");
+  });
+  track.setAttribute("class", "goal-ring-track");
+  fill.setAttribute("class", "goal-ring-fill");
+  fill.setAttribute("pathLength", "100");
+  fill.style.strokeDasharray = (share * 100).toFixed(1) + " 100";
+  ring.append(track, fill);
+  item.append(ring, makeElement("span", "stat-number", todayXP + "/" + goal), makeElement("span", "visually-hidden", " XP today, your daily goal"));
+  return item;
+}
+
+// Total XP with a small Ember and the bar to Ember's next stage. Opens Your journey.
+function buildXpStat(state) {
+  const stage = getStage(state);
+  const nextStage = getNextStage(state);
+  const xp = getXP(state);
+  const feathers = getModuleBadges(state).filter((badge) => badge.earned).length;
+  const item = makeElement("li", "stat stat-xp");
+  const hud = makeElement("a", "hud");
+  hud.href = "progress.html";
+  const toNext = nextStage ? ", " + (getStageMinXP(nextStage) - xp) + " XP until " + nextStage.name : ", fully grown";
+  hud.setAttribute("aria-label", "Your journey: " + xp + " XP. Ember is a " + stage.name + toNext + ". " + feathers + " of " + MODULES.length + " feathers.");
+  hud.title = "Ember is a " + stage.name + (nextStage ? ". Next: " + nextStage.name + " at " + getStageMinXP(nextStage) + " XP" : "");
+  const text = makeElement("span", "hud-text");
+  text.append(makeElement("span", "hud-xp", xp + " XP"), makeMeter("meter hud-meter", nextStage ? "XP toward " + nextStage.name : "Ember is fully grown", getStagePercent(state), 100));
+  hud.append(makeEmberImage("hud-ember", 30), text);
+  item.append(hud);
+  return item;
+}
+
+// Draws a small flame for the streak count. It's decoration; the label says the number.
+function makeFlameIcon() {
+  const svgNS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(svgNS, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("class", "flame-icon");
+  const outer = document.createElementNS(svgNS, "path");
+  outer.setAttribute("d", "M12 2.5c.6 3.1 2.6 4.6 4.3 6.4 1.6 1.7 2.7 3.6 2.7 6A7 7 0 0 1 5 15c0-2.7 1.5-4.6 3.1-6.1.3 1.6 1 2.8 2.2 3.4-.4-3.6.2-6.9 1.7-9.8Z");
+  outer.setAttribute("class", "flame-outer");
+  const inner = document.createElementNS(svgNS, "path");
+  inner.setAttribute("d", "M12 11.5c.3 1.6 1.3 2.4 2 3.3.6.7.9 1.4.9 2.2a2.9 2.9 0 0 1-5.8 0c0-1.2.6-2.1 1.3-2.8.1.6.4 1.1.9 1.4-.1-1.5.1-2.8.7-4.1Z");
+  inner.setAttribute("class", "flame-inner");
+  svg.append(outer, inner);
+  return svg;
+}
+
+// Redraws the progress display, the stage glow and every Ember after the student earns something.
 function refreshProgressHud() {
   const oldHud = document.getElementById("progress-hud");
   if (oldHud) oldHud.replaceWith(buildProgressHud());
+  const oldCard = document.querySelector(".app-ember-card");
+  if (oldCard) oldCard.replaceWith(buildEmberCard());
   applyStage();
   if (typeof updateEmbers === "function") updateEmbers();
 }
 
-// Opens or closes the page links on phones.
+// Opens or closes the page links on phones and tablets.
 function toggleMenu() {
   const header = document.getElementById("site-header");
   const button = header.querySelector(".menu-button");
   const isOpen = header.dataset.menuOpen === "true";
   header.dataset.menuOpen = String(!isOpen);
   button.setAttribute("aria-expanded", String(!isOpen));
+  button.textContent = isOpen ? "Menu" : "Close";
 }
 
-// Closes the phone menu when Escape is pressed and puts focus back on the Menu button.
+// Escape closes the Resources menu or the phone menu and puts focus back on its button.
 function closeMenuOnEscape(event) {
+  if (event.key !== "Escape") return;
   const header = document.getElementById("site-header");
-  if (event.key !== "Escape" || header.dataset.menuOpen !== "true") return;
+  const resources = header.querySelector(".nav-resources");
+  if (resources && resources.dataset.open === "true") {
+    setResourcesOpen(false);
+    header.querySelector(".resources-button").focus();
+    return;
+  }
+  if (header.dataset.menuOpen !== "true") return;
   toggleMenu();
   header.querySelector(".menu-button").focus();
 }
 
-// Builds the footer: site name, team ID, disclaimer and licenses.
+// Builds the footer: the brand and a short promise, three groups of links, the team
+// line and licenses, and the oversized engraved wordmark as the page's base.
 function renderFooter() {
   const footer = document.getElementById("site-footer");
   if (!footer) return;
+  if (getShell() === "focus") { footer.hidden = true; return; }
   const teamId = SITE_CONFIG.teamId ? "Team ID " + SITE_CONFIG.teamId : "Team ID pending";
 
-  const licenseLine = makeElement("p", "", "Lesson content: CC BY-NC-SA 4.0. Code: MIT License. ");
-  const licenseLink = makeElement("a", "", "Sources and licenses");
-  licenseLink.href = "references.html";
-  licenseLine.append(licenseLink);
-
-  footer.replaceChildren(
-    makeElement("p", "", SITE_CONFIG.siteName + ". " + teamId + "."),
-    makeElement("p", "", "A student project for the TSA Webmaster event, not endorsed by TSA, any school or any AI company named on this site."),
-    licenseLine
+  const brandBlock = makeElement("div", "footer-brand");
+  brandBlock.append(
+    buildBrand(),
+    makeElement("p", "footer-promise", "A free course in AI fluency for grades 9 to 12: how AI works, how to ask for what you need, how to check what you get, and how to use it responsibly."),
+    makeElement("p", "footer-privacy", "No account. Everything you do stays in this browser.")
   );
+
+  const groups = makeElement("nav", "footer-groups");
+  groups.setAttribute("aria-label", "Footer");
+  FOOTER_GROUPS.forEach((group) => {
+    const block = makeElement("div", "footer-group");
+    const list = makeElement("ul");
+    group.links.forEach((link) => {
+      const item = makeElement("li");
+      const anchor = makeElement("a", "", link.label);
+      anchor.href = link.href;
+      item.append(anchor);
+      list.append(item);
+    });
+    block.append(makeElement("h2", "footer-heading", group.title), list);
+    groups.append(block);
+  });
+
+  const top = makeElement("div", "footer-top");
+  top.append(brandBlock, groups);
+
+  const legal = makeElement("div", "footer-legal");
+  legal.append(
+    makeElement("p", "", "© " + new Date().getFullYear() + " " + SITE_CONFIG.siteName + ". " + teamId + "."),
+    makeElement("p", "", "A student project for the TSA Webmaster event, not endorsed by TSA, any school or any AI company named on this site."),
+    makeElement("p", "", "Lessons: CC BY-NC-SA 4.0. Code: MIT License.")
+  );
+
+  const word = makeElement("div", "footer-word");
+  word.setAttribute("aria-hidden", "true");
+  word.append(makeBrandImage("footer-word-image", "wordmark-paper.webp"));
+
+  const inner = makeElement("div", "footer-inner");
+  inner.append(top, legal);
+  footer.replaceChildren(inner, word);
+  revealOnce(word);
+}
+
+// Lets an element rise into place once, the first time it scrolls into view.
+function revealOnce(element) {
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduced || document.documentElement.dataset.motion === "off" || typeof IntersectionObserver !== "function") return;
+  element.dataset.reveal = "waiting";
+  const watcher = new IntersectionObserver((entries) => {
+    if (!entries[0].isIntersecting) return;
+    element.dataset.reveal = "shown";
+    watcher.disconnect();
+  }, { threshold: 0.2 });
+  watcher.observe(element);
+}
+
+// After the opening plays, the next page fades in from ivory and Ember waves hello.
+function greetAfterOpening() {
+  let arrived = false;
+  try {
+    arrived = sessionStorage.getItem("flareAcademy.arrived") === "1";
+    if (arrived) sessionStorage.removeItem("flareAcademy.arrived");
+  } catch (error) {
+    // Session storage is blocked; there is nothing to greet.
+  }
+  if (!arrived) return;
+  document.documentElement.classList.add("arrived");
+  if (typeof setPhoenixState === "function") setTimeout(() => setPhoenixState("welcome"), 300);
 }
 
 // Applies saved settings to the whole page: motion on or off, Ember shown or minimized.
@@ -310,6 +722,8 @@ function startSharedLayout() {
   renderFooter();
   showStorageMessage();
   if (typeof startEmber === "function") startEmber();
+  greetAfterOpening();
+  smoothPageExits();
 }
 
 startSharedLayout();

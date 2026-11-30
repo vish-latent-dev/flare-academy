@@ -1,116 +1,66 @@
-/* intro.css: the home page intro drawn by js/intro.js. Owner: Member A.
-   js/intro.js moves the camera, wings and fades every frame (transform and
-   opacity only); this file sets up the layers and the Skip button.
-   Every class starts with intro-, so nothing here changes the rest of the site. */
+/* intro.css: the Begin cinematic drawn by js/intro.js. Owner: Member A.
+   js/intro.js draws every frame on one canvas; this file only places the cover,
+   the canvas and the Skip intro button. Every class starts with intro-, so nothing
+   here changes the rest of the site. */
 
-/* The whole intro sits over the page; only the dark stage and the button catch clicks */
+/* While the cinematic plays the page behind it can't scroll (js/intro.js also makes it inert) */
+html.intro-on { overflow: hidden; }
+
+/* The cover over the whole window: the dark stage until the first frame is drawn */
 .intro-root {
   position: fixed;
   inset: 0;
   z-index: 2147482000;
-  pointer-events: none;
-  transition: opacity 0.25s ease-out;
+  background: var(--stage);
 }
-.intro-root.intro-leaving { opacity: 0; }
 
-.intro-stage {
+/* At the end (or on skip) the cover settles to page ivory while the next page loads */
+.intro-root.intro-settled { background: var(--page); }
+.intro-root.intro-settled .intro-canvas,
+.intro-root.intro-settled .intro-skip { visibility: hidden; }
+
+.intro-canvas {
   position: absolute;
   inset: 0;
-  overflow: hidden;
-  opacity: 0;
-  pointer-events: auto;
-  background: radial-gradient(ellipse 90% 75% at 50% 45%, #2A1710 0%, #120E0C 55%, #080605 100%);
-}
-
-/* The warm light behind the phoenix */
-.intro-glow {
-  position: absolute;
-  left: 50%;
-  top: 47%;
-  width: 110vmax;
-  height: 110vmax;
-  margin: -55vmax 0 0 -55vmax;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(255 150 50 / 0.42), rgb(229 72 43 / 0.16) 45%, rgb(229 72 43 / 0) 100%);
-  opacity: 0;
-}
-
-/* The camera and the bird: positioned in pixels by js/intro.js */
-.intro-camera,
-.intro-bird {
-  position: absolute;
-  left: 0;
-  top: 0;
-  transform-origin: 0 0;
-}
-.intro-wing,
-.intro-body {
-  position: absolute;
-  backface-visibility: visible;
-}
-.intro-wing img,
-.intro-body img {
   display: block;
   width: 100%;
   height: 100%;
-  user-select: none;
-  -webkit-user-drag: none;
-}
-.intro-ghost { opacity: 0; }
-
-.intro-sparks,
-.intro-flash,
-.intro-vignette {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-.intro-vignette {
-  background: radial-gradient(ellipse 80% 70% at 50% 48%, rgb(0 0 0 / 0) 55%, rgb(0 0 0 / 0.6) 100%);
-}
-.intro-flash {
-  opacity: 0;
-  background: radial-gradient(circle at 50% 42%, rgb(255 244 220 / 0.95), rgb(255 170 70 / 0.55) 30%, rgb(229 72 43 / 0) 70%);
 }
 
-/* Skip intro: always visible, keyboard reachable, never traps focus */
+/* Skip intro: on screen from the first frame, reachable by keyboard, readable on
+   the dark stage and on the ivory it settles to */
 .intro-skip {
   position: absolute;
   right: max(16px, env(safe-area-inset-right));
   bottom: max(16px, env(safe-area-inset-bottom));
+  min-width: 44px;
   min-height: 44px;
   padding: 0.65rem 1.15rem;
-  border: 1px solid rgb(255 236 220 / 0.35);
+  border: 1px solid var(--pale-gold);   /* older browsers: solid colors */
+  border: 1px solid color-mix(in srgb, var(--pale-gold) 55%, transparent);
   border-radius: 999px;
-  background: rgb(18 14 12 / 0.72);
-  color: #F3EAE2;
-  font: 600 0.95rem/1.2 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--stage);
+  background: color-mix(in srgb, var(--stage) 80%, transparent);
+  color: var(--on-stage);
+  font: 600 0.95rem/1.2 var(--font-body);
   letter-spacing: 0.01em;
   cursor: pointer;
-  pointer-events: auto;
 }
-.intro-skip:hover { background: rgb(42 33 28 / 0.9); border-color: rgb(255 194 75 / 0.6); }
-.intro-skip:focus-visible { outline: 3px solid #FFC24B; outline-offset: 3px; }
-
-/* Hide the hero Ember while the intro plays, then pop it in from the sparks */
-html.intro-on [data-ember-spot="hero"] { opacity: 0; }
-[data-ember-spot="hero"].intro-emerge {
-  animation: intro-emerge 0.6s cubic-bezier(0.2, 1.3, 0.4, 1) both;
-  transform-origin: 50% 85%;
+.intro-skip:hover {
+  border-color: var(--pale-gold);
+  background: color-mix(in srgb, var(--stage-burgundy) 92%, transparent);
 }
-@keyframes intro-emerge {
-  0%   { opacity: 0; transform: translateY(12%) scale(0.2); }
-  35%  { opacity: 1; }
-  65%  { transform: translateY(-4%) scale(1.1); }
-  100% { opacity: 1; transform: none; }
+.intro-skip:focus-visible {
+  outline: 3px solid var(--pale-gold);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px var(--stage);   /* the dark outer ring keeps the focus visible on ivory too */
 }
 
-/* Reduced motion: js/intro.js never starts; this is a second safety net */
+/* Safety net: js/intro.js never starts with reduced motion or Animations off, and
+   stops at once if either changes; this keeps the cover still and ivory meanwhile. */
 @media (prefers-reduced-motion: reduce) {
-  .intro-root { display: none; }
-  html.intro-on [data-ember-spot="hero"] { opacity: 1; }
+  .intro-root { background: var(--page); }
+  .intro-canvas { visibility: hidden; }
 }
-html[data-motion="off"] .intro-root { display: none; }
-html[data-motion="off"].intro-on [data-ember-spot="hero"] { opacity: 1; }
+html[data-motion="off"] .intro-root { background: var(--page); }
+html[data-motion="off"] .intro-canvas { visibility: hidden; }

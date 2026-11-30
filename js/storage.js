@@ -19,7 +19,11 @@ function createEmptyState() {
     lastLocation: "",         // like "module.html?id=foundations&step=lesson-2"
     seen: { badges: [], stage: 1 },
     settings: { tips: true, motion: true, emberMinimized: false, saveReflections: false },
-    reflections: {}
+    reflections: {},
+    // Choices from the first-visit setup. Fixed lists only: nothing here names the student.
+    profile: { onboarded: false, reason: "", experience: "", dailyGoal: 20, tourSeen: false },
+    days: {},                 // like { "2026-11-29": { xp: 30, lessons: 1, activities: 1, quizzes: 0 } }
+    bonus: {}                 // first-try answers per lesson, like { "foundations/lesson-1": 3 }
   };
 }
 
@@ -33,6 +37,11 @@ function isValidState(record) {
     && record.quizBest !== null;
 }
 
+// True for a plain { key: value } object (not null and not a list).
+function isPlainRecord(value) {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
 // Fills in any settings or fields an older record is missing, using the defaults.
 function fillMissingFields(record) {
   const empty = createEmptyState();
@@ -40,7 +49,10 @@ function fillMissingFields(record) {
     ...empty,
     ...record,
     seen: { ...empty.seen, ...record.seen },
-    settings: { ...empty.settings, ...record.settings }
+    settings: { ...empty.settings, ...record.settings },
+    profile: { ...empty.profile, ...record.profile },
+    days: isPlainRecord(record.days) ? record.days : {},
+    bonus: isPlainRecord(record.bonus) ? record.bonus : {}
   };
 }
 
@@ -89,11 +101,46 @@ function addOnce(list, item) {
   return true;
 }
 
+/* ---------- Days: what was earned on each date, for the streak and daily goals ---------- */
+
+const DAYS_KEPT = 60;   // older days are dropped so the record stays small
+
+// Writes a date as "YYYY-MM-DD" in the student's own time zone, like "2026-11-29".
+function formatDayKey(date) {
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return date.getFullYear() + "-" + month + "-" + day;
+}
+
+// Removes days older than DAYS_KEPT. The keys sort as text, so a string compare is enough.
+function trimOldDays(state) {
+  const cutoff = new Date();
+  cutoff.setDate(cutoff.getDate() - (DAYS_KEPT - 1));
+  const cutoffKey = formatDayKey(cutoff);
+  Object.keys(state.days).forEach((key) => {
+    if (key < cutoffKey) delete state.days[key];
+  });
+}
+
+// Adds XP, and one finished item ("lessons", "activities" or "quizzes") if a kind is given,
+// to today's entry.
+function logToday(state, kind, xp) {
+  const key = formatDayKey(new Date());
+  const today = { xp: 0, lessons: 0, activities: 0, quizzes: 0, ...state.days[key] };
+  today.xp += xp;
+  if (kind) today[kind] += 1;
+  state.days[key] = today;
+  trimOldDays(state);
+}
+
 // Records a finished lesson. Returns true the first time, false if it was already done.
 function recordLessonComplete(moduleId, lessonId) {
   const state = loadState();
   const isNew = addOnce(state.completedLessons, moduleId + "/" + lessonId);
-  if (isNew) saveState(state);
+  if (isNew) {
+    logToday(state, "lessons", typeof XP_PER_LESSON === "number" ? XP_PER_LESSON : 10);
+    saveState(state);
+  }
   return isNew;
 }
 
@@ -101,18 +148,47 @@ function recordLessonComplete(moduleId, lessonId) {
 function recordActivityComplete(moduleId, activityId) {
   const state = loadState();
   const isNew = addOnce(state.completedActivities, moduleId + "/" + activityId);
-  if (isNew) saveState(state);
+  if (isNew) {
+    logToday(state, "activities", typeof XP_PER_ACTIVITY === "number" ? XP_PER_ACTIVITY : 20);
+    saveState(state);
+  }
   return isNew;
 }
 
+// Saves a lesson's bonus: how many questions were right on the first try. Call it right
+// after recordLessonComplete() returns true. A bonus already saved is kept, so reviewing a
+// lesson can't earn it twice. Returns the bonus XP added (0 if it was already saved).
+function recordLessonBonus(moduleId, lessonId, correctFirstTry) {
+  const state = loadState();
+  const key = moduleId + "/" + lessonId;
+  if (state.bonus[key] !== undefined) return 0;
+  const count = Math.max(0, Math.floor(Number(correctFirstTry) || 0));
+  state.bonus[key] = count;
+  const xp = count * (typeof XP_PER_FIRST_TRY === "number" ? XP_PER_FIRST_TRY : 2);
+  if (xp > 0) logToday(state, null, xp);
+  saveState(state);
+  return xp;
+}
+
 // Keeps the best quiz score for a module. A lower retake never replaces it.
+// A new best counts toward today's quiz goal; only the first pass earns XP.
 function recordQuizScore(moduleId, score) {
   const state = loadState();
   const best = state.quizBest[moduleId] || 0;
   if (score > best) {
+    const passMark = typeof PASSING_SCORE === "number" ? PASSING_SCORE : 4;
+    const firstPass = score >= passMark && best < passMark;
     state.quizBest[moduleId] = score;
+    logToday(state, "quizzes", firstPass ? (typeof XP_PER_QUIZ_PASS === "number" ? XP_PER_QUIZ_PASS : 50) : 0);
     saveState(state);
   }
+}
+
+// Saves first-visit setup choices, like { dailyGoal: 30 } or { onboarded: true }.
+function updateProfile(fields) {
+  const state = loadState();
+  state.profile = { ...state.profile, ...fields };
+  saveState(state);
 }
 
 // Remembers the last course page the student opened, for "Continue learning".

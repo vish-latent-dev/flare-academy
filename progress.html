@@ -3,12 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Your progress | Phoenix AI</title>
-  <meta name="description" content="Your finished work, Ember's growth, your feathers and your Aha cards.">
-  <link rel="icon" href="assets/phoenix.svg" type="image/svg+xml">
+  <title>Progress | Flare Academy</title>
+  <meta name="description" content="How grown Ember is, your streak this week, the feathers in Ember's tail and the key ideas you have collected.">
+  <link rel="icon" href="assets/brand/favicon-64.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/brand/touch-icon-180.png">
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/lesson.css">
   <link rel="stylesheet" href="css/phoenix.css">
+  <link rel="stylesheet" href="css/rewards.css">
+  <link rel="stylesheet" href="css/journey.css">
   <script src="js/config.js" defer></script>
   <script src="js/curriculum.js" defer></script>
   <script src="js/sources.js" defer></script>
@@ -25,58 +28,56 @@
   <script src="js/ember-art.js" defer></script>
   <script src="js/phoenix.js" defer></script>
   <script src="js/app.js" defer></script>
-  <script src="js/hub.js" defer></script>
+  <script src="js/rewards.js" defer></script>
   <script src="js/progress-page.js" defer></script>
 </head>
 <body data-page="progress">
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header" id="site-header"></header>
 
-  <main class="site-main" id="main" tabindex="-1">
-    <section class="sky page-head" aria-labelledby="page-title">
-      <h1 id="page-title">Your progress</h1>
-      <p id="stage-summary"></p>
-      <p>XP shows finished work, not a grade.</p>
+  <main class="site-main profile" id="main" tabindex="-1">
+    <section class="profile-hero" aria-labelledby="page-title">
+      <div class="profile-hero-inner">
+        <div class="profile-ember" id="profile-ember"></div>
+        <div class="profile-copy">
+          <h1 class="profile-title" id="page-title">Ember is a Spark</h1>
+          <p class="profile-lead" id="profile-lead">Every lesson you finish feeds Ember's fire.</p>
+          <ul class="profile-stats" id="profile-stats" aria-label="Your numbers"></ul>
+          <div class="profile-next" id="profile-next"></div>
+        </div>
+      </div>
+      <ol class="stage-track" id="stage-track" aria-label="Ember's five stages"></ol>
     </section>
 
-    <div class="content">
-      <section aria-labelledby="work-title">
-        <h2 id="work-title">Finished work</h2>
-        <dl class="figures" id="figures"></dl>
-      </section>
+    <section class="profile-band week" aria-labelledby="week-title">
+      <div class="band-head">
+        <h2 id="week-title">This week</h2>
+        <p class="band-note" id="week-note"></p>
+      </div>
+      <div class="week-body" id="week-body"></div>
+    </section>
 
-      <section class="panel next-step" id="next-step" aria-label="Your next step"></section>
+    <section class="profile-band tail" aria-labelledby="tail-title">
+      <div class="band-head">
+        <h2 id="tail-title">Ember's tail</h2>
+        <p class="band-note" id="tail-note"></p>
+      </div>
+      <div class="tail-body" id="tail-body"></div>
+    </section>
 
-      <section aria-labelledby="quiz-title">
-        <h2 id="quiz-title">Best quiz scores</h2>
-        <p class="section-intro">Retake any quiz as often as you like. Your best score is the one that counts.</p>
-        <ul class="score-list" id="quiz-scores"></ul>
-      </section>
+    <section class="profile-band ideas" aria-labelledby="ideas-title">
+      <div class="band-head">
+        <h2 id="ideas-title">Key ideas</h2>
+        <p class="band-note" id="ideas-note"></p>
+      </div>
+      <ul class="idea-deck" id="idea-deck"></ul>
+    </section>
 
-      <section aria-labelledby="growth-title">
-        <h2 id="growth-title">Ember's growth</h2>
-        <p class="section-intro">Ember grows one stage for about every module you finish.</p>
-        <ol class="stage-gallery" id="stage-gallery"></ol>
-      </section>
-
-      <section aria-labelledby="feathers-title">
-        <h2 id="feathers-title">Feathers</h2>
-        <p class="section-intro">Each finished module adds a feather to Ember's tail. These are website achievements, not certifications.</p>
-        <ul class="feather-list" id="feather-list"></ul>
-      </section>
-
-      <section aria-labelledby="aha-title">
-        <h2 id="aha-title">Your Aha cards</h2>
-        <p class="section-intro">Every lesson you finish adds its big idea to your deck. Review them any time.</p>
-        <ul class="aha-deck" id="aha-deck"></ul>
-      </section>
-
-      <section aria-labelledby="reset-title">
-        <h2 id="reset-title">Start over</h2>
-        <p class="section-intro">Clears your progress from this browser so you can begin again.</p>
-        <button class="button button-quiet" id="reset-button" type="button">Reset progress</button>
-      </section>
-    </div>
+    <section class="profile-reset" aria-labelledby="reset-title">
+      <h2 class="visually-hidden" id="reset-title">Start over</h2>
+      <p>Want a fresh start? This clears your progress from this browser only.</p>
+      <button class="button button-quiet button-small" id="reset-button" type="button">Reset progress</button>
+    </section>
 
     <dialog id="reset-dialog" aria-labelledby="reset-dialog-title">
       <h2 id="reset-dialog-title">Reset all progress?</h2>
@@ -85,7 +86,7 @@
         <li>Finished lessons and activities</li>
         <li>Quiz scores</li>
         <li>Your place in the course</li>
-        <li>Ember's growth, feathers and Aha cards</li>
+        <li>Ember's growth, feathers and key idea cards</li>
         <li>Your settings</li>
       </ul>
       <div class="dialog-actions">
@@ -97,6 +98,6 @@
 
   <footer class="site-footer" id="site-footer"></footer>
   <div class="toast-region" id="toast-region" aria-live="polite"></div>
-  <noscript><p class="notice">Phoenix AI needs JavaScript for lessons and saved progress.</p></noscript>
+  <noscript><p class="notice">Flare Academy needs JavaScript for lessons and saved progress.</p></noscript>
 </body>
 </html>

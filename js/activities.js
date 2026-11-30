@@ -193,20 +193,29 @@ function resetPicks() {
   lab.parts.pool.querySelector("button").focus();
 }
 
-// When both parts are done: record the activity (XP only the first time) and celebrate.
+// When both parts are done: record the activity (XP only the first time), then show the
+// reward panel beside the result: +20 XP the first time, Ember's meter and the next step.
 function checkLabDone() {
   if (!lab.partADone || !lab.partBDone || lab.parts.done.childElementCount) return;
+  const before = typeof takeProgressSnapshot === "function" ? takeProgressSnapshot() : null;
   const isNew = recordActivityComplete(lab.module.id, lab.data.id);
-  if (isNew) {
-    showToast("+" + XP_PER_ACTIVITY + " XP");
-    refreshProgressHud();
-  }
-  setPhoenixState("lessonComplete");
-  celebrateNewProgress();
   refreshStepNavigator();
-  lab.parts.done.append(
-    makeElement("p", "tryit-done-title", "Training Lab: done"),
-    makeElement("p", "", lab.data.summary || "Both parts are done."),
-    buildNextLink(lab.module, lab.step, "button button-primary")
-  );
+  const nextLink = buildNextLink(lab.module, lab.step, "button button-primary");
+  const summary = lab.data.summary || "Both parts are done.";
+  if (before && typeof buildRewardPanel === "function") {
+    lab.parts.done.append(buildRewardPanel(before, {
+      heading: "Training Lab: done",
+      detail: summary,
+      emberSays: isNew ? "" : "You've finished this lab before, so your XP stays the same.",
+      next: { label: nextLink.textContent, href: nextLink.getAttribute("href") }
+    }));
+  } else {
+    if (isNew) {
+      showToast("+" + XP_PER_ACTIVITY + " XP");
+      refreshProgressHud();
+    }
+    setPhoenixState("lessonComplete");
+    lab.parts.done.append(makeElement("p", "tryit-done-title", "Training Lab: done"), makeElement("p", "", summary), nextLink);
+  }
+  celebrateNewProgress();
 }

@@ -21,7 +21,7 @@ We log every test we actually run: the date, the test, the browser or device, th
 | T13 Reduced motion | Turn on the device's reduced-motion setting and answer a question | Ember swaps poses with a fade; nothing bounces |
 | T14 Ember placement | On a 360 px wide phone, open a quiz | Ember never covers a question, an answer or a button |
 | T15 Browsers | Run T1, T3 and T12 in Chrome, Edge, Firefox and on a phone | Same results everywhere |
-| T16 Aha Arc | Open any lesson and time the first interaction | A tap is possible within 10 seconds; Continue explains why it's disabled |
+| T16 Key Idea Arc | Open any lesson and time the first interaction | A tap is possible within 10 seconds; Continue explains why it's disabled |
 
 ## Results
 

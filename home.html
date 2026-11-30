@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flare Academy: Learn AI. Think critically. Take responsibility.</title>
+  <meta name="description" content="Flare Academy: a free, hands-on AI fluency course for high school students. Learn how AI works, describe what you need, check what you get, and use it responsibly, guided by Ember.">
+  <link rel="icon" href="assets/brand/favicon-64.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/brand/touch-icon-180.png">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/phoenix.css">
+  <link rel="stylesheet" href="css/layers.css">
+  <link rel="stylesheet" href="css/home.css">
+  <script src="js/config.js" defer></script>
+  <script src="js/curriculum.js" defer></script>
+  <script src="js/sources.js" defer></script>
+  <script src="js/content/m1-foundations.js" defer></script>
+  <script src="js/content/m2-framework.js" defer></script>
+  <script src="js/content/m3-delegation.js" defer></script>
+  <script src="js/content/m4-description.js" defer></script>
+  <script src="js/content/m5-discernment.js" defer></script>
+  <script src="js/content/m6-diligence.js" defer></script>
+  <script src="js/content/m7-frontier.js" defer></script>
+  <script src="js/storage.js" defer></script>
+  <script src="js/progress.js" defer></script>
+  <script src="js/fx.js" defer></script>
+  <script src="js/ember-art.js" defer></script>
+  <script src="js/phoenix.js" defer></script>
+  <script src="js/app.js" defer></script>
+  <script src="js/layers.js" defer></script>
+  <script src="js/home.js" defer></script>
+</head>
+<body data-page="home">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header" id="site-header"></header>
+
+  <main class="site-main" id="main" tabindex="-1">
+    <!-- 1. The fire stage: the promise, Ember, and a prompt card that types a real question -->
+    <section class="hero on-stage" id="hero" aria-labelledby="hero-title">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <h1 class="hero-title" id="hero-title">
+            <span class="hero-line">Use AI well.</span>
+            <span class="hero-line">Catch it when it's wrong.</span>
+          </h1>
+          <p class="hero-support hero-rise"><span data-count="lessons">22</span> free, hands-on lessons that show how AI really works, with Ember as your guide.</p>
+
+          <form class="ask-card hero-rise" id="ask-card" autocomplete="off">
+            <label class="ask-label" for="ask-input">What do you want to use AI for?</label>
+            <textarea class="ask-input" id="ask-input" rows="2" maxlength="160" placeholder="Type a question, like: can AI write my essay?"></textarea>
+            <div class="ask-row">
+              <p class="ask-note">Ember is scripted, not a live AI. Nothing you type leaves this page.</p>
+              <button class="ask-send" type="submit" aria-label="Ask Ember which lesson fits">
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+            <div class="ask-reply" id="ask-reply"></div>
+          </form>
+          <ul class="ask-chips hero-rise" id="ask-chips" aria-label="Example questions"></ul>
+
+          <div class="hero-actions hero-rise">
+            <a class="button button-gold button-large" id="start-link" href="learn.html">Start learning</a>
+            <a class="button button-glass button-large" href="#how-it-works">See how a lesson works</a>
+          </div>
+          <p class="hero-note hero-rise">No account, no sign-in. Your progress stays in this browser.</p>
+        </div>
+
+        <div class="hero-ember" id="hero-ember">
+          <div class="ember-bubble hero-bubble" id="ember-bubble" data-open="false">
+            <p class="ember-bubble-text" id="ember-bubble-text"></p>
+            <div class="ember-bubble-actions">
+              <button class="text-button" id="ember-dismiss" type="button">Dismiss</button>
+            </div>
+          </div>
+          <div class="ember-perch" data-ember-spot="hero"></div>
+          <p class="visually-hidden" id="ember-announcer" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. A pinned walkthrough of a real lesson: Predict, Test, Explain, Earn -->
+    <section class="tour" id="how-it-works" aria-labelledby="tour-title">
+      <div class="tour-pin">
+        <div class="tour-top">
+          <h2 class="tour-title" id="tour-title">Every lesson is something you do</h2>
+          <p class="tour-lead">Lesson 1.1, step by step. Keep scrolling and Ember walks you through it.</p>
+        </div>
+        <div class="tour-stage">
+          <div class="tour-window">
+            <div class="tour-chrome">
+              <span class="tour-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <p class="tour-address" id="tour-address">Lesson 1.1</p>
+              <a class="tour-open" id="tour-open" href="module.html?id=foundations&amp;step=lesson-1">Open the full lesson</a>
+            </div>
+            <div class="tour-viewport" id="tour-viewport">
+              <div class="tour-canvas" id="tour-canvas" aria-hidden="true"></div>
+              <div class="tour-dim" aria-hidden="true"></div>
+            </div>
+          </div>
+          <div class="tour-caption" id="tour-caption"></div>
+        </div>
+        <div class="tour-bar" id="tour-bar"></div>
+      </div>
+      <ol class="visually-hidden" id="tour-steps-text"></ol>
+    </section>
+
+    <!-- 3. What happens when you press send: layers that open as a message travels down -->
+    <section class="inside" id="inside" aria-labelledby="inside-title">
+      <div class="inside-pin">
+        <div class="inside-top">
+          <h2 class="inside-title" id="inside-title">What happens when you press send</h2>
+          <p class="inside-lead">Your message falls through five layers before an answer comes back. Scroll to follow it down.</p>
+        </div>
+        <div class="inside-layers" id="send-layers"></div>
+      </div>
+    </section>
+
+    <!-- 4. The four skills, each one a tiny thing to try -->
+    <section class="skills" id="skills" aria-labelledby="skills-title">
+      <div class="skills-inner">
+        <div class="skills-top">
+          <h2 class="skills-title" id="skills-title">Four skills that outlast any AI tool</h2>
+          <p class="skills-lead">Tools change every few months. These four habits from the AI Fluency framework keep working. Try each one.</p>
+        </div>
+        <div class="skill-grid" id="skill-grid"></div>
+      </div>
+    </section>
+
+    <!-- 5. Ember's growth: scroll and Ember grows from a spark into a phoenix -->
+    <section class="growth on-stage" id="growth" aria-labelledby="growth-title">
+      <div class="growth-pin">
+        <div class="growth-copy">
+          <h2 class="growth-title" id="growth-title">Keep Ember's fire lit.</h2>
+          <p class="growth-lead">XP is the fuel. Every lesson you finish feeds Ember's flame, and Ember grows from a spark into a phoenix.</p>
+          <ul class="growth-ways" id="growth-ways"></ul>
+        </div>
+        <div class="growth-scene">
+          <div class="growth-ember" id="growth-ember"></div>
+          <p class="growth-name" id="growth-name"></p>
+          <p class="growth-change" id="growth-change"></p>
+        </div>
+        <ol class="growth-track" id="growth-track" aria-label="Ember's five stages"></ol>
+      </div>
+    </section>
+
+    <!-- 6. One last invitation, over a wordmark rising out of the fire -->
+    <section class="closing on-stage" id="start" aria-labelledby="closing-title">
+      <div class="closing-inner">
+        <h2 class="closing-title" id="closing-title">Ember is ready when you are.</h2>
+        <p class="closing-lead">Start with how a chatbot really writes an answer. It takes about ten minutes.</p>
+        <a class="button button-gold button-large" id="closing-link" href="learn.html">Start learning</a>
+      </div>
+      <p class="closing-word" id="closing-word" aria-hidden="true">Flare</p>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="site-footer"></footer>
+  <div class="toast-region" id="toast-region" aria-live="polite"></div>
+  <noscript><p class="notice">Flare Academy needs JavaScript for lessons and saved progress.</p></noscript>
+</body>
+</html>

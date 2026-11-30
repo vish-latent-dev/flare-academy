@@ -1,0 +1,61 @@
+/* guide.css: Ember beside the lesson card, with his cue for that card (js/guide.js).
+   On wide screens Ember stands to the right of the card with his bubble under him.
+   On narrower screens he sits in one row above the card, so he never covers a control.
+   Owner: Member A. */
+
+.focus-ember {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 0.85rem;
+}
+.focus-ember[hidden] { display: none; }
+.focus-ember-art { width: 150px; }
+.focus-ember-art .ember { width: 100%; }
+
+/* Ember's bubble: the kicker says which kind of card it is, then one or two sentences */
+.focus-bubble {
+  position: relative;
+  width: 100%;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--hairline);
+  border-radius: 20px;
+  background: var(--raised);
+  box-shadow: 0 1px 2px rgb(60 32 20 / 0.05), 0 18px 36px -24px rgb(90 50 30 / 0.45);
+  transition: background-color 240ms var(--ease-out), border-color 240ms var(--ease-out);
+}
+/* The little point aims up at Ember */
+.focus-bubble::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  border-top: 1px solid var(--hairline);
+  border-left: 1px solid var(--hairline);
+  background: inherit;
+  transform: translateX(-50%) rotate(45deg);
+}
+/* Ember's cue always shows here: Escape and Dismiss elsewhere close other bubbles, not this one */
+.focus-bubble[data-open="false"] { display: block; }
+.focus-bubble-kicker { margin: 0 0 0.25rem; color: var(--action); font-size: 0.85rem; font-weight: 750; }
+.focus-bubble-text { margin: 0; color: var(--ink); font-size: 0.98rem; font-weight: 550; line-height: 1.5; }
+.focus-bubble[data-tone="correct"], .focus-bubble[data-tone="complete"] { border-color: rgb(34 86 61 / 0.35); background: var(--good-wash); }
+.focus-bubble[data-tone="retry"] { border-color: rgb(113 57 31 / 0.3); background: var(--bad-wash); }
+.focus-bubble[data-tone="correct"] .focus-bubble-kicker, .focus-bubble[data-tone="complete"] .focus-bubble-kicker { color: var(--good); }
+.focus-bubble[data-tone="retry"] .focus-bubble-kicker { color: var(--bad); }
+.focus-bubble[data-tone]:not([data-tone=""]) { animation: bubble-news 320ms var(--ease-out); }
+@keyframes bubble-news { from { transform: translateY(6px); } }
+
+/* Up to wide screens: Ember and his bubble in one row above the card */
+@media (max-width: 69.99em) {
+  .focus-ember { grid-template-columns: 64px minmax(0, 1fr); align-items: center; justify-items: stretch; gap: 0.75rem; }
+  .focus-ember-art { width: 64px; }
+  .focus-bubble { padding: 0.7rem 0.9rem; border-radius: 16px; }
+  .focus-bubble::before { top: 50%; left: -8px; border-top: 0; border-bottom: 1px solid var(--hairline); transform: translateY(-50%) rotate(45deg); }
+  .focus-bubble-text { font-size: 0.94rem; }
+}
+
+/* A diagram part Ember names, when diagrams.js can't highlight it itself */
+.diagram [data-guide-focus="true"] { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 12px; }

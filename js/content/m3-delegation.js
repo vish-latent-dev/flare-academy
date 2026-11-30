@@ -69,6 +69,7 @@ registerModule({
             visual: {
               type: "grid",
               caption: "Answer these three questions before you open any AI tool.",
+              layout: "checks",
               alt: "Three tiles. What's the goal: finish a product or build a skill. What does good look like: who it's for, what it must include and how long it is. What are the rules: your teacher's AI policy and the tool's terms.",
               tiles: [
                 { label: "What's the goal?", note: "Finish a product, or build a skill?", tone: "delegation" },
@@ -262,6 +263,7 @@ registerModule({
             visual: {
               type: "columns",
               caption: "Where a tool's answer comes from tells you what to double-check.",
+              pairing: "contrast",
               alt: "Three columns. From training only: good for explaining and brainstorming, may not know recent events, can invent sources. From the web: good for current facts, gives links you can open, still check what each link says. From your files: good for your notes or rubric, only knows what you gave it, watch what you share.",
               columns: [
                 { label: "From training only", points: ["Good for explaining and brainstorming", "May not know recent events", "Can invent sources that look real"] },
@@ -464,7 +466,7 @@ registerModule({
                 { label: "Purpose", note: "Is the skill itself the point?" },
                 { label: "Privacy", note: "Is anyone's private info involved?" },
                 { label: "Checkable", note: "Can you check and explain the result?" },
-                { label: "Decide", note: "Human-led, AI-assisted or not appropriate" }
+                { label: "Decide", note: "Human-led, AI-assisted or not appropriate", gate: true }
               ]
             },
             callout: {

@@ -43,6 +43,7 @@ registerModule({
             visual: {
               type: "columns",
               caption: "Two ways an AI can answer",
+              pairing: "contrast",
               alt: "Two columns. From memory: writes from patterns learned in training, knows nothing after its cutoff date, and never saw your notes. Open book: searches chosen documents first, can use newer or local material, and can point to the passage it used.",
               columns: [
                 { label: "From memory (closed book)", points: ["Writes from patterns learned in training", "Knows nothing after its cutoff date", "Never saw your notes or handouts"] },
@@ -232,7 +233,7 @@ registerModule({
               steps: [
                 { label: "Notes in", note: "This week's meeting notes" },
                 { label: "Summarize", note: "AI writes a short summary" },
-                { label: "Check", note: "Short enough? If not, try again" },
+                { label: "Check", note: "Short enough? If not, try again", gate: true, retry: "Summarize" },
                 { label: "Translate", note: "AI turns it into Spanish" },
                 { label: "Post", note: "Shared on the club page" }
               ]

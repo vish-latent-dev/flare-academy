@@ -3,7 +3,7 @@
 // between versions takes one edit instead of hunting through files.
 
 const SITE_CONFIG = {
-  siteName: "Phoenix AI",
+  siteName: "Flare Academy",
   tagline: "Learn AI. Think critically. Take responsibility.",
 
   // Our TSA team ID. Leave it empty until we have the real number;
