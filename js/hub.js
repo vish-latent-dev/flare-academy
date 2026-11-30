@@ -9,13 +9,13 @@ function isCourseAddress(address) {
 // Describes where a module stands, as an icon, a word and a detail.
 function getModuleStatus(state, module) {
   const stepsDone = getModuleStepsDone(state, module);
-  if (stepsDone === STEPS_PER_MODULE) {
-    return { kind: "done", icon: "✓", word: "Complete", detail: "All 5 steps done" };
+  if (stepsDone === getStepsInModule(module)) {
+    return { kind: "done", icon: "✓", word: "Complete", detail: "All " + getStepsInModule(module) + " steps done" };
   }
   if (stepsDone > 0) {
-    return { kind: "current", icon: "◐", word: "In progress", detail: stepsDone + " of 5 steps done" };
+    return { kind: "current", icon: "◐", word: "In progress", detail: stepsDone + " of " + getStepsInModule(module) + " steps done" };
   }
-  return { kind: "todo", icon: "○", word: "Not started", detail: "3 lessons, an activity and a quiz" };
+  return { kind: "todo", icon: "○", word: "Not started", detail: module.lessons.length + " lessons" + (module.activity ? ", an activity" : "") + " and a quiz" };
 }
 
 // Picks the button for a module: Start, Continue or Review, and where it goes.
@@ -28,14 +28,14 @@ function getModuleAction(state, module) {
   return { label: verb + " Module " + module.number, href: getStepAddress(module.id, openStep.stepId) };
 }
 
-// Lists a module's five steps, each marked Done or Not done.
+// Lists a module's steps (its lessons, any activity and the quiz), each marked Done or Not done.
 function buildStepList(state, module) {
   const list = makeElement("ul", "step-list");
   const steps = module.lessons.map((lesson, index) => ({
     name: "Lesson " + module.number + "." + (index + 1) + ": " + lesson.title,
     done: isLessonDone(state, module.id, lesson.id)
   }));
-  steps.push({ name: "Activity: " + module.activity.title, done: isActivityDone(state, module) });
+  if (module.activity) steps.push({ name: "Activity: " + module.activity.title, done: isActivityDone(state, module) });
   steps.push({ name: "Quiz: pass with 4 of 5", done: hasPassedQuiz(state, module.id) });
 
   steps.forEach((step) => {
@@ -48,7 +48,8 @@ function buildStepList(state, module) {
   return list;
 }
 
-// Builds one stop on the learning path. showSteps adds the list of five steps.
+// Builds one stop on the learning path: title, track, tagline and a progress bar.
+// showSteps (the Learning Hub) also adds the goal and the list of steps.
 function buildPathStop(state, module, showSteps) {
   const status = getModuleStatus(state, module);
   const action = getModuleAction(state, module);
@@ -62,14 +63,15 @@ function buildPathStop(state, module, showSteps) {
 
   const body = makeElement("div", "path-body");
   body.append(
-    makeElement("h3", "", "Module " + module.number + ": " + module.title),
     makeElement("p", "path-track", "Track " + module.track + ": " + TRACKS[module.track]),
-    makeElement("p", "", module.objective),
+    makeElement("h3", "", "Module " + module.number + ": " + module.title),
+    makeElement("p", "path-tagline", module.tagline || module.objective),
+    makeMeter("meter path-meter", "Module " + module.number + " steps done", getModuleStepsDone(state, module), getStepsInModule(module)),
     buildStatusLine(status)
   );
   if (showSteps) {
-    body.append(buildStepList(state, module));
-    body.append(makeElement("p", "feather-line", "Finish all five steps to earn the " + module.badge.name + " feather."));
+    body.append(makeElement("p", "", module.objective), buildStepList(state, module));
+    body.append(makeElement("p", "feather-line", "Finish every step to earn the " + module.badge.name + " feather."));
   }
   const button = makeElement("a", "button " + (status.kind === "todo" ? "button-quiet" : "button-primary"), action.label);
   button.href = action.href;
@@ -169,6 +171,7 @@ function renderWarmup(container) {
 
 // Home page: the warm-up, the path preview, and "Continue learning" when there's saved progress.
 function startHomePage() {
+  if (typeof startAmbientEmbers === "function") startAmbientEmbers(document.querySelector(".hero"));
   renderWarmup(document.getElementById("warmup"));
   renderPath(document.getElementById("module-path"), false);
   const state = loadState();

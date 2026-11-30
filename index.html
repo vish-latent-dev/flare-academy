@@ -4,19 +4,30 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Phoenix AI: Learn AI. Think critically. Take responsibility.</title>
-  <meta name="description" content="A free, hands-on AI learning portal for high school students. Five short modules on how AI works, how to use it well and how to use it honestly.">
+  <meta name="description" content="A free, hands-on AI learning portal for high school students. Seven modules on how AI works, how to use it well, how to check it and how to use it responsibly.">
   <link rel="icon" href="assets/phoenix.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/lesson.css">
   <link rel="stylesheet" href="css/phoenix.css">
+  <link rel="stylesheet" href="css/intro.css">
   <script src="js/config.js" defer></script>
   <script src="js/curriculum.js" defer></script>
+  <script src="js/sources.js" defer></script>
+  <script src="js/content/m1-foundations.js" defer></script>
+  <script src="js/content/m2-framework.js" defer></script>
+  <script src="js/content/m3-delegation.js" defer></script>
+  <script src="js/content/m4-description.js" defer></script>
+  <script src="js/content/m5-discernment.js" defer></script>
+  <script src="js/content/m6-diligence.js" defer></script>
+  <script src="js/content/m7-frontier.js" defer></script>
   <script src="js/storage.js" defer></script>
   <script src="js/progress.js" defer></script>
+  <script src="js/fx.js" defer></script>
   <script src="js/ember-art.js" defer></script>
   <script src="js/phoenix.js" defer></script>
   <script src="js/app.js" defer></script>
   <script src="js/hub.js" defer></script>
+  <script src="js/intro.js" defer></script>
 </head>
 <body data-page="home">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -30,14 +41,24 @@
           <span>Think critically.</span>
           <span>Take responsibility.</span>
         </h1>
-        <p class="lead">Five short modules on how AI works, how to use it well and how to use it honestly. Every lesson starts with your guess, lets you test it yourself, and ends with an aha.</p>
+        <p class="lead">Seven modules and 22 short lessons on how AI works, how to describe what you need, how to check what it gives you, and how to use it responsibly. Every lesson starts with your guess, lets you test it yourself, and ends with an aha.</p>
         <div class="actions">
           <a class="button button-primary" id="start-link" href="module.html?id=foundations&amp;step=lesson-1">Start lesson 1.1</a>
-          <a class="button button-on-night" href="learn.html">See all five modules</a>
+          <a class="button button-quiet" href="learn.html">See all seven modules</a>
         </div>
         <p class="hero-note">Your progress saves in this browser. No account, no sign-in.</p>
       </div>
-      <div class="ember-perch" data-ember-spot="hero"></div>
+      <div class="hero-ember">
+        <div class="ember-bubble hero-bubble" id="ember-bubble" data-open="false">
+          <p class="ember-bubble-text" id="ember-bubble-text"></p>
+          <div class="ember-bubble-actions">
+            <button class="text-button" id="ember-dismiss" type="button">Dismiss</button>
+          </div>
+        </div>
+        <div class="ember-perch" data-ember-spot="hero"></div>
+        <p class="hero-ember-hint">Ember grows as you finish lessons. Press Ember to say hi.</p>
+        <p class="visually-hidden" id="ember-announcer" aria-live="polite"></p>
+      </div>
     </section>
 
     <div class="content">
@@ -49,13 +70,13 @@
 
       <section aria-labelledby="inside-title">
         <h2 id="inside-title">Your path through Phoenix AI</h2>
-        <p class="section-intro">Three tracks: understand AI, work well with it, then judge it and use it responsibly. Every module is open from the start.</p>
+        <p class="section-intro">Four tracks: understand AI, work well with it, check it and use it responsibly, then look ahead. Every module is open from the start.</p>
         <div id="module-path"></div>
       </section>
 
       <section aria-labelledby="why-title">
         <h2 id="why-title">Why we built this</h2>
-        <p>Students use AI for homework, research and studying, often without anyone showing them how it works or where it goes wrong. Phoenix AI teaches four skills: how AI learns and why it can be confidently wrong, how to ask it for what you need, how to check what it gives you, and how to use it honestly.</p>
+        <p>Students use AI for homework, research and studying, often without anyone showing them how it works or where it goes wrong. Phoenix AI teaches the four skills of AI fluency, the 4Ds: Delegation (deciding what to hand to AI), Description (asking for what you need), Discernment (checking what you get) and Diligence (using it honestly and safely). Checking and improving AI's work is the habit we push hardest.</p>
         <p>It is our answer to the 2027 <a href="https://tsaweb.org/competitions/themes-and-problems" rel="noopener">TSA Webmaster challenge</a>: an interactive portal that helps high school students understand AI and use it well. Ember, the phoenix in the corner, grows as you finish real work.</p>
       </section>
     </div>

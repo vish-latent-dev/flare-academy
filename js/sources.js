@@ -35,7 +35,7 @@ const SOURCES = [
     title: "AI fluency: Key terminology cheat sheet",
     tail: " [Fact sheet]. Anthropic.",
     url: "https://www-cdn.anthropic.com/4286688a2f9d88c74d98f740778a9fc81fb18ba7.pdf",
-    modules: [1, 3, 4, 5],
+    modules: [1, 3, 4, 5, 7],
     checked: false
   },
   {

@@ -1,22 +1,19 @@
 // lesson-player.js: runs module.html. It reads which module and step to show from
-// the address (module.html?id=foundations&step=lesson-2), builds the breadcrumbs and
-// step list, then plays the step: a lesson as the 8-card Aha Arc, the module's
-// activity, or its quiz. Owners: Member B (logic) and Member A (look).
+// the address (module.html?id=discernment&step=lesson-2), draws the module outline
+// in the side rail, then plays the step: a lesson as one organized page, the
+// module's activity, or its quiz. Owners: Member B (logic) and Member A (look).
+//
+// A lesson page, top to bottom: In this lesson (goals and a guess), the taught
+// sections (each with a diagram, a callout and a quick check), Try it, the aha,
+// key takeaways, an exercise, reflection questions, sources and What's next.
 
-const STEP_IDS = ["lesson-1", "lesson-2", "lesson-3", "activity", "quiz"];
-const ARC_CARDS = ["bet", "try", "aha", "explain-1", "explain-2", "takeaways", "use", "finish"];
-const GATE_HINTS = {
-  bet: "Make your guess to continue.",
-  try: "Finish the Try it to continue.",
-  "explain-1": "Answer the quick check to continue.",
-  "explain-2": "Answer the quick check to continue."
-};
+const CALLOUT_TITLES = { example: "For example", tip: "Tip", watch: "Watch out" };
 
-let player = null;   // the lesson that's playing: its module, lesson, memory and page parts
+let player = null;   // the step on screen: its module, step, lesson memory and page parts
 
-/* ---------- Addresses and the step list ---------- */
+/* ---------- Addresses and steps ---------- */
 
-// Reads the module id and step from the address. A missing step means lesson 1.
+// Reads the module id and step from the address. A missing step means the first lesson.
 function readRoute() {
   const params = new URLSearchParams(window.location.search);
   return { moduleId: params.get("id") || "", stepId: params.get("step") || "lesson-1" };
@@ -27,17 +24,26 @@ function findModule(moduleId) {
   return MODULES.find((module) => module.id === moduleId) || null;
 }
 
-// Describes one step: what kind it is, its title and its short name.
+// Lists a module's steps in order: its lessons, its activity if it has one, then its quiz.
+function getStepIds(module) {
+  const ids = module.lessons.map((lesson) => lesson.id);
+  if (module.activity) ids.push("activity");
+  ids.push("quiz");
+  return ids;
+}
+
+// Describes one step: what kind it is, its title, subtitle and short name.
 function describeStep(module, stepId) {
-  if (stepId.startsWith("lesson-")) {
-    const index = Number(stepId.slice(-1)) - 1;
+  const index = module.lessons.findIndex((lesson) => lesson.id === stepId);
+  if (index >= 0) {
     const lesson = module.lessons[index];
-    return { id: stepId, kind: "lesson", lesson, title: lesson.title, subtitle: lesson.topic, label: "Lesson " + module.number + "." + (index + 1) };
+    const number = module.number + "." + (index + 1);
+    return { id: stepId, kind: "lesson", lesson, index, number, title: lesson.title, subtitle: lesson.topic, label: "Lesson " + number };
   }
-  if (stepId === "activity") {
-    return { id: stepId, kind: "activity", title: module.activity.title, subtitle: "Hands-on activity", label: "Activity" };
+  if (stepId === "activity" && module.activity) {
+    return { id: stepId, kind: "activity", number: "", title: module.activity.title, subtitle: "Hands-on activity", label: "Activity" };
   }
-  return { id: stepId, kind: "quiz", title: "Module " + module.number + " quiz", subtitle: "5 questions, pass with 4", label: "Quiz" };
+  return { id: "quiz", kind: "quiz", number: "", title: "Module " + module.number + " quiz", subtitle: "Five questions on this module. Pass with 4.", label: "Quiz" };
 }
 
 // True if a step is finished, using the saved record.
@@ -47,7 +53,9 @@ function isStepDone(state, module, stepId) {
   return isLessonDone(state, module.id, stepId);
 }
 
-// Builds the breadcrumbs: Learn / Module 1: AI Foundations / Lesson 1.2.
+/* ---------- The page head: breadcrumbs, title and chips ---------- */
+
+// Builds the breadcrumbs: Learn / Module 5: Discernment / Lesson 5.1.
 function renderBreadcrumbs(module, step) {
   const list = makeElement("ol");
   const hubItem = makeElement("li");
@@ -56,7 +64,7 @@ function renderBreadcrumbs(module, step) {
   hubItem.append(hubLink);
   const moduleItem = makeElement("li");
   const moduleLink = makeElement("a", "", "Module " + module.number + ": " + module.title);
-  moduleLink.href = getStepAddress(module.id, "lesson-1");
+  moduleLink.href = getStepAddress(module.id, getStepIds(module)[0]);
   moduleItem.append(moduleLink);
   const stepItem = makeElement("li", "", step.label);
   stepItem.setAttribute("aria-current", "page");
@@ -64,54 +72,200 @@ function renderBreadcrumbs(module, step) {
   document.getElementById("breadcrumbs").replaceChildren(list);
 }
 
-// Shows the module's title and objective in the sky band.
-function renderModuleHead(module) {
-  document.getElementById("module-title").textContent = "Module " + module.number + ": " + module.title;
-  document.getElementById("module-objective").textContent = module.objective;
+// Makes one chip, like "8 min". A tone gives it a competency's color dot.
+function makeChip(text, tone) {
+  const chip = makeElement("li", "chip", text);
+  if (tone) chip.dataset.tone = tone;
+  return chip;
 }
 
-// Builds the step list, like "Lesson 2 of 3 in Module 1", with Done, Current or Not started on each step.
-function renderStepNavigator(module, step) {
-  const state = loadState();
-  const title = step.kind === "lesson"
-    ? "Lesson " + step.id.slice(-1) + " of 3 in Module " + module.number
-    : (step.kind === "activity" ? "Activity" : "Quiz") + " in Module " + module.number;
+// Shows the step's title, subtitle and chips: where it sits, how long, which D, and if it's done.
+function renderStepHead(module, step) {
+  document.getElementById("step-title").textContent = step.title;
+  document.getElementById("step-subtitle").textContent = step.subtitle || "";
+  const chips = document.getElementById("step-chips");
+  const done = isStepDone(loadState(), module, step.id);
 
-  const list = makeElement("ol");
-  STEP_IDS.forEach((stepId) => {
-    const info = describeStep(module, stepId);
-    const done = isStepDone(state, module, stepId);
-    const isCurrent = stepId === step.id;
-    const link = makeElement("a", "step-link");
-    link.href = getStepAddress(module.id, stepId);
-    link.dataset.status = done ? "done" : "todo";
-    if (isCurrent) link.setAttribute("aria-current", "step");
-    const icon = makeElement("span", "step-icon", done ? "✓" : (isCurrent ? "●" : "○"));
-    icon.setAttribute("aria-hidden", "true");
-    const stateWord = isCurrent ? (done ? "Current, done" : "Current") : (done ? "Done" : "Not started");
-    link.append(icon, makeElement("span", "step-name", info.label + ": " + info.title), makeElement("span", "step-state", stateWord));
+  if (step.kind === "lesson") {
+    const lesson = step.lesson;
+    chips.replaceChildren(makeChip("Lesson " + (step.index + 1) + " of " + module.lessons.length));
+    if (lesson.minutes) chips.append(makeChip(lesson.minutes + " min"));
+    if (lesson.competency && COMPETENCIES[lesson.competency]) chips.append(makeChip(COMPETENCIES[lesson.competency].name, lesson.competency));
+  } else if (step.kind === "activity") {
+    chips.replaceChildren(makeChip("Activity"), makeChip("+" + XP_PER_ACTIVITY + " XP"));
+  } else {
+    chips.replaceChildren(makeChip(QUIZ_LENGTH + " questions"), makeChip("Pass with " + PASSING_SCORE + " of " + QUIZ_LENGTH));
+  }
+  if (done) chips.append(makeChip(step.kind === "quiz" ? "✓ Passed" : "✓ Completed", "done"));
+}
+
+/* ---------- The side rail: module outline and this lesson's contents ---------- */
+
+// Lists the parts of a lesson page that the rail links to, in order.
+function getLessonContents(lesson) {
+  const contents = [{ id: "in-this-lesson", label: "In this lesson" }];
+  lesson.sections.forEach((section, index) => contents.push({ id: "part-" + (index + 1), label: section.heading }));
+  contents.push(
+    { id: "try-it", label: "Try it" },
+    { id: "aha", label: "The aha" },
+    { id: "takeaways", label: "Key takeaways" },
+    { id: "exercise", label: "Exercise" },
+    { id: "reflect", label: "Reflect" },
+    { id: "whats-next", label: "What's next" }
+  );
+  return contents;
+}
+
+// Draws the rail: the module, how far along it is, every step, and (for a lesson) its contents.
+// On wide screens the outline starts open; on phones it starts closed above the lesson.
+function renderRail(module, step) {
+  const rail = document.getElementById("lesson-rail");
+  if (!rail) return;
+  const state = loadState();
+  const stepIds = getStepIds(module);
+  const doneCount = stepIds.filter((stepId) => isStepDone(state, module, stepId)).length;
+
+  const box = makeElement("details", "rail-box");
+  const wide = window.matchMedia("(min-width: 64em)").matches;
+  box.open = rail.dataset.open ? rail.dataset.open === "true" : wide;
+  box.addEventListener("toggle", () => { rail.dataset.open = String(box.open); });
+  const summary = makeElement("summary", "rail-summary");
+  summary.append(makeElement("span", "rail-module", "Module " + module.number + " of " + MODULES.length), makeElement("span", "rail-title", module.title));
+
+  const meter = makeMeter("meter rail-meter", "Steps done in this module", doneCount, stepIds.length);
+
+  const list = makeElement("ol", "rail-steps");
+  stepIds.forEach((stepId) => list.append(buildRailStep(state, module, step, stepId)));
+
+  const back = makeElement("a", "rail-back", "All modules");
+  back.href = "learn.html";
+  box.append(summary, meter, makeElement("p", "rail-count", doneCount + " of " + stepIds.length + " steps done"), list, back);
+  rail.replaceChildren(box);
+  if (player && player.activeId) markActiveSection(player.activeId);
+}
+
+// Names a rail step's status: done, current (the step you're on) or todo.
+function getRailStatus(done, isCurrent) {
+  if (done) return "done";
+  if (isCurrent) return "current";
+  return "todo";
+}
+
+// Picks the mark in a rail step's circle: a check when done, else its number, Q for the quiz or A for the activity.
+function getRailMarker(info, done) {
+  if (done) return "✓";
+  if (info.number) return info.number;
+  return info.kind === "quiz" ? "Q" : "A";
+}
+
+// Builds one step in the rail. The lesson you're on also lists its contents and your progress.
+function buildRailStep(state, module, current, stepId) {
+  const info = describeStep(module, stepId);
+  const done = isStepDone(state, module, stepId);
+  const isCurrent = stepId === current.id;
+  const status = getRailStatus(done, isCurrent);
+  const item = makeElement("li", "rail-step");
+  item.dataset.status = status;
+
+  const link = makeElement("a", "rail-step-link");
+  link.href = getStepAddress(module.id, stepId);
+  if (isCurrent) link.setAttribute("aria-current", "page");
+  const icon = makeElement("span", "rail-icon", getRailMarker(info, done));
+  icon.setAttribute("aria-hidden", "true");
+  const spokenStatus = { done: " (done)", current: " (you're here)", todo: "" }[status];
+  link.append(icon, makeElement("span", "rail-step-name", info.title), makeElement("span", "visually-hidden", spokenStatus));
+  item.append(link);
+
+  if (isCurrent && info.kind === "lesson" && hasLessonContent(info.lesson)) {
+    item.append(buildRailContents(info.lesson), buildRailProgress());
+  }
+  return item;
+}
+
+// Builds the "on this page" links for the lesson you're on.
+function buildRailContents(lesson) {
+  const list = makeElement("ol", "rail-toc");
+  list.setAttribute("aria-label", "On this page");
+  getLessonContents(lesson).forEach((entry) => {
     const item = makeElement("li");
+    const link = makeElement("a", "", entry.label);
+    link.href = "#" + entry.id;
     item.append(link);
     list.append(item);
   });
-  document.getElementById("step-nav").replaceChildren(makeElement("p", "step-nav-title", title), list);
+  return list;
 }
 
-// Redraws the step list after the student finishes something (used by the quiz and activities too).
+// Shows this lesson's progress: quick checks answered and whether the Try it is done.
+function buildRailProgress() {
+  const box = makeElement("ul", "rail-progress");
+  box.id = "rail-progress";
+  if (!player || !player.lesson) return box;
+  const total = countChecks(player.lesson);
+  const answered = Object.keys(player.memory.checks).length;
+  const tryDone = isTryDone();
+  const rows = [
+    { done: total > 0 && answered >= total, text: "Quick checks: " + answered + " of " + total },
+    { done: tryDone, text: tryDone ? "Try it: done" : "Try it: not yet" }
+  ];
+  rows.forEach((row) => {
+    const item = makeElement("li", row.done ? "status-done" : "status-todo");
+    const icon = makeElement("span", "status-icon", row.done ? "✓" : "○");
+    icon.setAttribute("aria-hidden", "true");
+    item.append(icon, makeElement("span", "", row.text));
+    box.append(item);
+  });
+  return box;
+}
+
+// Redraws the lesson's progress in the rail after an answer or a finished Try it.
+function updateRailProgress() {
+  const old = document.getElementById("rail-progress");
+  if (old) old.replaceWith(buildRailProgress());
+}
+
+// Redraws the rail and chips after the student finishes something (used by the quiz and activities too).
 function refreshStepNavigator() {
   const route = readRoute();
   const module = findModule(route.moduleId);
-  if (module) renderStepNavigator(module, describeStep(module, route.stepId));
+  if (!module) return;
+  const step = describeStep(module, route.stepId);
+  renderRail(module, step);
+  renderStepHead(module, step);
 }
+
+// Highlights the rail link for the part of the lesson being read.
+function markActiveSection(sectionId) {
+  document.querySelectorAll(".rail-toc a").forEach((link) => {
+    if (link.hash === "#" + sectionId) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  });
+}
+
+// Watches the lesson's sections and highlights whichever one is near the top of the screen.
+function startScrollSpy() {
+  if (typeof IntersectionObserver !== "function") return;
+  const watcher = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting || !entry.target.id) return;
+      player.activeId = entry.target.id;
+      markActiveSection(entry.target.id);
+    });
+  }, { rootMargin: "-20% 0px -70% 0px" });
+  player.area.querySelectorAll(".lesson-section[id]").forEach((section) => watcher.observe(section));
+}
+
+/* ---------- Previous and next ---------- */
 
 // Builds Previous and Next. Next after the quiz goes to the next module, or back to the hub.
 function buildStepButtons(module, step) {
   const row = makeElement("nav", "step-buttons");
   row.setAttribute("aria-label", "Previous and next step");
-  const index = STEP_IDS.indexOf(step.id);
+  const stepIds = getStepIds(module);
+  const index = stepIds.indexOf(step.id);
   if (index > 0) {
-    const previous = makeElement("a", "button button-quiet", "Previous: " + describeStep(module, STEP_IDS[index - 1]).label);
-    previous.href = getStepAddress(module.id, STEP_IDS[index - 1]);
+    const previous = makeElement("a", "button button-quiet", "Previous: " + describeStep(module, stepIds[index - 1]).label);
+    previous.href = getStepAddress(module.id, stepIds[index - 1]);
     row.append(previous);
   } else {
     row.append(makeElement("span"));
@@ -120,57 +274,77 @@ function buildStepButtons(module, step) {
   return row;
 }
 
-// Builds a link to the step after this one.
-function buildNextLink(module, step, className) {
-  const index = STEP_IDS.indexOf(step.id);
-  if (index < STEP_IDS.length - 1) {
-    const link = makeElement("a", className, "Next: " + describeStep(module, STEP_IDS[index + 1]).label);
-    link.href = getStepAddress(module.id, STEP_IDS[index + 1]);
-    return link;
+// Finds the step after this one: the next step in the module, the next module, or the hub.
+function getNextDestination(module, step) {
+  const stepIds = getStepIds(module);
+  const index = stepIds.indexOf(step.id);
+  if (index < stepIds.length - 1) {
+    const next = describeStep(module, stepIds[index + 1]);
+    return { label: next.label, title: next.title, href: getStepAddress(module.id, next.id) };
   }
   const nextModule = MODULES.find((item) => item.number === module.number + 1);
-  const link = makeElement("a", className, nextModule ? "Next: Module " + nextModule.number : "Back to the Learning Hub");
-  link.href = nextModule ? getStepAddress(nextModule.id, "lesson-1") : "learn.html";
+  if (nextModule) {
+    return { label: "Module " + nextModule.number, title: nextModule.title, href: getStepAddress(nextModule.id, getStepIds(nextModule)[0]) };
+  }
+  return { label: "the Learning Hub", title: "You've reached the end of the course", href: "learn.html" };
+}
+
+// Builds a link to the step after this one.
+function buildNextLink(module, step, className) {
+  const next = getNextDestination(module, step);
+  const link = makeElement("a", className, next.href === "learn.html" ? "Back to the Learning Hub" : "Next: " + next.label);
+  link.href = next.href;
   return link;
 }
 
-// Shows the step's title and an honest note when its content isn't built yet.
+// Builds the "Up next" card at the end of a lesson: where the next step goes and its title.
+function buildNextCard(module, step) {
+  const next = getNextDestination(module, step);
+  const card = makeElement("a", "next-card");
+  card.href = next.href;
+  card.append(makeElement("span", "next-card-label", "Up next: " + next.label), makeElement("span", "next-card-title", next.title));
+  return card;
+}
+
+// Shows an honest note when a step's content isn't built yet.
 function renderStepPlaceholder(area, module, step) {
-  const card = makeElement("article", "step-card");
   const notes = {
-    lesson: "This lesson's hands-on cards are being built.",
-    activity: "The " + module.activity.title + " is being built.",
+    lesson: "This lesson is being written.",
+    activity: "This activity is being built.",
     quiz: "This quiz is being built."
   };
-  card.append(
-    makeElement("p", "step-number", step.label),
-    makeElement("h2", "", step.title),
-    makeElement("p", "", step.subtitle),
-    makeInDevelopmentNote(notes[step.kind])
-  );
-  area.replaceChildren(card, buildStepButtons(module, step));
+  area.replaceChildren(makeInDevelopmentNote(notes[step.kind]), buildStepButtons(module, step));
 }
 
-/* ---------- The Aha Arc lesson player ---------- */
+/* ---------- The lesson page ---------- */
 
-// True if a lesson has its full Aha Arc content.
+// True if a lesson has everything the one-page layout needs.
 function hasLessonContent(lesson) {
-  return Boolean(lesson && lesson.bet && lesson.tryIt && lesson.explain && lesson.explain.length === 2);
+  return Boolean(lesson && Array.isArray(lesson.sections) && lesson.sections.length && lesson.tryIt && lesson.bet);
 }
 
-// The session-storage key for one lesson's place, so a refresh returns to the same card.
+// Counts the quick checks in a lesson.
+function countChecks(lesson) {
+  return lesson.sections.filter((section) => section.check).length;
+}
+
+// The session-storage key for one lesson's memory, so a refresh keeps your guess and answers.
 function lessonMemoryKey() {
   return SESSION_PREFIX + "lesson." + player.module.id + "." + player.lesson.id;
 }
 
-// Loads this lesson's memory for the tab: card, bet, Try it, checks and flame combo.
+// A fresh memory: no guess, Try it not done, no quick checks answered.
+function emptyLessonMemory() {
+  return { bet: null, tryDone: false, tryResult: null, checks: {}, helpful: null };
+}
+
+// Loads this lesson's memory for the tab.
 function loadLessonMemory() {
-  const empty = { card: 0, bet: null, tryDone: false, tryResult: null, checks: {}, combo: 0, bestCombo: 0, wholeView: false };
   try {
     const saved = JSON.parse(sessionStorage.getItem(lessonMemoryKey()));
-    return saved ? { ...empty, ...saved } : empty;
+    return saved ? { ...emptyLessonMemory(), ...saved, checks: saved.checks || {} } : emptyLessonMemory();
   } catch (error) {
-    return empty;
+    return emptyLessonMemory();
   }
 }
 
@@ -183,158 +357,62 @@ function saveLessonMemory() {
   }
 }
 
-// Starts a lesson: builds the frame, then shows the saved card (or the whole lesson).
+// True once the Try it is done in this tab, or the lesson was finished before.
+function isTryDone() {
+  return player.memory.tryDone || isLessonDone(loadState(), player.module.id, player.lesson.id);
+}
+
+// Draws the whole lesson as one page, in teaching order.
 function playLesson(area, module, step) {
-  player = { area, module, step, lesson: step.lesson, memory: null, parts: {} };
+  player = { area, module, step, lesson: step.lesson, memory: null, parts: {}, activeId: "", result: null };
   player.memory = loadLessonMemory();
-  buildArcFrame();
-  if (player.memory.wholeView) showWholeLesson();
-  else showCard(player.memory.card, false);
-  if (player.lesson.ember) emberSay(player.lesson.ember.start, false);
-}
-
-// Builds the lesson frame: the progress bar Ember rides, the card area and the controls.
-function buildArcFrame() {
-  const root = makeElement("div", "arc");
-
-  const top = makeElement("div", "arc-top");
-  const bar = makeElement("div", "lesson-bar");
-  bar.setAttribute("role", "progressbar");
-  bar.setAttribute("aria-label", "Lesson progress");
-  bar.setAttribute("aria-valuemin", "1");
-  bar.setAttribute("aria-valuemax", String(ARC_CARDS.length));
-  const fill = makeElement("span", "lesson-bar-fill");
-  const rider = makeEmberImage("lesson-rider", 34);
-  bar.append(fill, rider);
-  const combo = makeElement("p", "flame-combo");
-  const viewToggle = makeButton("text-button", "", toggleWholeView);
-  top.append(bar, combo, viewToggle);
-
-  const holder = makeElement("div", "arc-card-holder");
-  const controls = makeElement("div", "arc-controls");
-  const back = makeButton("button button-quiet", "Back", () => showCard(player.memory.card - 1, true));
-  const hint = makeElement("p", "arc-hint");
-  hint.setAttribute("aria-live", "polite");
-  const next = makeButton("button button-primary", "Continue", () => showCard(player.memory.card + 1, true));
-  controls.append(back, hint, next);
-
-  root.append(top, holder, controls);
-  root.addEventListener("keydown", continueOnEnter);
-  player.area.replaceChildren(root);
-  player.parts = { root, bar, fill, rider, combo, viewToggle, holder, controls, back, hint, next };
-}
-
-// Presses Continue when Enter is pressed anywhere in the lesson except on a control.
-function continueOnEnter(event) {
-  if (event.key !== "Enter" || player.memory.wholeView) return;
-  if (event.target.closest("button, a, input, textarea, select, summary")) return;
-  if (!player.parts.next.disabled && player.parts.next.isConnected && !player.parts.next.hidden) {
-    event.preventDefault();
-    player.parts.next.click();
-  }
-}
-
-// Shows one card. moveFocus is true when the student moved there, so focus goes to its heading.
-function showCard(index, moveFocus) {
-  const safeIndex = Math.max(0, Math.min(index, ARC_CARDS.length - 1));
-  player.memory.card = safeIndex;
-  saveLessonMemory();
-  const card = buildCard(ARC_CARDS[safeIndex]);
-  card.classList.add("arc-card-enter");
-  player.parts.holder.replaceChildren(card);
-  updateBar();
-  updateControls();
-  if (moveFocus) {
-    const heading = card.querySelector(".arc-card-title");
-    heading.focus({ preventScroll: true });
-    player.area.scrollIntoView({ block: "start", behavior: "smooth" });
-  }
-}
-
-// Builds one card by name, starting with its heading.
-function buildCard(name) {
-  const card = makeElement("section", "arc-card");
-  card.dataset.card = name;
-  const heading = makeElement("h2", "arc-card-title", getCardTitle(name));
-  heading.tabIndex = -1;
-  card.append(heading);
-  const builders = {
-    bet: buildBetCard, try: buildTryCard, aha: buildAhaCard,
-    "explain-1": (target) => buildExplainCard(target, 0), "explain-2": (target) => buildExplainCard(target, 1),
-    takeaways: buildTakeawaysCard, use: buildUseCard, finish: buildFinishCard
-  };
-  builders[name](card);
-  return card;
-}
-
-// The heading for each card.
-function getCardTitle(name) {
   const lesson = player.lesson;
-  const titles = {
-    bet: "Make your bet",
-    try: lesson.tryIt.title || "Try it",
-    aha: "Aha",
-    "explain-1": lesson.explain[0].heading,
-    "explain-2": lesson.explain[1].heading,
-    takeaways: "Takeaways",
-    use: "Use it today",
-    finish: "Finish the lesson"
-  };
-  return titles[name];
+  area.replaceChildren(
+    buildIntroSection(),
+    ...lesson.sections.map(buildTeachingSection),
+    buildTrySection(),
+    buildAhaSection(),
+    buildTakeawaysSection(),
+    buildExerciseSection(),
+    buildReflectSection(),
+    buildSourcesSection(),
+    buildNextSection()
+  );
+  renderRail(module, step);
+  startScrollSpy();
+  if (lesson.ember) emberSay(lesson.ember.start, false);
 }
 
-// Moves the progress bar and Ember along it, and labels it "Card 3 of 8".
-function updateBar() {
-  const position = player.memory.wholeView ? ARC_CARDS.length : player.memory.card + 1;
-  const percent = (position / ARC_CARDS.length) * 100;
-  player.parts.fill.style.width = percent + "%";
-  player.parts.rider.style.left = "calc(" + percent + "% - 17px)";
-  player.parts.bar.setAttribute("aria-valuenow", String(position));
-  player.parts.bar.setAttribute("aria-valuetext", "Card " + position + " of " + ARC_CARDS.length);
-  player.parts.viewToggle.textContent = player.memory.wholeView ? "Go back to one card at a time" : "See the whole lesson";
-  updateCombo();
+// Makes one section of the lesson page with its heading. The id is what the rail links to.
+function makeLessonSection(id, heading, className) {
+  const section = makeElement("section", "lesson-section " + className);
+  const title = makeElement("h2", "lesson-section-title", heading);
+  title.id = id + "-title";
+  title.tabIndex = -1;
+  section.id = id;
+  section.setAttribute("aria-labelledby", title.id);
+  section.append(title);
+  return section;
 }
 
-// True when the current card's task is done, so Continue can be pressed.
-function canContinue(name) {
-  if (name === "bet") return Boolean(player.memory.bet);
-  if (name === "try") return player.memory.tryDone;
-  if (name.startsWith("explain")) return Boolean(player.memory.checks[name]);
-  return true;
+// In this lesson: what you'll be able to do, then a guess to commit to before learning anything.
+function buildIntroSection() {
+  const section = makeLessonSection("in-this-lesson", "In this lesson", "lesson-intro");
+  const goals = makeElement("ul", "objective-list");
+  (player.lesson.objectives || []).forEach((objective) => goals.append(makeElement("li", "", objective)));
+  section.append(makeElement("p", "lesson-lead", "By the end, you'll be able to:"), goals, buildGuessCard());
+  return section;
 }
 
-// Turns Back and Continue on or off, and says what to do next when Continue is off.
-function updateControls() {
-  const name = ARC_CARDS[player.memory.card];
-  const parts = player.parts;
-  parts.controls.hidden = player.memory.wholeView;
-  parts.back.disabled = player.memory.card === 0;
-  parts.next.hidden = name === "finish";
-  const ready = canContinue(name);
-  parts.next.disabled = !ready;
-  parts.hint.textContent = ready ? "" : GATE_HINTS[name];
-}
-
-// Records an answer from a Try it or quick check: Ember reacts and the flame combo grows or quietly resets.
-function handleAnswer(isCorrect, isFirstTry) {
-  setPhoenixState(isCorrect ? "correct" : "retry");
-  if (isCorrect && isFirstTry) player.memory.combo += 1;
-  else if (!isCorrect) player.memory.combo = 0;
-  player.memory.bestCombo = Math.max(player.memory.bestCombo, player.memory.combo);
-  saveLessonMemory();
-  updateCombo();
-}
-
-// Shows "On fire ×3" once three first-try answers land in a row.
-function updateCombo() {
-  const combo = player.memory.combo;
-  player.parts.combo.textContent = combo >= 3 ? "On fire ×" + combo : "";
-}
-
-// Card 1: the bet. The student commits to a guess before anything is explained.
-function buildBetCard(card) {
+// The guess: the student picks an answer now and sees how it compares after the Try it.
+function buildGuessCard() {
   const bet = player.lesson.bet;
-  card.append(makeElement("p", "bet-question", bet.question));
+  const card = makeElement("div", "guess-card");
+  const note = makeElement("p", "card-note");
+  note.setAttribute("aria-live", "polite");
+  const lockedText = "Locked in. The Try it will show you what really happens.";
+  note.textContent = player.memory.bet ? lockedText : "There's no wrong answer yet. Just pick one.";
+
   const choices = makeElement("div", "choice-list");
   bet.choices.forEach((choice) => {
     const button = makeButton("choice", choice);
@@ -343,74 +421,40 @@ function buildBetCard(card) {
       player.memory.bet = choice;
       saveLessonMemory();
       choices.querySelectorAll("button").forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
-      updateControls();
+      note.textContent = lockedText;
+      fillAha();
     });
     choices.append(button);
   });
-  card.append(choices, makeElement("p", "card-note", "There's no wrong answer yet. Just commit to one."));
+  card.append(makeElement("h3", "guess-title", "Make a guess first"), makeElement("p", "guess-question", bet.question), choices, note);
+  return card;
 }
 
-// Card 2: the hands-on Try it, drawn by one of the five engines.
-function buildTryCard(card) {
-  const holder = makeElement("div", "try-holder");
-  card.append(holder);
-  if (player.memory.tryDone) {
-    const again = makeButton("button button-quiet", "Do it again", () => startTryIt(holder));
-    holder.append(makeElement("p", "card-note", "You've finished this Try it. Continue, or do it again."), again);
-    return;
+// One taught section: short paragraphs, a diagram, a callout and a quick check, in that order.
+function buildTeachingSection(part, index) {
+  const section = makeLessonSection("part-" + (index + 1), part.heading, "lesson-part");
+  (part.body || []).forEach((paragraph) => section.append(makeElement("p", "lesson-text", paragraph)));
+  if (part.visual && typeof renderVisual === "function") {
+    const figure = renderVisual(part.visual);
+    if (figure) section.append(figure);
   }
-  startTryIt(holder);
+  if (part.callout) section.append(buildCallout(part.callout));
+  if (part.check) section.append(buildQuickCheck(part.check, "check-" + index));
+  return section;
 }
 
-// Runs the lesson's Try it in a container and records when it's done.
-function startTryIt(holder) {
-  renderTryIt(holder, player.lesson.tryIt, {
-    onAnswer: handleAnswer,
-    onComplete(result) {
-      player.memory.tryDone = true;
-      player.memory.tryResult = result;
-      saveLessonMemory();
-      updateControls();
-    }
-  });
+// A callout box: an example, a tip, or something to watch out for. The title says which.
+function buildCallout(callout) {
+  const kind = CALLOUT_TITLES[callout.kind] ? callout.kind : "tip";
+  const box = makeElement("aside", "callout");
+  box.dataset.kind = kind;
+  box.append(makeElement("p", "callout-title", CALLOUT_TITLES[kind]), makeElement("p", "callout-text", callout.text));
+  return box;
 }
 
-// Card 3: the aha. The student's bet sits next to what happened, the belief is crossed out, and the aha line lands.
-function buildAhaCard(card) {
-  const lesson = player.lesson;
-  const compare = makeElement("div", "aha-compare");
-  const betBox = makeElement("div", "aha-box");
-  betBox.append(makeElement("p", "aha-box-label", "You bet"), makeElement("p", "", player.memory.bet || "No bet made"));
-  const resultBox = makeElement("div", "aha-box");
-  resultBox.append(makeElement("p", "aha-box-label", "What happened"), makeElement("p", "", lesson.bet.result));
-  compare.append(betBox, resultBox);
-
-  const belief = makeElement("p", "aha-belief");
-  belief.append(makeElement("span", "visually-hidden", "The belief we just broke: "), makeElement("s", "", lesson.belief));
-  card.append(compare, belief, makeElement("p", "aha-line-big", lesson.aha), makeElement("p", "card-note", "Finish the lesson to keep this Aha card in your deck."));
-  if (lesson.ember) emberSay(lesson.ember.aha, true);
-  setPhoenixState("correct");
-}
-
-// Cards 4 and 5: one idea, an optional diagram, and a quick check with a reason for every choice.
-function buildExplainCard(card, index) {
-  const part = player.lesson.explain[index];
-  const name = "explain-" + (index + 1);
-  if (part.visual) {
-    const figure = makeElement("figure", "explain-visual");
-    const image = makeElement("img");
-    image.src = part.visual;
-    image.alt = part.visualAlt || "";
-    figure.append(image);
-    card.append(figure);
-  }
-  card.append(makeElement("p", "explain-text", part.text), buildQuickCheck(part.check, name));
-}
-
-// Builds a quick check. A wrong answer explains why and allows another try; nothing is lost.
+// A quick check. A wrong answer explains why and allows another try; nothing is lost.
 function buildQuickCheck(check, name) {
   const box = makeElement("div", "quick-check");
-  box.append(makeElement("p", "quick-check-label", "Quick check"), makeElement("p", "quick-check-question", check.question));
   const choices = makeElement("div", "choice-list");
   const feedback = makeElement("p", "tryit-feedback");
   feedback.setAttribute("aria-live", "polite");
@@ -423,166 +467,264 @@ function buildQuickCheck(check, name) {
       button.dataset.state = isRight ? "right" : "wrong";
       feedback.dataset.kind = isRight ? "right" : "wrong";
       feedback.replaceChildren(makeElement("strong", "", isRight ? "Right. " : "Not quite. "), makeElement("span", "", choice.why));
-      handleAnswer(isRight, !missed);
+      setPhoenixState(isRight ? "correct" : "retry");
       if (!isRight) { missed = true; button.disabled = true; return; }
       choices.querySelectorAll("button").forEach((item) => { item.disabled = true; });
       player.memory.checks[name] = missed ? "retry" : "first";
       saveLessonMemory();
-      updateControls();
+      updateRailProgress();
     });
     choices.append(button);
   });
 
   if (player.memory.checks[name]) {
-    const rightButton = choices.querySelectorAll("button")[check.answer];
-    rightButton.dataset.state = "right";
-    choices.querySelectorAll("button").forEach((item) => { item.disabled = true; });
+    const buttons = choices.querySelectorAll("button");
+    buttons[check.answer].dataset.state = "right";
+    buttons.forEach((item) => { item.disabled = true; });
     feedback.dataset.kind = "right";
     feedback.replaceChildren(makeElement("strong", "", "Right. "), makeElement("span", "", check.choices[check.answer].why));
   }
-  box.append(choices, feedback);
+  box.append(makeElement("p", "quick-check-label", "Quick check"), makeElement("p", "quick-check-question", check.question), choices, feedback);
   return box;
 }
 
-// Card 6: three takeaways and a Myth vs. Fact card that flips.
-function buildTakeawaysCard(card) {
-  const list = makeElement("ul", "takeaways");
-  player.lesson.takeaways.forEach((takeaway) => list.append(makeElement("li", "", takeaway)));
-  const myth = player.lesson.myth;
-  const flip = makeButton("myth-card");
-  flip.setAttribute("aria-pressed", "false");
-  const label = makeElement("span", "myth-label", "Myth");
-  const text = makeElement("span", "myth-text", myth.myth);
-  const tip = makeElement("span", "myth-tip", "Tap to see the fact");
-  flip.append(label, text, tip);
-  flip.addEventListener("click", () => {
-    const showFact = flip.getAttribute("aria-pressed") !== "true";
-    flip.setAttribute("aria-pressed", String(showFact));
-    label.textContent = showFact ? "Fact" : "Myth";
-    text.textContent = showFact ? myth.fact : myth.myth;
-    tip.textContent = showFact ? "Tap to see the myth again" : "Tap to see the fact";
+// Try it: the hands-on part, drawn by one of the five engines in tryit.js.
+function buildTrySection() {
+  const tryIt = player.lesson.tryIt;
+  const section = makeLessonSection("try-it", "Try it: " + (tryIt.title || "hands-on"), "lesson-try");
+  const holder = makeElement("div", "try-holder");
+  section.append(holder);
+  if (player.memory.tryDone) {
+    holder.append(makeElement("p", "card-note", "You've finished this Try it. The aha below is unlocked."), makeButton("button button-quiet", "Do it again", () => startTryIt(holder)));
+  } else {
+    startTryIt(holder);
+  }
+  return section;
+}
+
+// Runs the Try it in its holder and unlocks the aha and Complete lesson when it's done.
+function startTryIt(holder) {
+  renderTryIt(holder, player.lesson.tryIt, {
+    onAnswer(isCorrect) { setPhoenixState(isCorrect ? "correct" : "retry"); },
+    onComplete(result) {
+      const firstTime = !player.memory.tryDone;
+      player.memory.tryDone = true;
+      player.memory.tryResult = result;
+      saveLessonMemory();
+      fillAha();
+      fillFinish();
+      updateRailProgress();
+      if (firstTime && player.lesson.ember) emberSay(player.lesson.ember.aha, true);
+    }
   });
-  card.append(list, flip);
 }
 
-// Card 7: one thing to try in class, and an optional reflection that isn't saved.
-function buildUseCard(card) {
-  const lesson = player.lesson;
-  card.append(makeElement("p", "use-today", lesson.useToday));
-  if (!lesson.reflection) return;
-  const fieldId = "reflection-" + player.module.id + "-" + lesson.id;
-  const label = makeElement("label", "reflection-label", lesson.reflection + " (optional)");
-  label.htmlFor = fieldId;
-  const field = makeElement("textarea", "reflection-field");
-  field.id = fieldId;
-  field.rows = 3;
-  card.append(label, field, makeElement("p", "card-note", "Your answer stays on this screen. It isn't saved or sent anywhere."));
+// The aha section. It stays locked until the Try it is done.
+function buildAhaSection() {
+  const section = makeLessonSection("aha", "The aha", "lesson-aha");
+  player.parts.aha = makeElement("div", "aha-body");
+  section.append(player.parts.aha);
+  fillAha();
+  return section;
 }
 
-// Card 8: the lesson's sources and Complete Lesson.
-function buildFinishCard(card) {
+// Fills the aha: your guess next to what really happens, the broken belief crossed out, and the aha line.
+function fillAha() {
+  const body = player.parts.aha;
+  if (!body) return;
   const lesson = player.lesson;
-  const sources = (lesson.sources || []).map(findSource).filter(Boolean);
-  if (sources.length) {
-    card.append(makeElement("p", "finish-label", "Sources for this lesson"));
-    const list = makeElement("ul", "source-list");
-    sources.forEach((source) => {
-      const item = makeElement("li");
-      item.append(buildCitation(source));
-      list.append(item);
-    });
-    card.append(list);
+  if (!isTryDone()) {
+    body.replaceChildren(makeElement("p", "aha-locked", "Finish the Try it to see what really happens, and how it compares with your guess."));
+    return;
+  }
+  const compare = makeElement("div", "aha-compare");
+  const guessBox = makeElement("div", "aha-box");
+  guessBox.append(makeElement("p", "aha-box-label", "You guessed"), makeElement("p", "", player.memory.bet || "You didn't make a guess."));
+  const resultBox = makeElement("div", "aha-box");
+  resultBox.dataset.kind = "result";
+  resultBox.append(makeElement("p", "aha-box-label", "What really happens"), makeElement("p", "", lesson.bet.result));
+  compare.append(guessBox, resultBox);
+
+  const belief = makeElement("p", "aha-belief");
+  belief.append(makeElement("span", "aha-belief-label", "The idea this lesson breaks: "), makeElement("s", "", lesson.belief));
+  body.replaceChildren(compare, belief, makeElement("p", "aha-line", lesson.aha));
+}
+
+// Key takeaways: the few things worth remembering.
+function buildTakeawaysSection() {
+  const section = makeLessonSection("takeaways", "Key takeaways", "lesson-takeaways");
+  const list = makeElement("ul", "takeaway-list");
+  (player.lesson.takeaways || []).forEach((takeaway) => list.append(makeElement("li", "", takeaway)));
+  section.append(list);
+  return section;
+}
+
+// The exercise: something to do with a real AI tool, with a prompt to copy.
+function buildExerciseSection() {
+  const exercise = player.lesson.exercise || { title: "Practice", steps: [] };
+  const section = makeLessonSection("exercise", "Exercise: " + exercise.title, "lesson-exercise");
+  if (exercise.time) section.append(makeElement("p", "exercise-time", "Time: " + exercise.time));
+  if (exercise.intro) section.append(makeElement("p", "lesson-text", exercise.intro));
+  const steps = makeElement("ol", "exercise-steps");
+  (exercise.steps || []).forEach((step) => steps.append(makeElement("li", "", step)));
+  section.append(steps);
+  if (exercise.prompt) section.append(buildPromptBox(exercise.prompt));
+  return section;
+}
+
+// A prompt the student can copy with one button. If copying is blocked, the text is selected instead.
+function buildPromptBox(text) {
+  const box = makeElement("div", "prompt-box");
+  const top = makeElement("div", "prompt-top");
+  const words = makeElement("p", "prompt-text", text);
+  const status = makeElement("p", "prompt-status");
+  status.setAttribute("aria-live", "polite");
+  const selectInstead = () => {
+    window.getSelection().selectAllChildren(words);
+    status.textContent = "The prompt is selected. Press Ctrl+C or Command+C to copy it.";
+  };
+  const copy = makeButton("button button-quiet prompt-copy", "Copy prompt", () => {
+    if (!navigator.clipboard || !navigator.clipboard.writeText) { selectInstead(); return; }
+    navigator.clipboard.writeText(text)
+      .then(() => { status.textContent = "Copied. Paste it into an AI tool your school allows."; })
+      .catch(selectInstead);
+  });
+  top.append(makeElement("p", "prompt-label", "Prompt to copy"), copy);
+  box.append(top, words, status);
+  return box;
+}
+
+// Reflection: questions to think over or talk through. Nothing is typed, saved or sent.
+function buildReflectSection() {
+  const section = makeLessonSection("reflect", "Reflect", "lesson-reflect");
+  const list = makeElement("ol", "reflect-list");
+  (player.lesson.reflection || []).forEach((question) => list.append(makeElement("li", "", question)));
+  section.append(makeElement("p", "lesson-text", "Think these over, talk them through with a partner, or answer them in your notebook."), list);
+  return section;
+}
+
+// Sources: every source this lesson draws on, in APA style.
+function buildSourcesSection() {
+  const section = makeLessonSection("sources", "Sources", "lesson-sources");
+  const list = makeElement("ul", "source-list");
+  (player.lesson.sources || []).map(findSource).filter(Boolean).forEach((source) => {
+    const item = makeElement("li");
+    item.append(buildCitation(source));
+    list.append(item);
+  });
+  section.append(list);
+  return section;
+}
+
+// What's next: Complete lesson (once the Try it is done), the next step, and "Was this helpful?"
+function buildNextSection() {
+  const section = makeLessonSection("whats-next", "What's next", "lesson-next");
+  player.parts.finish = makeElement("div", "finish-box");
+  section.append(player.parts.finish, buildHelpfulBox());
+  fillFinish();
+  return section;
+}
+
+// Fills What's next: the Complete button, or the results once the lesson is finished.
+function fillFinish() {
+  const box = player.parts.finish;
+  if (!box) return;
+  const next = buildNextCard(player.module, player.step);
+  if (player.result) {
+    box.replaceChildren(buildLessonResults(), next);
+    return;
+  }
+  if (isLessonDone(loadState(), player.module.id, player.lesson.id)) {
+    box.replaceChildren(buildStatusLine({ kind: "done", icon: "✓", word: "Lesson complete", detail: "its Aha card is in your deck" }), next);
+    return;
   }
   const complete = makeButton("button button-primary complete-button", "Complete lesson", completeLesson);
-  if (!player.memory.tryDone) {
+  const parts = [complete];
+  if (!isTryDone()) {
     complete.disabled = true;
-    card.append(makeElement("p", "arc-hint", "Finish the Try it first, then come back to complete the lesson."));
+    parts.push(makeElement("p", "card-note", "Finish the Try it first. Then you can complete the lesson and earn " + XP_PER_LESSON + " XP."));
   }
-  card.append(complete);
-}
-
-// Switches between one card at a time and the whole lesson on one page.
-function toggleWholeView() {
-  player.memory.wholeView = !player.memory.wholeView;
-  saveLessonMemory();
-  if (player.memory.wholeView) showWholeLesson();
-  else showCard(player.memory.card, true);
-}
-
-// Shows every card on one scrolling page, for review, skimming or printing.
-function showWholeLesson() {
-  const cards = ARC_CARDS.map(buildCard);
-  player.parts.holder.replaceChildren(...cards);
-  updateBar();
-  updateControls();
+  box.replaceChildren(...parts, next);
 }
 
 // Records the finished lesson (XP only the first time), celebrates, and shows the results.
 function completeLesson() {
-  if (!player.memory.tryDone) return;
+  if (!isTryDone()) return;
   const isNew = recordLessonComplete(player.module.id, player.lesson.id);
   if (isNew) {
     showToast("+" + XP_PER_LESSON + " XP");
     refreshProgressHud();
   }
+  player.result = { isNew };
   setPhoenixState("lessonComplete");
   celebrateNewProgress();
-  renderStepNavigator(player.module, player.step);
-  showLessonComplete(isNew);
+  refreshStepNavigator();
+  fillFinish();
+  const heading = document.getElementById("whats-next-title");
+  if (heading) heading.focus({ preventScroll: true });
 }
 
-// Builds one figure for the lesson-complete screen.
+// Builds one figure for the results, like "Quick checks right first try: 2 of 3".
 function buildResultFigure(label, value) {
   const figure = makeElement("div", "figure");
   figure.append(makeElement("dt", "", label), makeElement("dd", "", value));
   return figure;
 }
 
-// Shows the lesson-complete screen: XP, first-try answers, the best flame combo and the new Aha card.
-function showLessonComplete(isNew) {
+// The results: XP, first-try answers and the new Aha card.
+function buildLessonResults() {
   const memory = player.memory;
-  const checksFirst = ["explain-1", "explain-2"].filter((name) => memory.checks[name] === "first").length;
-  const screen = makeElement("section", "lesson-complete");
-  const heading = makeElement("h2", "arc-card-title", "Lesson complete");
-  heading.tabIndex = -1;
-
+  const firstTry = Object.values(memory.checks).filter((value) => value === "first").length;
+  const results = makeElement("div", "lesson-results");
   const figures = makeElement("dl", "figures");
   figures.append(
-    buildResultFigure("XP", isNew ? "+" + XP_PER_LESSON : "Already counted"),
-    buildResultFigure("Quick checks right first try", checksFirst + " of 2"),
-    buildResultFigure("Best flame combo", String(memory.bestCombo))
+    buildResultFigure("XP", player.result.isNew ? "+" + XP_PER_LESSON : "Already counted"),
+    buildResultFigure("Quick checks right first try", firstTry + " of " + countChecks(player.lesson))
   );
   if (memory.tryResult && memory.tryResult.total) {
-    figures.append(buildResultFigure("Try it, first try", memory.tryResult.firstTry + " of " + memory.tryResult.total));
+    figures.append(buildResultFigure("Try it, right first try", memory.tryResult.firstTry + " of " + memory.tryResult.total));
   }
+  const card = makeElement("div", "aha-card");
+  card.dataset.earned = "true";
+  card.append(makeElement("p", "aha-number", "New Aha card: " + player.step.label), makeElement("p", "aha-line", player.lesson.aha));
+  results.append(buildStatusLine({ kind: "done", icon: "✓", word: "Lesson complete", detail: "" }), figures, card);
+  return results;
+}
 
-  const ahaCard = makeElement("div", "aha-card");
-  ahaCard.dataset.earned = "true";
-  ahaCard.append(makeElement("p", "aha-number", "New Aha card: " + player.step.label), makeElement("p", "aha-line", player.lesson.aha));
-
-  const actions = makeElement("div", "actions");
-  const replay = makeButton("button button-quiet", "Replay this lesson", () => {
-    player.memory = { card: 0, bet: null, tryDone: false, tryResult: null, checks: {}, combo: 0, bestCombo: 0, wholeView: false };
-    saveLessonMemory();
-    buildArcFrame();
-    showCard(0, true);
+// "Was this helpful?": two buttons. The answer stays in this tab and is never sent anywhere.
+function buildHelpfulBox() {
+  const box = makeElement("div", "helpful");
+  const reply = makeElement("p", "card-note");
+  reply.setAttribute("aria-live", "polite");
+  const buttons = makeElement("div", "helpful-buttons");
+  const thanks = "Thanks for telling us. Your answer stays in this browser and isn't sent anywhere.";
+  if (player.memory.helpful) reply.textContent = thanks;
+  [{ value: "yes", label: "Yes" }, { value: "no", label: "Not really" }].forEach((option) => {
+    const button = makeButton("button button-quiet", option.label);
+    button.setAttribute("aria-pressed", String(player.memory.helpful === option.value));
+    button.addEventListener("click", () => {
+      player.memory.helpful = option.value;
+      saveLessonMemory();
+      buttons.querySelectorAll("button").forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+      reply.textContent = thanks;
+    });
+    buttons.append(button);
   });
-  actions.append(buildNextLink(player.module, player.step, "button button-primary"), replay);
-
-  screen.append(heading, figures, ahaCard, actions);
-  player.area.replaceChildren(screen);
-  heading.focus({ preventScroll: true });
+  box.append(makeElement("p", "helpful-question", "Was this lesson helpful?"), buttons, reply);
+  return box;
 }
 
 /* ---------- Page start ---------- */
 
 // Shows a friendly message when the address names a module or step that doesn't exist.
 function renderNotFound() {
-  document.title = "Module not found | Phoenix AI";
-  document.getElementById("module-title").textContent = "We couldn't find that module";
-  document.getElementById("module-objective").textContent = "The link may be mistyped or out of date. Every module is listed in the Learning Hub.";
+  document.title = "Not found | Phoenix AI";
+  document.getElementById("step-title").textContent = "We couldn't find that lesson";
+  document.getElementById("step-subtitle").textContent = "The link may be mistyped or out of date. Every module is listed in the Learning Hub.";
   document.getElementById("breadcrumbs").replaceChildren();
-  document.getElementById("step-nav").replaceChildren();
+  document.getElementById("step-chips").replaceChildren();
+  const rail = document.getElementById("lesson-rail");
+  if (rail) rail.hidden = true;
   const actions = makeElement("div", "actions");
   const hubLink = makeElement("a", "button button-primary", "Go to the Learning Hub");
   hubLink.href = "learn.html";
@@ -596,16 +738,17 @@ function renderNotFound() {
 function startModulePage() {
   const route = readRoute();
   const module = findModule(route.moduleId);
-  if (!module || !STEP_IDS.includes(route.stepId)) {
+  if (!module || !getStepIds(module).includes(route.stepId)) {
     renderNotFound();
     return;
   }
   const step = describeStep(module, route.stepId);
   const area = document.getElementById("step-area");
   document.title = step.label + ": " + step.title + " | Phoenix AI";
+  document.body.dataset.step = step.kind;
   renderBreadcrumbs(module, step);
-  renderModuleHead(module);
-  renderStepNavigator(module, step);
+  renderStepHead(module, step);
+  renderRail(module, step);
   recordLastLocation(getStepAddress(module.id, step.id));
 
   if (step.kind === "lesson" && hasLessonContent(step.lesson)) playLesson(area, module, step);

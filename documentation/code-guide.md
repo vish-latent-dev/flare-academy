@@ -7,11 +7,14 @@ How Phoenix AI's code works, in plain words. Every function gets one sentence. R
 Every page loads the same scripts in the same order, with `defer` so they run after the page's HTML is ready:
 
 1. `config.js`: the site name, tagline and team ID.
-2. `curriculum.js`: the list of modules and lessons.
-3. `storage.js`: saving and loading progress.
-4. `progress.js`: working out XP, badges and Ember's stage.
-5. `app.js`: building the navigation, progress display and footer.
-6. The page's own script: `hub.js`, `progress-page.js` or `lesson-player.js`.
+2. `curriculum.js`: the tracks and competencies, the empty course lists, and `registerModule`, which each content file calls.
+3. `sources.js`: the shared sources.
+4. `content/m1-foundations.js` to `content/m7-frontier.js`: one file per module with its lessons, quiz questions and any new sources.
+5. `storage.js`: saving and loading progress.
+6. `progress.js`: working out XP, badges and Ember's stage.
+7. `fx.js`, `ember-art.js` and `phoenix.js`: drifting embers and sparkles, Ember's layered art, and Ember's moods and poses.
+8. `app.js`: building the navigation, progress display and footer.
+9. The page's own scripts, like `hub.js`, or `tryit.js`, `quiz.js`, `activities.js`, `diagrams.js` and `lesson-player.js` on module.html. The home page also runs `intro.js`.
 
 Order matters: each file uses things the files before it made.
 
@@ -48,15 +51,19 @@ Order matters: each file uses things the files before it made.
 | `isActivityDone` | Checks whether a module's activity is in the finished list. |
 | `hasPassedQuiz` | Checks whether a module's best quiz score is 4 or 5. |
 | `countLessonsDone` | Counts a module's finished lessons. |
-| `getModuleStepsDone` | Counts a module's finished steps, out of 5. |
-| `isModuleComplete` | Checks whether all 5 steps of a module are done. |
+| `getModuleStepsDone` | Counts a module's finished steps. |
+| `isModuleComplete` | Checks whether every step of a module is done. |
+| `getMaxXP` | Adds up the most XP the course can give (590 with 7 modules). |
+| `getStageMinXP` | Works out the XP each growth stage needs, as a share of the maximum. |
+| `getStepsInModule` | Counts a module's steps: its lessons, its activity if any, and its quiz. |
+| `getLessonCount` | Counts every lesson in the course. |
 | `getXP` | Adds up XP: 10 per lesson, 20 per activity, 50 per passed quiz. |
-| `getModuleBadges` | Lists the five feathers and whether each is earned. |
-| `hasFinalBadge` | Checks whether all five feathers are earned (Phoenix Rising). |
+| `getModuleBadges` | Lists the feathers, one per module, and whether each is earned. |
+| `hasFinalBadge` | Checks whether every feather is earned (Phoenix Rising). |
 | `getStage` | Finds Ember's growth stage for the current XP. |
 | `getNextStage` | Finds the next stage, or none when Ember is fully grown. |
 | `getStagePercent` | Works out how far along the way to the next stage the student is. |
-| `getAhaCards` | Lists all 15 Aha cards and which ones are earned. |
+| `getAhaCards` | Lists every Aha card (one per lesson) and which ones are earned. |
 | `getStepAddress` | Builds a link to one step, like the Module 1 quiz. |
 | `getOpenStepInModule` | Finds the first unfinished step in one module. |
 | `getNextStep` | Finds the first unfinished step in the whole course. |
@@ -90,8 +97,9 @@ Order matters: each file uses things the files before it made.
 | `getModuleStatus` | Describes a module as Not started, In progress or Complete. |
 | `getModuleAction` | Picks a module's button: Start, Continue or Review. |
 | `buildStatusLine` | Builds a status with an icon and a word, so color is never the only clue. |
-| `buildStepList` | Lists a module's five steps, each marked done or not. |
+| `buildStepList` | Lists a module's steps, each marked done or not. |
 | `buildPathStop` | Builds one module on the learning path. |
+| `buildModuleMeter` | Draws a thin bar showing how many of a module's steps are done. |
 | `renderPath` | Draws the whole learning path. |
 | `renderNextStep` | Shows the "Your next step" panel. |
 | `startHomePage` | Sets up the Home page, including "Continue learning." |
@@ -102,58 +110,85 @@ Order matters: each file uses things the files before it made.
 | Function | What it does |
 |---|---|
 | `renderProgressHeading` | Says Ember's stage and how much XP is left until the next one. |
-| `buildFigure` | Builds one number, like "3 of 15 lessons." |
+| `buildFigure` | Builds one number, like "3 of 22 lessons." |
 | `renderFigures` | Shows XP, modules, lessons and activities finished. |
 | `renderQuizScores` | Lists the best quiz score for each module. |
 | `renderStageGallery` | Shows all five of Ember's stages, reached or not yet. |
 | `renderFeathers` | Lists the feathers, earned or not, with how to earn each. |
-| `renderAhaDeck` | Shows the 15 Aha cards, face up once their lesson is finished. |
+| `renderAhaDeck` | Shows every Aha card, face up once its lesson is finished. |
 | `renderProgressPage` | Draws every part of the Progress page. |
 | `setupResetDialog` | Makes Reset open a window that lists what will be cleared, with Cancel first. |
 
 ## lesson-player.js
 
+module.html shows one step at a time: a lesson, Module 1's Training Lab, or a module's quiz. The side rail lists every step in the module; for the lesson you're on, it also lists the lesson's parts and highlights the one you're reading.
+
 | Function | What it does |
 |---|---|
 | `readRoute` | Reads which module and step to show from the address. |
 | `findModule` | Finds a module by its id. |
-| `describeStep` | Gives a step's kind, title and short name. |
+| `getStepIds` | Lists a module's steps in order: its lessons, its activity if it has one, then its quiz. |
+| `describeStep` | Gives a step's kind, title, subtitle and short name, like "Lesson 5.4". |
 | `isStepDone` | Checks whether a step is finished. |
-| `renderBreadcrumbs` | Builds "Learn / Module 1 / Lesson 1.2" at the top. |
-| `renderModuleHead` | Shows the module's title and objective. |
-| `renderStepNavigator` | Builds the step list with Done, Current or Not started on each. |
-| `renderStepArea` | Shows the current step (for now, an "In development" note). |
-| `buildStepButtons` | Builds the Previous and Next buttons. |
-| `renderNotFound` | Shows a friendly message for a link to a module that doesn't exist. |
-| `startModulePage` | Checks the address, then draws the module page. |
+| `renderBreadcrumbs` | Builds "Learn / Module 5 / Lesson 5.4" at the top. |
+| `makeChip` / `renderStepHead` | Show the title and chips: lesson 4 of 4, minutes, which D, and Completed. |
+| `getLessonContents` | Lists the parts of a lesson page the rail links to. |
+| `renderRail` / `buildRailStep` | Draw the rail: the module, its progress bar and every step. |
+| `buildRailContents` | Lists "on this page" links for the lesson you're on. |
+| `buildRailProgress` / `updateRailProgress` | Show quick checks answered and whether the Try it is done. |
+| `refreshStepNavigator` | Redraws the rail and chips after something is finished (the quiz and Training Lab use it too). |
+| `markActiveSection` / `startScrollSpy` | Highlight the rail link for the part of the lesson near the top of the screen. |
+| `buildStepButtons` | Builds Previous and Next (used by the Training Lab). |
+| `getNextDestination` / `buildNextLink` / `buildNextCard` | Work out where Next goes: the next step, the next module, or the hub. |
+| `renderStepPlaceholder` | Shows an honest "In development" note for a step without content. |
+| `renderNotFound` | Shows a friendly message for a link to a lesson that doesn't exist. |
+| `startModulePage` | Checks the address, then draws the page and plays the step. |
 
-## How a lesson plays (the Aha Arc)
+## How a lesson plays (one organized page)
 
 1. `startModulePage` reads the address and sees a lesson with full content, so it calls `playLesson`.
-2. `buildArcFrame` draws the progress bar (Ember rides it), the card area and the Back and Continue buttons.
-3. `showCard` draws one of the 8 cards. Continue stays off until `canContinue` says the card's task is done, and the hint says why.
-4. The Try it card calls `renderTryIt`, which picks one of the five engines in `tryit.js`.
-5. Every answer calls `handleAnswer`: Ember reacts, and the flame combo grows or quietly resets.
-6. Complete Lesson calls `completeLesson`: `recordLessonComplete` saves it once, the toast shows "+10 XP", `celebrateNewProgress` plays any new feather or growth, and `showLessonComplete` shows the results.
+2. `playLesson` draws every part, top to bottom: In this lesson (goals and a guess), the taught sections, Try it, the aha, key takeaways, the exercise, reflection, sources and What's next.
+3. The student commits to a guess first. Each taught section has short paragraphs, a diagram from `diagrams.js`, a callout and a quick check. A wrong answer explains why and allows another try.
+4. The Try it calls `renderTryIt`, which picks one of the five engines in `tryit.js`. Finishing it unlocks the aha (the guess next to what really happens) and the Complete lesson button.
+5. Complete lesson calls `completeLesson`: `recordLessonComplete` saves it once, the toast shows "+10 XP", `celebrateNewProgress` plays any new feather or growth, and the results appear in What's next.
 
 ## lesson-player.js (lesson parts)
 
 | Function | What it does |
 |---|---|
-| `hasLessonContent` | Checks a lesson has everything the 8 cards need. |
-| `loadLessonMemory` / `saveLessonMemory` | Remember the card, bet and answers for this tab, so a refresh returns to the same card. |
-| `playLesson` | Starts a lesson. |
-| `buildArcFrame` | Draws the progress bar, card area and controls. |
-| `continueOnEnter` | Lets Enter press Continue. |
-| `showCard` / `buildCard` / `getCardTitle` | Draw one card and its heading. |
-| `updateBar` | Moves the progress bar and Ember along it. |
-| `canContinue` / `updateControls` | Turn Continue on only when the card's task is done, and explain why when it's off. |
-| `handleAnswer` / `updateCombo` | Make Ember react and track the flame combo. |
-| `buildBetCard` … `buildFinishCard` | Build each of the 8 cards. |
-| `buildQuickCheck` | Builds a quick check where a wrong answer explains why and allows another try. |
-| `toggleWholeView` / `showWholeLesson` | Switch to seeing every card on one page. |
-| `completeLesson` / `showLessonComplete` | Save the finished lesson and show the results. |
-| `refreshStepNavigator` | Redraws the step list after something is finished. |
+| `hasLessonContent` / `countChecks` | Check a lesson has what the page needs, and count its quick checks. |
+| `loadLessonMemory` / `saveLessonMemory` / `emptyLessonMemory` | Remember the guess, answers and Try it for this tab, so a refresh keeps them. |
+| `isTryDone` | True once the Try it is done, or the lesson was finished before. |
+| `playLesson` | Draws the whole lesson page. |
+| `makeLessonSection` | Makes one part of the page with its heading and the id the rail links to. |
+| `buildIntroSection` / `buildGuessCard` | "In this lesson": the goals, then a guess to commit to. |
+| `buildTeachingSection` / `buildCallout` / `buildQuickCheck` | One taught section: paragraphs, diagram, callout and quick check. |
+| `buildTrySection` / `startTryIt` | Run the Try it and unlock the aha when it's done. |
+| `buildAhaSection` / `fillAha` | Show the guess next to what really happens, the broken belief crossed out, and the aha line. |
+| `buildTakeawaysSection` | Lists the key takeaways. |
+| `buildExerciseSection` / `buildPromptBox` | The exercise, with a prompt the student can copy in one press. |
+| `buildReflectSection` / `buildSourcesSection` | Reflection questions, then the lesson's sources in APA style. |
+| `buildNextSection` / `fillFinish` | What's next: Complete lesson, then the results and the next step. |
+| `completeLesson` / `buildLessonResults` / `buildResultFigure` | Save the finished lesson and show XP, first-try answers and the new Aha card. |
+| `buildHelpfulBox` | "Was this lesson helpful?" The answer stays in this browser tab and is never sent. |
+
+## diagrams.js
+
+Every lesson diagram is built from page elements, not pictures, so it stays sharp, works at any width and reads out as one picture with its alt text.
+
+| Function | What it does |
+|---|---|
+| `renderVisual` | Turns a section's `visual` data into a figure with a caption. |
+| `numberDiagramParts` | Numbers the parts so CSS can reveal them one after another. |
+| `makeDiagramPart` | Makes one labeled part with an optional note. |
+| `buildNestedDiagram` | Boxes inside boxes (AI holds machine learning, which holds generative AI). |
+| `buildFlowDiagram` | Steps in order with arrows (a pipeline). |
+| `buildCycleDiagram` | Steps around a loop (describe, discern, refine). |
+| `buildColumnsDiagram` | Ideas side by side. |
+| `buildGridDiagram` | Tiles; a tile can take a competency's color (the 4Ds). |
+| `buildSpectrumDiagram` | Numbered marks along a line between two ends, with a key. |
+| `buildStackDiagram` | Layers top to bottom (what's inside a context window). |
+| `diagramMotionAllowed` / `watchDiagram` | Reveal a diagram's parts when it scrolls into view, or show it complete right away when animation is off. |
 
 ## tryit.js
 
@@ -203,6 +238,15 @@ Order matters: each file uses things the files before it made.
 | `updateEmbers` | Grows every Ember after new progress. |
 | `emberSay` / `closeEmberBubble` / `setupEmberBubble` | Ember's speech bubble: at most one unasked tip per page, Escape closes it. |
 | `celebrateNewProgress` / `showEvolution` | Celebrate a new feather or growth stage exactly once. |
+| `makeEmbersInteractive` | Makes the big Embers (home and lesson guide) follow the pointer with their eyes and react when pressed. |
+
+## ember-art.js, fx.js and intro.js (Ember's art and the home intro)
+
+| File | What it does |
+|---|---|
+| `ember-art.js` | Builds Ember from layered pictures (tail, wings, body, head, eyes, five mood faces). `attachEmberInteractions` makes one Ember a button: its eyes follow the pointer and a press plays a reaction and a line. |
+| `fx.js` | `startAmbientEmbers` draws slowly rising embers behind the home hero; `emberBurst` throws sparks for celebrations. Both stop when animation is off. |
+| `intro.js` | Plays the home intro once per tab: a flaming wing fills the screen, the phoenix flies out, and Ember appears. Skip button and Escape skip it; it never plays when animation is off. |
 
 ## info-pages.js and hub.js additions
 
@@ -211,7 +255,7 @@ Order matters: each file uses things the files before it made.
 | `renderWarmup` | The home page's five Myth or Fact cards. |
 | `copyText` | Copies an example prompt, or selects it and says how to copy if the browser blocks that. |
 | `buildWorkflowCard` / `filterWorkflows` / `startToolkitPage` | The Toolkit page. |
-| `buildSourceList` / `renderSourcesByModule` / `renderQuestionTotals` / `startReferencesPage` | The References page, built from `sources.js` and `questions.js`. |
+| `buildSourceList` / `renderSourcesByModule` / `renderQuestionTotals` / `startReferencesPage` | The References page, built from `sources.js` and the questions in the content files. |
 
 ## Safety rules in the code
 

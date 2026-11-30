@@ -1,175 +1,185 @@
-// ember-art.js: Ember's original SVG art, kept as one string so every page can
-// build as many Embers as it needs. Owner: Member A.
+// ember-art.js: builds Ember, our plush phoenix, out of layered pictures, and lets
+// one Ember respond to the student. Owner: Member A.
 //
 // How the drawing works:
-// - Every part is a group with a class (ember-body, ember-wing-left, ember-crest ...),
-//   so css/phoenix.css can move it.
-// - Shapes marked stage-min-2 to stage-min-5 appear once Ember reaches that stage;
-//   stage-only-1 shapes appear only at Spark. Bigger stages layer new shapes behind
-//   or on top of the earlier ones, so nothing has to be swapped out.
-// - ember-feather-1 to ember-feather-5 are the module badges in the tail.
-// - There are no id attributes (several Embers can share a page), so the glow and
-//   highlights are made from layered shapes and opacity instead of gradients.
+// - Ember is a stack of transparent WebP pictures in assets/ember/ (AI-generated
+//   plush art our team made with ChatGPT, then cut into parts). Back to front:
+//   tail, left wing, right wing, body, head. The head is a face with no eyes plus
+//   two eye pictures on top, so the eyes can move on their own.
+// - Five mood heads (happy, amazed, calm, encouraging, sleepy) sit on top of the
+//   face, hidden. css/phoenix.css shows one of them for a pose, and flashes the
+//   sleepy head for a moment to make Ember blink.
+// - Each part sits in its own box so css/phoenix.css can turn it around the right
+//   joint (wings turn at the shoulder, the tail at its base).
+// - Everything is built with document.createElement, never innerHTML.
 
-const EMBER_MARKUP =
-  "<svg class='ember-svg' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' aria-hidden='true' focusable='false'>" +
-    // Glow: soft rings behind Ember. ember-flash lights up for badgeEarned and evolve.
-    "<g class='ember-glow'>" +
-      "<circle cx='100' cy='103.2' r='87.4' fill='#F5B301' opacity='0.06'/>" +
-      "<circle cx='100' cy='103.2' r='77.3' fill='#F5B301' opacity='0.06'/>" +
-      "<circle cx='100' cy='103.2' r='67.2' fill='#F5B301' opacity='0.06'/>" +
-      "<circle cx='100' cy='103.2' r='57' fill='#F5B301' opacity='0.06'/>" +
-      "<circle cx='100' cy='108.7' r='47.8' fill='#F97316' opacity='0.10'/>" +
-      "<circle class='stage-only-1' cx='100' cy='110.5' r='58.9' fill='#F5B301' opacity='0.14'/>" +
-      "<circle class='ember-flash' cx='100' cy='105' r='73.6' fill='#FFE9A8' opacity='0'/>" +
-    "</g>" +
-    // Rig: everything that moves together (hops, bounces, breathing).
-    "<g class='ember-rig'>" +
-      // Tail: flame tail tongues that grow with each stage (Hatchling tuft, 2, 3, then the long Phoenix tail).
-      "<g class='ember-tail'>" +
-        "<g class='stage-min-5'>" +
-          "<path d='M91 132C87.1 130.9 78 135.7 72.3 136.6C66.6 137.3 61.3 137.2 56.8 136.6C52.2 136.2 48.3 135 45 133.6C41.8 132.2 39.3 130.4 37.2 128.5C35 126.4 33.8 124.4 32.1 121.7C30.4 119.1 28.2 116.3 27.1 112.5C26.1 108.6 25.5 103.7 25.8 98.3C26.3 92.9 27.4 86.7 29.6 80.2C31.8 73.6 37.6 62.5 39.3 59C36.9 62.1 29 71.9 24.9 78C20.8 84.2 17.3 90 14.6 96C12 102 9.9 107.8 9 113.9C8.1 120.1 7.3 127.3 9.3 132.8C11.3 138.4 16.2 143.7 20.9 147.5C25.7 151.3 31.7 153.9 37.6 155.3C43.5 156.8 49.9 157 56.1 156.4C62.5 156 68.9 154.3 75.4 152.3C82.1 150.3 93.1 147.4 95.7 144.1C98.3 140.7 94.8 133.3 91 132Z' fill='#B91C1C'/>" +
-          "<path d='M89.7 141.6C85.8 141.5 79.1 148.6 74.1 151.3C69.1 153.9 64.1 155.9 59.5 157.4C55 158.9 50.7 159.8 46.9 160.3C43.1 160.8 39.7 160.7 36.8 160.3C33.9 159.9 31.7 159 29.3 158.2C26.8 157.3 24.3 156.9 21.9 155.1C19.6 153.3 17.1 150.8 15.3 147.3C13.4 143.8 11.8 139.3 10.9 134.2C9.9 128.9 10 119.1 9.8 116C9.3 119.1 7.1 128.7 6.4 134.4C5.8 140.1 5.4 145.4 6 150.4C6.6 155.6 7.6 160.6 9.8 165.1C12.1 169.6 15.3 174.7 19.4 177.6C23.5 180.3 29.5 181.4 34.7 181.7C39.8 182.2 45.3 181.4 50.5 180.1C55.7 178.7 61 176.6 66.2 173.9C71.4 171.3 76.5 168 81.8 164.3C87 160.7 96.2 155.6 97.5 151.8C98.9 148.1 93.7 141.7 89.7 141.6Z' fill='#DC2626'/>" +
-          "<path d='M91.1 135.8C87.9 134.7 81 138.8 76.4 139.4C71.9 140.1 67.8 140.1 64.1 140C60.5 139.7 57.3 138.9 54.6 138C52 137.1 50 135.8 48.1 134.4C46.3 133.1 45.3 131.6 43.9 129.7C42.4 127.9 40.5 126.3 39.5 123.5C38.4 120.8 37.5 117.4 37.4 113.6C37.3 109.7 37.7 105.2 39 100.4C40.2 95.5 43.8 87.3 44.8 84.8C43.2 87.2 38.1 94.5 35.5 99.1C32.9 103.7 30.8 108 29.3 112.5C27.9 117 26.8 121.3 26.6 125.8C26.4 130.2 26.5 135.4 28.3 139.2C30.2 143.1 33.9 146.6 37.6 149.1C41.2 151.6 45.7 153.2 50.1 154.1C54.6 155.1 59.2 155.2 64.1 154.9C68.9 154.6 73.9 153.5 79 152C84.2 150.5 93 148.9 95 146.1C97.1 143.5 94.1 136.9 91.1 135.8Z' fill='#DC2626'/>" +
-          "<path d='M91.7 135.4C88.5 134.8 80.3 138.5 75.3 139.2C70.1 140.1 65.3 140.1 61.1 139.9C56.9 139.7 53 138.9 49.6 137.8C46.3 136.6 43.4 135.1 40.9 133.3C38.5 131.6 36.6 129.5 34.9 127.1C33 124.8 31.2 122.3 30.2 119.2C29.1 115.9 28.2 112.3 28.2 108.2C28.1 104.2 28.6 99.6 29.9 94.7C31.1 89.9 34.7 81.8 35.6 79.2C34.3 81.7 29.8 89.3 27.8 94.1C25.7 98.8 24.2 103.4 23.4 107.9C22.4 112.4 22.1 116.7 22.5 120.9C22.9 125.1 23.7 129.7 25.8 133.2C27.8 136.7 31.2 139.8 34.7 142.2C38.2 144.6 42.3 146.4 46.6 147.5C51 148.7 55.7 149.3 60.8 149.3C65.8 149.2 71 148.6 76.6 147.4C82.2 146.2 91.5 144.3 94.1 142.3C96.6 140.3 94.8 135.8 91.7 135.4Z' fill='#F97316'/>" +
-        "</g>" +
-        "<path class='stage-min-4' d='M91.1 133.5C88.1 132 82 135.9 77.8 136.6C73.7 137.2 69.6 137.5 66.1 137.4C62.6 137.4 59.2 136.9 56.4 136.4C53.5 135.7 51.1 134.7 48.9 133.7C46.8 132.6 45.4 131.3 43.6 129.9C41.8 128.6 39.6 127.4 38 125.3C36.3 123.1 34.7 120.3 33.8 116.8C32.7 113.3 32 109.1 32 104.4C32 99.7 33.5 91.1 33.8 88.4C32.8 91 29.5 99 28 103.9C26.5 108.8 25.3 113.3 24.8 117.8C24.3 122.4 24.1 126.8 24.9 131.1C25.7 135.5 26.9 140.6 29.5 144C32.1 147.4 36.5 149.9 40.6 151.6C44.5 153.5 49 154.3 53.4 154.8C57.9 155.1 62.5 154.9 67 154.2C71.6 153.6 76.2 152.4 81 151C85.6 149.5 93.6 148.6 95.3 145.8C97 142.8 93.9 135.1 91.1 133.5Z' fill='#DC2626'/>" +
-        "<g class='stage-min-3'>" +
-          "<path d='M90.6 135.5C87.9 134.3 82.7 138.5 79 139.5C75.3 140.5 71.8 141.2 68.5 141.6C65.3 142 62.4 142.1 59.7 142C57 141.9 54.7 141.4 52.7 140.9C50.8 140.4 49.4 139.5 47.7 138.9C46 138.1 44.2 137.9 42.5 136.7C40.8 135.5 39.1 133.9 37.8 131.5C36.4 129.2 35.2 126.2 34.6 122.7C33.9 119.2 33.9 112.5 33.8 110.5C33.2 112.5 31.4 118.9 30.7 122.8C30 126.8 29.4 130.4 29.6 134.1C29.7 137.8 30.2 141.4 31.6 144.9C32.8 148.4 34.9 152.6 37.6 155C40.5 157.4 44.7 158.5 48.4 159.4C52.2 160.2 56.1 160.2 60 159.9C63.8 159.6 67.7 158.7 71.7 157.6C75.6 156.5 79.6 155 83.6 153.2C87.7 151.6 94.8 150.3 96 147.3C97.1 144.4 93.5 136.8 90.6 135.5Z' fill='#DC2626'/>" +
-          "<path d='M89.7 141.7C86.8 141.2 82.9 146.2 79.6 148C76.3 149.8 73 151.2 69.9 152.4C66.8 153.5 63.8 154.3 61.1 155C58.3 155.5 55.7 155.8 53.4 155.9C51.1 156 49 155.6 47 155.5C44.9 155.4 42.9 155.8 40.8 155.4C38.8 155 36.7 154.3 34.8 153.1C32.7 151.9 30.7 150.3 29.1 148.1C27.3 145.8 25.3 141.3 24.6 140C24.8 141.6 25.2 146.6 25.9 149.6C26.7 152.7 27.7 155.8 29.2 158.5C30.7 161.3 32.7 164.1 35 166.4C37.5 168.7 40.6 171.3 43.8 172.4C47 173.5 50.9 173.3 54.5 173C58 172.7 61.6 171.8 65.2 170.7C68.8 169.5 72.4 167.8 75.9 166C79.4 164.2 82.9 161.9 86.5 159.4C90 156.9 96.4 154.1 97 151.2C97.5 148.2 92.6 142.2 89.7 141.7Z' fill='#EA580C'/>" +
-        "</g>" +
-        "<g class='stage-min-2'>" +
-          "<path d='M90.6 138.8C88.9 137.9 87 140.7 85.4 141.3C83.6 142.1 82 142.5 80.5 143C78.9 143.4 77.5 143.5 76.2 143.6C74.8 143.7 73.6 143.7 72.5 143.5C71.3 143.5 70.4 143.2 69.5 143C68.4 142.8 67.6 142.7 66.5 142.5C65.4 142.4 64.1 142.4 62.9 142.1C61.6 141.6 60.3 141 59.2 140C58 139 56.4 136.9 55.8 136.3C55.9 137.2 56 140 56.3 141.8C56.6 143.6 56.9 145.6 57.7 147.4C58.4 149.3 59.2 151.5 60.6 152.9C62 154.4 63.9 155.6 65.9 156.2C67.8 156.9 70 156.9 72 156.9C74.1 156.8 76.2 156.4 78.2 155.9C80.2 155.4 82.2 154.6 84.2 153.7C86.1 152.7 88 151.6 90 150.4C91.9 149.3 95.6 148.3 95.7 146.4C95.8 144.5 92.4 139.6 90.6 138.8Z' fill='#DC2626'/>" +
-          "<path d='M90.1 142.9C88.5 142.5 87.2 145.3 85.8 146.2C84.5 147.2 83 148.1 81.7 148.7C80.3 149.4 78.9 150 77.7 150.4C76.4 150.8 75.3 151.2 74.1 151.4C73 151.6 72 151.6 71.1 151.7C70.1 151.8 69.4 152 68.4 152.2C67.5 152.5 66.6 152.9 65.6 153C64.6 153.1 63.6 153.1 62.6 152.7C61.5 152.4 60 151.3 59.5 151C59.7 151.6 60.3 153.4 60.9 154.6C61.5 155.7 62.3 156.9 63.3 158C64.3 159 65.6 160.2 67 160.8C68.4 161.4 70 161.8 71.7 161.8C73.2 161.8 74.9 161.3 76.5 160.8C78.2 160.4 79.8 159.7 81.4 158.9C83 158.2 84.5 157.3 86.1 156.2C87.7 155 89.2 153.9 90.8 152.5C92.3 151.2 95.4 149.7 95.2 148.1C95.1 146.5 91.6 143.2 90.1 142.9Z' fill='#EA580C'/>" +
-        "</g>" +
-        // Feathers: the five module badges. Each is a warm tone with an eye spot in its module's color.
-        "<g class='ember-feathers'>" +
-          "<g class='ember-feather-4'>" +
-            "<path d='M90.4 136.8C88.4 136.6 82.8 138.4 79.3 138.7C75.8 138.9 72.5 138.7 69.5 138.2C66.6 137.8 63.9 137 61.5 136.1C59.2 135.1 57.2 133.9 55.5 132.5C53.7 131.1 52.3 129.7 51.1 127.9C50 126.3 49.2 124.4 48.3 122.3C47.5 120.2 46.7 118.1 46 115.3C45.3 112.5 44.1 109.4 43.9 105.8C43.7 102.3 44.6 96 44.8 94C44 95.8 41.1 101.5 39.7 105.2C38.5 108.9 37.1 112.5 36.8 116C36.5 119.5 37.1 123.1 38.1 126.2C39.2 129.2 41.1 132 43.1 134.3C45.3 136.7 47.8 138.7 50.5 140.2C53.2 141.7 56.2 142.8 59.3 143.5C62.5 144.1 65.9 144.3 69.3 144.2C72.7 144.1 76.3 143.6 79.9 142.8C83.5 142 89.4 140.4 91.2 139.4C93 138.4 92.4 136.9 90.4 136.8Z' fill='#FB7185'/>" +
-            "<circle cx='41.3' cy='113.7' r='3.9' fill='#FFE9A8'/>" +
-            "<circle cx='41.3' cy='113.7' r='2.3' fill='#BE123C'/>" +
-          "</g>" +
-          "<g class='ember-feather-5'>" +
-            "<path d='M89.9 148.1C87.9 149 83.1 153.2 79.8 155.3C76.4 157.3 73 159.2 69.8 160.7C66.6 162.2 63.5 163.4 60.4 164.4C57.5 165.4 54.6 166.1 51.9 166.5C49.1 167 46.6 167.3 44.2 167.3C41.9 167.3 39.8 166.9 37.7 166.6C35.7 166.5 33.9 166.1 31.8 165.7C29.8 165.4 27.4 165.4 25.3 164.4C23.2 163.5 20.1 160.9 19 160.2C19.6 161.4 21.1 165.3 22.5 167.6C24 169.9 25.8 172.4 28 174.1C30.2 175.7 33.1 176.9 36 177.4C38.7 178 41.9 177.9 44.9 177.6C47.9 177.2 51.1 176.5 54.1 175.5C57.2 174.5 60.3 173.1 63.5 171.5C66.6 170 69.7 168 72.9 165.9C76 163.7 79.1 161.3 82.2 158.7C85.4 156.1 90.4 151.9 91.7 150.2C93 148.4 91.9 147.2 89.9 148.1Z' fill='#FDE68A'/>" +
-            "<circle cx='28.6' cy='169.3' r='3.9' fill='#FFE9A8'/>" +
-            "<circle cx='28.6' cy='169.3' r='2.3' fill='#9A3412'/>" +
-          "</g>" +
-          "<g class='ember-feather-2'>" +
-            "<path d='M90.3 139.6C88.2 139.6 82.2 141.8 78.5 142.4C74.7 142.9 71.1 143.1 67.8 143C64.5 142.8 61.4 142.4 58.6 141.7C55.8 141 53.4 140 51.2 138.9C49 137.8 47.3 136.4 45.6 134.9C44.1 133.4 43 131.8 41.7 129.9C40.5 128.2 39.4 126.3 38.2 124C37 121.7 35.4 119.1 34.7 115.9C33.9 112.7 33.9 106.8 33.8 105C33.2 106.8 31.3 112.4 30.4 115.9C29.7 119.4 29 123.1 29.3 126.4C29.6 129.7 30.8 133.1 32.5 135.8C34.1 138.6 36.6 141 39.1 142.9C41.7 144.7 44.6 146.3 47.7 147.3C50.7 148.4 54 149 57.4 149.3C60.8 149.5 64.4 149.4 68.1 148.9C71.8 148.4 75.5 147.6 79.4 146.5C83.3 145.4 89.4 143.4 91.3 142.2C93.1 141.1 92.5 139.6 90.3 139.6Z' fill='#FFF1C1'/>" +
-            "<circle cx='33.3' cy='123.5' r='3.9' fill='#FFE9A8'/>" +
-            "<circle cx='33.3' cy='123.5' r='2.3' fill='#0F766E'/>" +
-          "</g>" +
-          "<g class='ember-feather-3'>" +
-            "<path d='M90.1 145.2C87.9 145.8 82.5 149.3 78.8 150.8C75.2 152.3 71.5 153.5 68 154.5C64.5 155.4 61.1 156.1 57.9 156.4C54.6 156.8 51.6 156.9 48.8 156.8C46 156.6 43.3 156.2 41 155.6C38.6 155 36.6 154 34.6 153.1C32.6 152.3 30.9 151.4 28.8 150.2C26.8 148.9 24.3 147.9 22.4 145.8C20.4 143.8 18 139.4 17.2 138.1C17.5 139.8 17.8 144.7 18.8 147.9C19.6 151 20.6 154.3 22.4 156.8C24.3 159.3 27 161.5 29.8 163C32.6 164.4 35.8 165.2 39 165.7C42.2 166.2 45.6 166.3 49 165.9C52.4 165.6 55.9 165 59.4 164C62.9 163 66.4 161.7 70 160.1C73.6 158.5 77.2 156.6 80.8 154.5C84.4 152.5 90 149.2 91.5 147.6C93.1 146 92.2 144.7 90.1 145.2Z' fill='#FDBA74'/>" +
-            "<circle cx='24.5' cy='152.3' r='3.9' fill='#FFE9A8'/>" +
-            "<circle cx='24.5' cy='152.3' r='2.3' fill='#B45309'/>" +
-          "</g>" +
-          "<g class='ember-feather-1'>" +
-            "<path d='M90.2 142.4C88 142.6 82.1 145.3 78.1 146.3C74.2 147.2 70.4 147.9 66.9 148.1C63.3 148.5 59.9 148.5 56.9 148.3C53.7 148.1 50.9 147.6 48.3 146.9C45.7 146.2 43.5 145.2 41.5 144.1C39.6 143.1 38.1 141.7 36.5 140.3C34.9 138.9 33.6 137.7 32 135.8C30.4 134.1 28.4 132.1 27.1 129.4C25.9 126.7 25 121.4 24.6 119.7C24.3 121.5 23.2 126.8 23.1 130.2C23 133.6 22.9 137.1 23.8 140.1C24.8 143.2 26.8 146.1 29 148.3C31.2 150.5 34.1 152.2 37.1 153.4C40 154.7 43.2 155.5 46.5 155.9C49.9 156.3 53.4 156.3 56.9 156C60.4 155.7 64.1 155 67.9 154C71.7 153.1 75.5 151.8 79.4 150.3C83.3 148.8 89.6 146.2 91.4 144.9C93.2 143.5 92.5 142.2 90.2 142.4Z' fill='#FACC15'/>" +
-            "<circle cx='27.2' cy='136.6' r='3.9' fill='#FFE9A8'/>" +
-            "<circle cx='27.2' cy='136.6' r='2.3' fill='#1D4ED8'/>" +
-          "</g>" +
-        "</g>" +
-      "</g>" +
-      // Left wing: stubby at Hatchling, longer at Fledgling, gold band at Firebird, fiery edge at Phoenix.
-      "<g class='ember-wing-left'>" +
-        "<path class='stage-min-5' d='M70.6 92.1C67.6 89.1 58.9 90.6 54 92.1C49.1 93.7 44.5 97.4 41.1 101.3C37.7 105.3 35.4 110.5 33.8 116C32.1 121.6 30.4 131.9 31 134.4C31.6 137 36.3 132.1 37.4 131.7C37.4 134 36.2 144.1 37.4 145.5C38.6 146.9 43.6 140.9 44.8 140C45.1 142.1 45.1 151.9 46.6 152.8C48.2 153.8 52.8 146.7 54 145.5C54.6 147.3 56 156.5 57.7 156.5C59.3 156.5 63 147.3 64.1 145.5C64.9 142.7 67.5 134.7 68.7 128.9C69.9 123.1 71.2 116.7 71.5 110.5C71.8 104.4 73.5 95.2 70.6 92.1Z' fill='#F97316'/>" +
-        "<path class='stage-min-3' d='M70.6 94C68.4 91.2 61.4 93.7 57.7 95.8C54 97.9 50.8 102.5 48.5 106.8C46.2 111.2 44.8 116.3 43.9 121.6C43 126.8 42.2 135.8 43 138.1C43.7 140.4 47.6 135.8 48.5 135.4C48.7 137.4 48.2 146.2 49.4 147.3C50.6 148.4 54.7 142.7 55.8 141.8C56.3 143.6 57.2 152.6 58.6 152.8C60 153.1 63.2 145.2 64.1 143.6C64.8 141.2 66.7 134.2 67.8 128.9C68.9 123.7 70.1 118.2 70.6 112.4C71 106.6 72.7 96.7 70.6 94Z' fill='#B91C1C'/>" +
-        "<path class='stage-min-2' d='M65 95.8C62.6 94.9 57 97 54 99.5C51 102 48.2 106.6 46.6 110.5C45.1 114.5 44.2 120 44.8 123.4C45.4 126.8 47.8 130.1 50.3 130.8C52.8 131.4 56.8 129.2 59.5 127.1C62.3 125 65.3 121.6 66.9 117.9C68.4 114.2 69 108.7 68.7 105C68.4 101.3 67.5 96.7 65 95.8Z' fill='#DC2626'/>" +
-        "<path class='stage-min-4' d='M58.6 105.9C57.2 105.5 53.3 108 51.2 110.5C49.2 113 46.9 117.9 46.6 120.6C46.4 123.4 47.8 126.9 49.4 127.1C51 127.3 54.2 123.9 55.8 121.6C57.5 119.3 59.1 115.9 59.5 113.3C60 110.7 60 106.4 58.6 105.9Z' fill='#F5B301'/>" +
-      "</g>" +
-      // Right wing: a mirror image of the left wing.
-      "<g class='ember-wing-right'>" +
-        "<path class='stage-min-5' d='M129.4 92.1C132.4 89.1 141.1 90.6 146 92.1C150.9 93.7 155.5 97.4 158.9 101.3C162.3 105.3 164.6 110.5 166.2 116C167.9 121.6 169.6 131.9 169 134.4C168.4 137 163.7 132.1 162.6 131.7C162.6 134 163.8 144.1 162.6 145.5C161.4 146.9 156.4 140.9 155.2 140C154.9 142.1 154.9 151.9 153.4 152.8C151.8 153.8 147.2 146.7 146 145.5C145.4 147.3 144 156.5 142.3 156.5C140.7 156.5 137 147.3 135.9 145.5C135.1 142.7 132.5 134.7 131.3 128.9C130.1 123.1 128.8 116.7 128.5 110.5C128.2 104.4 126.5 95.2 129.4 92.1Z' fill='#F97316'/>" +
-        "<path class='stage-min-3' d='M129.4 94C131.6 91.2 138.6 93.7 142.3 95.8C146 97.9 149.2 102.5 151.5 106.8C153.8 111.2 155.2 116.3 156.1 121.6C157 126.8 157.8 135.8 157 138.1C156.3 140.4 152.4 135.8 151.5 135.4C151.3 137.4 151.8 146.2 150.6 147.3C149.4 148.4 145.3 142.7 144.2 141.8C143.7 143.6 142.8 152.6 141.4 152.8C140 153.1 136.8 145.2 135.9 143.6C135.2 141.2 133.3 134.2 132.2 128.9C131.1 123.7 129.9 118.2 129.4 112.4C129 106.6 127.3 96.7 129.4 94Z' fill='#B91C1C'/>" +
-        "<path class='stage-min-2' d='M135 95.8C137.4 94.9 143 97 146 99.5C149 102 151.8 106.6 153.4 110.5C154.9 114.5 155.8 120 155.2 123.4C154.6 126.8 152.2 130.1 149.7 130.8C147.2 131.4 143.2 129.2 140.5 127.1C137.7 125 134.7 121.6 133.1 117.9C131.6 114.2 131 108.7 131.3 105C131.6 101.3 132.5 96.7 135 95.8Z' fill='#DC2626'/>" +
-        "<path class='stage-min-4' d='M141.4 105.9C142.8 105.5 146.7 108 148.8 110.5C150.8 113 153.1 117.9 153.4 120.6C153.6 123.4 152.2 126.9 150.6 127.1C149 127.3 145.8 123.9 144.2 121.6C142.5 119.3 140.9 115.9 140.5 113.3C140 110.7 140 106.4 141.4 105.9Z' fill='#F5B301'/>" +
-      "</g>" +
-      // Body: the Spark flame at stage 1, then the round chick body; the chest turns to gold flames at Firebird.
-      "<g class='ember-body'>" +
-        "<g class='stage-only-1'>" +
-          "<path d='M100 151C90.8 151 79.1 149.2 72.4 144.6C65.7 140 61.4 130.9 59.5 123.4C57.7 115.9 59.2 106.8 61.4 99.5C63.5 92.1 69.9 85.4 72.4 79.2C74.9 73.1 75.4 65.4 76.1 62.7C77.6 64.5 82.8 74.9 85.3 73.7C87.8 72.5 87.8 62 90.8 55.3C93.8 48.6 101.6 36.9 103.7 33.2C104.3 36.6 104.6 48.6 107.4 53.5C110.1 58.4 117.2 63.6 120.2 62.7C123.3 61.8 124.8 50.4 125.8 48C127 52.6 130.6 67 133.1 75.6C135.6 84.1 139.3 91.5 140.5 99.5C141.7 107.5 142.6 115.9 140.5 123.4C138.4 130.9 134.3 140 127.6 144.6C120.9 149.2 109.2 151 100 151Z' fill='#DC2626'/>" +
-          "<path d='M100 145.5C92.6 145.5 83.4 143.9 77.9 140C72.4 136 68.4 128 66.9 121.6C65.3 115.1 66.6 107.8 68.7 101.3C70.8 94.9 76.4 87.2 79.8 82.9C83.2 78.6 86.2 79.9 89 75.6C91.7 71.2 95.1 60.2 96.3 57.2C97.5 60.2 100.6 72.8 103.7 75.6C106.7 78.3 111.7 71.9 114.7 73.7C117.8 75.6 119 81.7 122.1 86.6C125.1 91.5 131.3 97 133.1 103.2C135 109.3 135 117.2 133.1 123.4C131.3 129.6 127.6 136.3 122.1 140C116.6 143.6 107.4 145.5 100 145.5Z' fill='#F97316'/>" +
-          "<path d='M131.3 112.4C131.3 116.8 130.2 121.6 128.2 125.5C126.2 129.5 123 133.3 119.5 136.1C116 138.9 111.4 141 107 142C102.6 142.9 97.4 142.9 93 142C88.6 141 84 138.9 80.5 136.1C77 133.3 73.8 129.5 71.8 125.5C69.8 121.6 68.7 116.8 68.7 112.4C68.7 107.9 69.8 103.2 71.8 99.2C73.8 95.2 77 91.4 80.5 88.6C84 85.9 88.6 83.7 93 82.7C97.4 81.8 102.6 81.8 107 82.7C111.4 83.7 116 85.9 119.5 88.6C123 91.4 126.2 95.2 128.2 99.2C130.2 103.2 131.3 107.9 131.3 112.4Z' fill='#F5B301'/>" +
-          "<ellipse cx='100' cy='123.4' rx='20.2' ry='16.6' fill='#FFD45C' opacity='0.9'/>" +
-        "</g>" +
-        "<g class='stage-min-2'>" +
-          "<path d='M100 60.8C125.8 60.8 143.2 81.1 143.2 105.9C143.2 131.7 124.8 151 100 151C75.2 151 56.8 131.7 56.8 105.9C56.8 81.1 74.2 60.8 100 60.8Z' fill='#F97316'/>" +
-          "<path d='M143.2 105.9C143.2 131.7 124.8 151 100 151C89 151 78.8 147.3 72.4 140.9C92.6 147.3 125.8 138.1 133.1 105C135 94 133.1 86.6 129.4 79.2C138.6 86.6 143.2 95.8 143.2 105.9Z' fill='#EA580C'/>" +
-          "<path d='M100 114.2C118.4 114.2 130.4 124.3 130.4 136.3C130.4 145.5 116.6 151 100 151C83.4 151 69.6 145.5 69.6 136.3C69.6 124.3 81.6 114.2 100 114.2Z' fill='#F5B301'/>" +
-          "<path class='stage-min-4' d='M100 151C93.8 151 86.8 151 81.6 149.2C76.4 147.3 71 143.4 68.7 140C66.4 136.6 67.2 132.3 67.8 128.9C68.4 125.5 71.7 121.3 72.4 119.7C73.3 120.6 76.1 126.2 77.9 125.2C79.8 124.3 82.5 116 83.4 114.2C84.6 115.4 88 122.2 90.8 121.6C93.6 120.9 98.4 112.4 100 110.5C101.6 112.4 106.4 120.9 109.2 121.6C112 122.2 115.4 115.4 116.6 114.2C117.5 116 120.2 124.3 122.1 125.2C123.9 126.2 126.7 120.6 127.6 119.7C128.3 121.3 131.6 125.5 132.2 128.9C132.8 132.3 133.6 136.6 131.3 140C129 143.4 123.6 147.3 118.4 149.2C113.2 151 106.2 151 100 151Z' fill='#F5B301'/>" +
-          "<path d='M116.6 125.2C116.6 126.3 115.7 127.5 114.4 128.5C113 129.4 110.7 130.3 108.3 130.9C105.9 131.3 102.8 131.7 100 131.7C97.2 131.7 94.1 131.3 91.7 130.9C89.3 130.3 87 129.4 85.6 128.5C84.3 127.5 83.4 126.3 83.4 125.2C83.4 124.1 84.3 122.9 85.6 122C87 121.1 89.3 120.2 91.7 119.6C94.1 119.2 97.2 118.8 100 118.8C102.8 118.8 105.9 119.2 108.3 119.6C110.7 120.2 113 121.1 114.4 122C115.7 122.9 116.6 124.1 116.6 125.2Z' fill='#FFD45C' opacity='0.8'/>" +
-          "<path class='stage-min-4' d='M100 147.3C95.1 147.3 88.7 146.4 85.3 144.6C81.9 142.7 79.8 138.9 79.8 136.3C79.8 133.7 84.4 130.1 85.3 128.9C86.5 129.6 90.2 133.5 92.6 132.6C95.1 131.7 98.8 125 100 123.4C101.2 125 104.9 131.7 107.4 132.6C109.8 133.5 113.5 129.6 114.7 128.9C115.6 130.1 120.2 133.7 120.2 136.3C120.2 138.9 118.1 142.7 114.7 144.6C111.3 146.4 104.9 147.3 100 147.3Z' fill='#FFD45C'/>" +
-          "<path d='M90.4 72C91.2 73.1 91.5 74.7 91.3 76.4C91.1 78 90.2 79.9 89.1 81.5C87.9 83.1 86.2 84.9 84.5 86C82.7 87.2 80.4 88.3 78.5 88.8C76.5 89.3 74.4 89.4 72.9 89C71.3 88.5 69.9 87.6 69.1 86.5C68.4 85.4 68 83.7 68.3 82.1C68.4 80.5 69.3 78.6 70.4 76.9C71.6 75.4 73.3 73.6 75.1 72.4C76.8 71.2 79.1 70.1 81 69.7C83 69.2 85.1 69.1 86.7 69.5C88.2 69.9 89.6 70.9 90.4 72Z' fill='#FFD45C' opacity='0.55'/>" +
-        "</g>" +
-      "</g>" +
-      // Feet (Hatchling and up).
-      "<g class='ember-feet stage-min-2'>" +
-        "<path d='M96.3 151.9C96.3 152.7 95.9 153.6 95.2 154.2C94.5 154.9 93.4 155.5 92.2 155.9C91 156.2 89.4 156.5 88 156.5C86.7 156.5 85.1 156.2 83.9 155.9C82.7 155.5 81.6 154.9 80.9 154.2C80.2 153.6 79.8 152.7 79.8 151.9C79.8 151.2 80.2 150.3 80.9 149.6C81.6 149 82.7 148.3 83.9 148C85.1 147.6 86.7 147.3 88 147.3C89.4 147.3 91 147.6 92.2 148C93.4 148.3 94.5 149 95.2 149.6C95.9 150.3 96.3 151.2 96.3 151.9Z' fill='#EA580C'/>" +
-        "<path d='M120.2 151.9C120.2 152.7 119.8 153.6 119.1 154.2C118.4 154.9 117.3 155.5 116.1 155.9C114.9 156.2 113.3 156.5 112 156.5C110.6 156.5 109 156.2 107.8 155.9C106.6 155.5 105.5 154.9 104.8 154.2C104.1 153.6 103.7 152.7 103.7 151.9C103.7 151.2 104.1 150.3 104.8 149.6C105.5 149 106.6 148.3 107.8 148C109 147.6 110.6 147.3 112 147.3C113.3 147.3 114.9 147.6 116.1 148C117.3 148.3 118.4 149 119.1 149.6C119.8 150.3 120.2 151.2 120.2 151.9Z' fill='#EA580C'/>" +
-      "</g>" +
-      // Head: the crest and face, so thinking can tilt them together.
-      "<g class='ember-head'>" +
-        // Crest: a tiny flame at Spark, a small flame crest, the full crest at Firebird, taller at Phoenix.
-        "<g class='ember-crest'>" +
-          "<g class='stage-only-1'>" +
-            "<path d='M100 71.9C97 71.9 92.8 70 90.8 68.2C88.8 66.4 88.2 63.3 88 60.8C87.9 58.4 89.6 54.7 89.9 53.5C90.6 54.1 92.8 59.3 94.5 57.2C96.1 55 99.1 43.4 100 40.6C100.9 43.1 103.9 53.5 105.5 55.3C107.2 57.2 109.4 52.3 110.1 51.6C110.4 53.2 112.1 58.1 112 60.8C111.8 63.6 111.2 66.4 109.2 68.2C107.2 70 103 71.9 100 71.9Z' fill='#F97316'/>" +
-            "<path d='M100 70C98.4 70 96.1 67.9 95.4 66.4C94.7 64.8 94.5 63.3 95.4 60.8C96.3 58.4 100 53.2 100.9 51.6C101.6 53 104 57.4 104.6 59.9C105.2 62.4 105.3 64.7 104.6 66.4C103.9 68 101.6 70 100 70Z' fill='#F5B301'/>" +
-          "</g>" +
-          "<path class='stage-min-5' d='M100 77.4C93.8 77.4 86.2 76.8 81.6 73.7C77 70.7 73.6 64.5 72.4 59C71.2 53.5 74 43.6 74.2 40.6C75.4 41.5 79.8 49.2 81.6 46.1C83.4 43.1 84.6 26.2 85.3 22.2C86.8 23.4 92 33.5 94.5 29.6C97 25.6 99.1 3.5 100 -1.7C101.2 3.2 104.6 24.3 107.4 27.7C110.1 31.1 115 20.1 116.6 18.5C117.2 22.8 118.4 40.6 120.2 44.3C122.1 48 126.4 41.2 127.6 40.6C127.6 44 129.2 55.3 127.6 60.8C126 66.4 123 71 118.4 73.7C113.8 76.5 106.2 77.4 100 77.4Z' fill='#B91C1C'/>" +
-          "<path class='stage-min-4' d='M100 75.6C95.1 75.6 88.7 74.6 85.3 71.9C81.9 69.1 80.4 63.6 79.8 59C79.1 54.4 81.3 46.8 81.6 44.3C82.5 45.5 85.6 53.5 87.1 51.6C88.7 49.8 90.2 36.3 90.8 33.2C91.7 34.4 94.7 44.6 96.3 40.6C98 36.6 100.2 14.6 100.9 9.3C102 13.9 105.3 33.5 107.4 36.9C109.4 40.3 112 30.8 112.9 29.6C113.2 32 113.5 42.4 114.7 44.3C115.9 46.1 119.3 41.2 120.2 40.6C120.2 43.6 121.2 53.8 120.2 59C119.3 64.2 118.1 69.1 114.7 71.9C111.3 74.6 104.9 75.6 100 75.6Z' fill='#DC2626'/>" +
-          "<path class='stage-min-2' d='M100 75.6C96.3 75.6 91.4 74 89 71.9C86.5 69.8 85.6 65.7 85.3 62.7C85 59.6 86.8 55 87.1 53.5C88 54.4 90.5 62 92.6 59C94.8 56 98.8 39 100 35.1C101.2 38.5 105.2 52.6 107.4 55.3C109.5 58.1 112 52.3 112.9 51.6C113.2 53.5 115 59.3 114.7 62.7C114.4 66.1 113.5 69.8 111 71.9C108.6 74 103.7 75.6 100 75.6Z' fill='#F97316'/>" +
-          "<path class='stage-min-2' d='M100 73.7C98.2 73.7 95.4 71.9 94.5 70C93.6 68.2 93.4 66.4 94.5 62.7C95.6 59 99.8 50.4 100.9 48C101.7 50.1 104.8 57.2 105.5 60.8C106.3 64.5 106.4 67.9 105.5 70C104.6 72.2 101.8 73.7 100 73.7Z' fill='#F5B301'/>" +
-        "</g>" +
-        // Face
-        "<g class='ember-face'>" +
-          // Cheeks
-          "<g class='ember-cheeks'>" +
-            "<ellipse cx='72.4' cy='110.5' rx='6.9' ry='4.2' fill='#FB7185' opacity='0.7'/>" +
-            "<ellipse cx='127.6' cy='110.5' rx='6.9' ry='4.2' fill='#FB7185' opacity='0.7'/>" +
-          "</g>" +
-          // Beak
-          "<g class='ember-beak'>" +
-            "<path d='M93.6 107.8C96.3 105.9 103.7 105.9 106.4 107.8C104.6 112.4 101.8 117 100 118.8C98.2 117 95.4 112.4 93.6 107.8Z' fill='#F5B301'/>" +
-            "<path d='M95.4 111.4C98.2 112.4 101.8 112.4 104.6 111.4C102.8 115.1 100.9 117.9 100 118.8C99.1 117.9 97.2 115.1 95.4 111.4Z' fill='#9A3412' opacity='0.55'/>" +
-          "</g>" +
-          // Eyes
-          "<g class='ember-eyes'>" +
-            "<ellipse cx='84.4' cy='97.6' rx='8.7' ry='11' fill='#0B1F44'/>" +
-            "<circle cx='82' cy='93.4' r='3.3' fill='#FFFFFF'/>" +
-            "<circle cx='87.5' cy='101.9' r='1.5' fill='#FFFFFF'/>" +
-            "<ellipse cx='115.6' cy='97.6' rx='8.7' ry='11' fill='#0B1F44'/>" +
-            "<circle cx='113.2' cy='93.4' r='3.3' fill='#FFFFFF'/>" +
-            "<circle cx='118.8' cy='101.9' r='1.5' fill='#FFFFFF'/>" +
-          "</g>" +
-          // Happy eyes (hidden until a happy pose shows them)
-          "<g class='ember-eyes-happy' display='none'>" +
-            "<path d='M76.1 101.3Q84.4 88.4 92.6 101.3' fill='none' stroke='#0B1F44' stroke-width='4.6' stroke-linecap='round'/>" +
-            "<path d='M107.4 101.3Q115.6 88.4 123.9 101.3' fill='none' stroke='#0B1F44' stroke-width='4.6' stroke-linecap='round'/>" +
-          "</g>" +
-          // Eyelids (closed for blinks and resting; flat until then)
-          "<g class='ember-eyelids' transform='scale(1 0)'>" +
-            "<g class='stage-only-1'>" +
-              "<ellipse cx='84.4' cy='97.6' rx='10.6' ry='12.9' fill='#F5B301'/>" +
-              "<path d='M76.1 98.6Q84.4 105.9 92.6 98.6' fill='none' stroke='#0B1F44' stroke-width='4.1' stroke-linecap='round'/>" +
-              "<ellipse cx='115.6' cy='97.6' rx='10.6' ry='12.9' fill='#F5B301'/>" +
-              "<path d='M107.4 98.6Q115.6 105.9 123.9 98.6' fill='none' stroke='#0B1F44' stroke-width='4.1' stroke-linecap='round'/>" +
-            "</g>" +
-            "<g class='stage-min-2'>" +
-              "<ellipse cx='84.4' cy='97.6' rx='10.6' ry='12.9' fill='#F97316'/>" +
-              "<path d='M76.1 98.6Q84.4 105.9 92.6 98.6' fill='none' stroke='#0B1F44' stroke-width='4.1' stroke-linecap='round'/>" +
-              "<ellipse cx='115.6' cy='97.6' rx='10.6' ry='12.9' fill='#F97316'/>" +
-              "<path d='M107.4 98.6Q115.6 105.9 123.9 98.6' fill='none' stroke='#0B1F44' stroke-width='4.1' stroke-linecap='round'/>" +
-            "</g>" +
-          "</g>" +
-        "</g>" +
-      "</g>" +
-    "</g>" +
-  "</svg>";
+const EMBER_ART_PATH = "assets/ember/";
+const EMBER_MOODS = ["happy", "amazed", "calm", "encouraging", "sleepy"];   // stacked in this order
+const EMBER_REACTIONS = ["happy", "amazed", "spin", "wave"];                 // played in turn on each press
+const EMBER_REACTION_MS = 1100;                                              // the longest reaction in css/phoenix.css
 
-// Builds a fresh Ember SVG element from EMBER_MARKUP, parsing it with DOMParser
-// so the markup is never inserted into the page as raw HTML.
-function createEmberSvg() {
-  const doc = new DOMParser().parseFromString(EMBER_MARKUP, "image/svg+xml");
-  return document.importNode(doc.documentElement, true);
+// What Ember says when pressed. Short, friendly, no guilt and never a quiz answer.
+const EMBER_CLICK_LINES = [
+  "Hi there! I'm Ember.",
+  "Hehe, that tickles!",
+  "Whoa, sparkles! Did you see that?",
+  "Every lesson you finish helps me grow.",
+  "Our team wrote everything I say. I'm not a chatbot.",
+  "Ready when you are. One step at a time.",
+  "A phoenix always gets another try.",
+  "Curious minds ask good questions."
+];
+
+// Makes one picture of a part. The alt text is empty because Ember is decorative.
+function makeEmberPicture(className, fileName) {
+  const picture = document.createElement("img");
+  picture.className = className;
+  picture.src = EMBER_ART_PATH + fileName + ".webp";
+  picture.alt = "";
+  picture.decoding = "async";
+  picture.draggable = false;
+  return picture;
+}
+
+// Makes a box (a div) with a class name and puts the given parts inside it.
+function makeEmberBox(className, children) {
+  const box = document.createElement("div");
+  box.className = className;
+  box.append(...children);
+  return box;
+}
+
+// Builds the head: the face, two eyes, then the five mood faces stacked on top.
+function makeEmberHead() {
+  const moods = EMBER_MOODS.map((mood) => makeEmberPicture("ember-mood ember-mood-" + mood, "head-" + mood));
+  const look = makeEmberBox("ember-head-look", [
+    makeEmberPicture("ember-face", "head-no-eyes"),
+    makeEmberPicture("ember-eye ember-eye-left", "eye"),
+    makeEmberPicture("ember-eye ember-eye-right", "eye"),
+    ...moods
+  ]);
+  return makeEmberBox("ember-head", [look]);
+}
+
+// Builds one layered Ember: glow, then tail, left wing, right wing, body and head.
+// The ember-react box plays click reactions; the ember-pose box plays poses.
+function createEmberArt() {
+  const pose = makeEmberBox("ember-pose", [
+    makeEmberBox("ember-tail", [makeEmberPicture("ember-part", "tail")]),
+    makeEmberBox("ember-wing ember-wing-left", [makeEmberPicture("ember-part", "left-wing")]),
+    makeEmberBox("ember-wing ember-wing-right", [makeEmberPicture("ember-part", "right-wing")]),
+    makeEmberBox("ember-body", [makeEmberPicture("ember-part", "body")]),
+    makeEmberHead()
+  ]);
+  return makeEmberBox("ember-art", [makeEmberBox("ember-aura", []), makeEmberBox("ember-react", [pose])]);
+}
+
+// js/phoenix.js still calls createEmberSvg(), so it gets the same layered Ember.
+const createEmberSvg = createEmberArt;
+
+
+/* ==========================================================================
+   Making an Ember interactive: eyes follow the pointer; a press gets a reaction
+   ========================================================================== */
+
+const lookingEmbers = new Set();    // the interactive Embers on this page
+const reactionTimers = new WeakMap();
+let emberPointer = null;            // the last pointer position, or null before it moves
+let emberPointerTime = 0;           // when the pointer last moved
+let emberLookFrame = 0;             // the waiting animation frame, so we update once per frame
+let emberGlanceTimer = 0;
+let emberReactionCount = 0;
+let emberLineCount = 0;
+
+// True when the student allows animation (device setting and our Animations switch).
+function emberMotionAllowed() {
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return !reduced && document.documentElement.dataset.motion !== "off";
+}
+
+// Points one Ember's eyes (and a little of its head) in a direction from -1 to 1.
+function setEmberLook(ember, x, y) {
+  ember.style.setProperty("--ember-look-x", x.toFixed(3));
+  ember.style.setProperty("--ember-look-y", y.toFixed(3));
+}
+
+// Turns each interactive Ember's eyes toward the pointer. Runs at most once per frame.
+function updateEmberLook() {
+  emberLookFrame = 0;
+  const allowed = emberMotionAllowed();
+  lookingEmbers.forEach((ember) => {
+    if (!ember.isConnected) { lookingEmbers.delete(ember); return; }
+    if (!allowed || !emberPointer) { setEmberLook(ember, 0, 0); return; }
+    const face = (ember.querySelector(".ember-head") || ember).getBoundingClientRect();
+    const dx = emberPointer.x - (face.left + face.width / 2);
+    const dy = emberPointer.y - (face.top + face.height * 0.7);   // the eyes sit low on the face
+    const distance = Math.hypot(dx, dy) || 1;
+    const reach = Math.min(1, distance / 240);                    // a pointer right on Ember barely moves the eyes
+    setEmberLook(ember, (dx / distance) * reach, (dy / distance) * reach);
+  });
+}
+
+// Remembers where the pointer (or a tap) is and asks for one look update on the next frame.
+function trackEmberPointer(event) {
+  emberPointer = { x: event.clientX, y: event.clientY };
+  emberPointerTime = Date.now();
+  if (!emberLookFrame) emberLookFrame = requestAnimationFrame(updateEmberLook);
+}
+
+// When the pointer has been still for a while, Ember glances around by itself.
+function glanceAround() {
+  emberGlanceTimer = setTimeout(glanceAround, 2200 + Math.random() * 2200);
+  if (document.hidden || !emberMotionAllowed() || Date.now() - emberPointerTime < 4000) return;
+  const lookAhead = Math.random() < 0.35;
+  lookingEmbers.forEach((ember) => {
+    if (!ember.isConnected) { lookingEmbers.delete(ember); return; }
+    if (lookAhead) setEmberLook(ember, 0, 0);
+    else setEmberLook(ember, Math.random() * 1.6 - 0.8, Math.random() * 1.0 - 0.5);
+  });
+}
+
+// Plays the next playful reaction on one Ember and has Ember say a line.
+function playEmberReaction(ember) {
+  const reaction = EMBER_REACTIONS[emberReactionCount % EMBER_REACTIONS.length];
+  emberReactionCount += 1;
+
+  delete ember.dataset.react;
+  void ember.offsetWidth;            // lets the same reaction restart if it's pressed again
+  ember.dataset.react = reaction;
+  clearTimeout(reactionTimers.get(ember));
+  reactionTimers.set(ember, setTimeout(() => { delete ember.dataset.react; }, EMBER_REACTION_MS));
+
+  if (reaction === "amazed" && typeof emberBurst === "function") {
+    const face = (ember.querySelector(".ember-head") || ember).getBoundingClientRect();
+    emberBurst(face.left + face.width / 2, face.top + face.height * 0.55);
+  }
+  if (typeof window.emberSay === "function") {
+    window.emberSay(EMBER_CLICK_LINES[emberLineCount % EMBER_CLICK_LINES.length], true);
+    emberLineCount += 1;
+  }
+}
+
+// Makes one Ember a button: its eyes follow the pointer, and a click, Enter or
+// Space plays a reaction. Safe to call twice on the same Ember.
+function attachEmberInteractions(emberEl) {
+  if (!emberEl || emberEl.dataset.interactive === "true") return;
+  emberEl.dataset.interactive = "true";
+  emberEl.removeAttribute("aria-hidden");
+  emberEl.setAttribute("role", "button");
+  emberEl.tabIndex = 0;
+  emberEl.setAttribute("aria-label", "Ember, your guide. Press to say hi.");
+
+  emberEl.addEventListener("click", () => playEmberReaction(emberEl));
+  emberEl.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();          // Space would otherwise scroll the page
+    if (!event.repeat) playEmberReaction(emberEl);
+  });
+
+  lookingEmbers.add(emberEl);
+  if (lookingEmbers.size === 1) {
+    document.addEventListener("pointermove", trackEmberPointer, { passive: true });
+    document.addEventListener("pointerdown", trackEmberPointer, { passive: true });   // a tap on a phone
+    if (!emberGlanceTimer) glanceAround();
+  }
 }

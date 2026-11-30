@@ -56,6 +56,20 @@ function buildStatusLine(status) {
   return line;
 }
 
+// Builds a progress bar that screen readers read as "now of max", like 2 of 5 steps.
+function makeMeter(className, label, now, max) {
+  const meter = makeElement("span", className);
+  meter.setAttribute("role", "progressbar");
+  meter.setAttribute("aria-label", label);
+  meter.setAttribute("aria-valuemin", "0");
+  meter.setAttribute("aria-valuemax", String(max));
+  meter.setAttribute("aria-valuenow", String(now));
+  const fill = makeElement("span", "meter-fill");
+  fill.style.width = (max ? (now / max) * 100 : 0) + "%";
+  meter.append(fill);
+  return meter;
+}
+
 // Makes a button with a class, text and click action.
 function makeButton(className, text, onClick) {
   const button = makeElement("button", className, text);
@@ -90,7 +104,9 @@ function renderSiteHeader() {
 
   const brand = makeElement("a", "brand");
   brand.href = "index.html";
-  brand.append(makeEmberImage("brand-mark", 36), makeElement("span", "", SITE_CONFIG.siteName));
+  const flame = makeElement("span", "brand-flame");
+  flame.setAttribute("aria-hidden", "true");
+  brand.append(flame, makeElement("span", "", SITE_CONFIG.siteName));
 
   const tools = makeElement("div", "header-tools");
   const settingsButton = makeElement("button", "header-button settings-button", "Settings");
@@ -148,23 +164,16 @@ function buildProgressHud() {
   const hud = makeElement("a", "hud");
   hud.id = "progress-hud";
   hud.href = "progress.html";
-  hud.setAttribute("aria-label", "Your progress: Ember is a " + stage.name + ", " + getXP(state) + " XP, " + feathers + " of 5 feathers, " + ahaCards + " of 15 Aha cards");
+  hud.setAttribute("aria-label", "Your progress: Ember is a " + stage.name + ", " + getXP(state) + " XP, " + feathers + " of " + MODULES.length + " feathers, " + ahaCards + " of " + getLessonCount() + " Aha cards");
 
   const text = makeElement("span", "hud-text");
   const stageLine = makeElement("span", "hud-stage");
   stageLine.append(makeElement("span", "hud-stage-name", stage.name + " "), makeElement("span", "hud-xp", getXP(state) + " XP"));
 
-  const meter = makeElement("span", "meter");
-  meter.setAttribute("role", "progressbar");
-  meter.setAttribute("aria-label", nextStage ? "XP toward " + nextStage.name : "Ember is fully grown");
-  meter.setAttribute("aria-valuemin", "0");
-  meter.setAttribute("aria-valuemax", "100");
-  meter.setAttribute("aria-valuenow", String(getStagePercent(state)));
-  const fill = makeElement("span", "meter-fill");
-  fill.style.width = getStagePercent(state) + "%";
-  meter.append(fill);
+  const meterLabel = nextStage ? "XP toward " + nextStage.name : "Ember is fully grown";
+  const meter = makeMeter("meter", meterLabel, getStagePercent(state), 100);
 
-  const counts = makeElement("span", "hud-counts", feathers + " of 5 feathers, " + ahaCards + " of 15 Aha cards");
+  const counts = makeElement("span", "hud-counts", feathers + " of " + MODULES.length + " feathers, " + ahaCards + " of " + getLessonCount() + " Aha cards");
   text.append(stageLine, meter, counts);
   hud.append(makeEmberImage("hud-ember", 40), text);
   return hud;

@@ -31,7 +31,8 @@ function findQuestion(questionId) {
 function drawQuiz(moduleId) {
   const bank = getModuleQuestions(moduleId);
   const picked = [];
-  ["lesson-1", "lesson-2", "lesson-3"].forEach((lessonId) => {
+  const module = MODULES.find((item) => item.id === moduleId);
+  (module ? module.lessons.map((lesson) => lesson.id) : []).forEach((lessonId) => {
     const fromLesson = shuffle(bank.filter((question) => question.lesson === lessonId));
     if (fromLesson.length) picked.push(fromLesson[0]);
   });

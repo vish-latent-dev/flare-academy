@@ -7,11 +7,11 @@ function renderProgressHeading(state) {
   const nextStage = getNextStage(state);
   const summary = document.getElementById("stage-summary");
   if (!summary) return;
-  const toGo = nextStage ? " " + (nextStage.minXP - getXP(state)) + " XP until " + nextStage.name + "." : " Ember is fully grown.";
-  summary.textContent = "Ember is a " + stage.name + ", with " + getXP(state) + " of " + MAX_XP + " XP." + toGo;
+  const toGo = nextStage ? " " + (getStageMinXP(nextStage) - getXP(state)) + " XP until " + nextStage.name + "." : " Ember is fully grown.";
+  summary.textContent = "Ember is a " + stage.name + ", with " + getXP(state) + " of " + getMaxXP() + " XP." + toGo;
 }
 
-// Builds one figure, like "Lessons finished: 3 of 15".
+// Builds one figure, like "Lessons finished: 3 of 22".
 function buildFigure(label, value, total) {
   const figure = makeElement("div", "figure");
   const amount = makeElement("dd", "", String(value));
@@ -28,10 +28,10 @@ function renderFigures(state) {
   const activities = MODULES.filter((module) => isActivityDone(state, module)).length;
   const modules = MODULES.filter((module) => isModuleComplete(state, module)).length;
   container.replaceChildren(
-    buildFigure("XP", getXP(state), MAX_XP),
+    buildFigure("XP", getXP(state), getMaxXP()),
     buildFigure("Modules complete", modules, MODULES.length),
-    buildFigure("Lessons finished", lessons, 15),
-    buildFigure("Activities finished", activities, MODULES.length)
+    buildFigure("Lessons finished", lessons, getLessonCount()),
+    buildFigure("Activities finished", activities, MODULES.filter((module) => module.activity).length)
   );
 }
 
@@ -58,7 +58,7 @@ function renderStageGallery(state) {
   const current = getStage(state);
   gallery.replaceChildren();
   STAGES.forEach((stage) => {
-    const reached = getXP(state) >= stage.minXP;
+    const reached = getXP(state) >= getStageMinXP(stage);
     const item = makeElement("li", "stage");
     item.dataset.reached = String(reached);
     if (stage.number === current.number) item.setAttribute("aria-current", "step");
@@ -66,7 +66,7 @@ function renderStageGallery(state) {
     item.append(
       makeEmberImage("", size, stage.number),
       makeElement("p", "stage-name", stage.name),
-      makeElement("p", "stage-xp", stage.minXP + " XP"),
+      makeElement("p", "stage-xp", getStageMinXP(stage) + " XP"),
       buildStatusLine(reached ? { kind: "done", icon: "✓", word: "Reached", detail: "" } : { kind: "todo", icon: "○", word: "Not yet", detail: "" }),
       makeElement("p", "stage-change", stage.change)
     );
@@ -86,22 +86,23 @@ function renderFeathers(state) {
     item.append(
       makeElement("span", "feather-name", badge.name + " feather"),
       buildStatusLine(badge.earned ? { kind: "done", icon: "✓", word: "Earned", detail: "Module " + badge.module.number } : { kind: "todo", icon: "○", word: "Not yet", detail: "Module " + badge.module.number }),
-      makeElement("span", "feather-how", "Finish Module " + badge.module.number + "'s three lessons and activity, then pass its quiz.")
+      makeElement("span", "feather-how", "Finish every lesson in Module " + badge.module.number + (badge.module.activity ? " and its activity" : "") + ", then pass its quiz.")
     );
     list.append(item);
   });
 
   const final = makeElement("li");
   const finalEarned = hasFinalBadge(state);
+  const allFeathers = "all " + MODULES.length + " feathers";
   final.append(
     makeElement("span", "feather-name", FINAL_BADGE.name),
-    buildStatusLine(finalEarned ? { kind: "done", icon: "✓", word: "Earned", detail: "all five feathers" } : { kind: "todo", icon: "○", word: "Not yet", detail: "all five feathers" }),
-    makeElement("span", "feather-how", "Earn all five feathers to complete Ember's tail.")
+    buildStatusLine(finalEarned ? { kind: "done", icon: "✓", word: "Earned", detail: allFeathers } : { kind: "todo", icon: "○", word: "Not yet", detail: allFeathers }),
+    makeElement("span", "feather-how", "Earn " + allFeathers + " to complete Ember's tail.")
   );
   list.append(final);
 }
 
-// Shows the 15 Aha cards: face up once the lesson is finished, face down before.
+// Shows every Aha card (one per lesson): face up once the lesson is finished, face down before.
 function renderAhaDeck(state) {
   const deck = document.getElementById("aha-deck");
   if (!deck) return;

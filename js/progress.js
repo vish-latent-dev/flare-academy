@@ -6,16 +6,39 @@ const XP_PER_LESSON = 10;
 const XP_PER_ACTIVITY = 20;
 const XP_PER_QUIZ_PASS = 50;
 const PASSING_SCORE = 4;      // out of 5
-const MAX_XP = 500;
-const STEPS_PER_MODULE = 5;   // 3 lessons, 1 activity, 1 quiz
 
+// Ember's growth stages. "share" is the part of all possible XP needed to reach each one,
+// so the stages still fit if lessons are added or removed.
 const STAGES = [
-  { number: 1, name: "Spark", minXP: 0, change: "A glowing ember with eyes and a tiny flame crest" },
-  { number: 2, name: "Hatchling", minXP: 100, change: "A round body, stubby wings and a small crest" },
-  { number: 3, name: "Fledgling", minXP: 200, change: "Longer wings and two tail feathers" },
-  { number: 4, name: "Firebird", minXP: 350, change: "A full flame crest, three tail feathers and gold highlights" },
-  { number: 5, name: "Phoenix", minXP: 500, change: "A full phoenix with a long flame tail" }
+  { number: 1, name: "Spark", share: 0, change: "A small, glowing chick with a flame crest" },
+  { number: 2, name: "Hatchling", share: 0.2, change: "A bigger body and a warmer glow" },
+  { number: 3, name: "Fledgling", share: 0.4, change: "Stronger wings and a brighter tail" },
+  { number: 4, name: "Firebird", share: 0.7, change: "A blazing crest and a golden aura" },
+  { number: 5, name: "Phoenix", share: 1, change: "Fully grown, wrapped in fire" }
 ];
+
+// The most XP the whole course can give: every lesson, every activity and every quiz.
+function getMaxXP() {
+  return MODULES.reduce((sum, module) => sum
+    + module.lessons.length * XP_PER_LESSON
+    + (module.activity ? XP_PER_ACTIVITY : 0)
+    + XP_PER_QUIZ_PASS, 0);
+}
+
+// The XP needed to reach a stage, rounded to the nearest 10.
+function getStageMinXP(stage) {
+  return Math.round((getMaxXP() * stage.share) / 10) * 10;
+}
+
+// How many steps a module has: its lessons, its activity if it has one, and its quiz.
+function getStepsInModule(module) {
+  return module.lessons.length + (module.activity ? 1 : 0) + 1;
+}
+
+// How many lessons the whole course has.
+function getLessonCount() {
+  return MODULES.reduce((sum, module) => sum + module.lessons.length, 0);
+}
 
 // True if the lesson is in the saved list of finished lessons.
 function isLessonDone(state, moduleId, lessonId) {
@@ -24,7 +47,7 @@ function isLessonDone(state, moduleId, lessonId) {
 
 // True if the module's activity is in the saved list of finished activities.
 function isActivityDone(state, module) {
-  return state.completedActivities.includes(module.id + "/" + module.activity.id);
+  return Boolean(module.activity) && state.completedActivities.includes(module.id + "/" + module.activity.id);
 }
 
 // True if the module's best quiz score is a pass (4 or 5 out of 5).
@@ -44,9 +67,9 @@ function getModuleStepsDone(state, module) {
     + (hasPassedQuiz(state, module.id) ? 1 : 0);
 }
 
-// A module is complete when its 3 lessons, its activity and a passing quiz are all recorded.
+// A module is complete when all its lessons, its activity (if any) and a passing quiz are recorded.
 function isModuleComplete(state, module) {
-  return getModuleStepsDone(state, module) === STEPS_PER_MODULE;
+  return getModuleStepsDone(state, module) === getStepsInModule(module);
 }
 
 // XP = 10 per finished lesson + 20 per finished activity + 50 per module with a passing quiz.
@@ -60,7 +83,7 @@ function getXP(state) {
   return xp;
 }
 
-// Lists the five module badges (Ember's feathers), each marked earned or not.
+// Lists the module badges (Ember's feathers, one per module), each marked earned or not.
 function getModuleBadges(state) {
   return MODULES.map((module) => ({
     id: module.badge.id,
@@ -70,7 +93,7 @@ function getModuleBadges(state) {
   }));
 }
 
-// True once all five module badges are earned, which unlocks Phoenix Rising.
+// True once every module badge is earned, which unlocks Phoenix Rising.
 function hasFinalBadge(state) {
   return getModuleBadges(state).every((badge) => badge.earned);
 }
@@ -78,7 +101,7 @@ function hasFinalBadge(state) {
 // Ember's growth stage for the student's XP.
 function getStage(state) {
   const xp = getXP(state);
-  return STAGES.filter((stage) => xp >= stage.minXP).pop();
+  return STAGES.filter((stage) => xp >= getStageMinXP(stage)).pop();
 }
 
 // The stage after the current one, or null when Ember is fully grown.
@@ -92,10 +115,11 @@ function getStagePercent(state) {
   const next = getNextStage(state);
   if (!next) return 100;
   const current = getStage(state);
-  return Math.round(((getXP(state) - current.minXP) / (next.minXP - current.minXP)) * 100);
+  const from = getStageMinXP(current);
+  return Math.round(((getXP(state) - from) / (getStageMinXP(next) - from)) * 100);
 }
 
-// Lists all 15 Aha cards. A card is earned when its lesson is finished.
+// Lists every Aha card, one per lesson. A card is earned when its lesson is finished.
 function getAhaCards(state) {
   const cards = [];
   MODULES.forEach((module) => {
@@ -124,7 +148,7 @@ function getOpenStepInModule(state, module) {
       return { module, stepId: lesson.id, kind: "lesson", label: "lesson " + module.number + "." + (index + 1) };
     }
   }
-  if (!isActivityDone(state, module)) {
+  if (module.activity && !isActivityDone(state, module)) {
     return { module, stepId: "activity", kind: "activity", label: "the " + module.activity.title };
   }
   if (!hasPassedQuiz(state, module.id)) {

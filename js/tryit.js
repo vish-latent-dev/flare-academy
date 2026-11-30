@@ -1,4 +1,4 @@
-// tryit.js: the five Try-it engines. Each lesson's Try it is data in curriculum.js,
+// tryit.js: the five Try-it engines. Each lesson's Try it is data in its js/content/ file,
 // and one of these functions turns that data into something to do. Every engine
 // works by click, tap and keyboard, and never needs dragging. Owner: Member B.
 

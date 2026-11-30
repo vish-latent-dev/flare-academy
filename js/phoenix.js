@@ -47,6 +47,12 @@ function mountEmbers() {
   document.querySelectorAll("[data-ember-spot]").forEach((spot) => spot.replaceChildren(createEmber()));
 }
 
+// Makes the big Embers (home hero, lesson guide) respond to the pointer and to presses.
+function makeEmbersInteractive() {
+  if (typeof attachEmberInteractions !== "function") return;
+  document.querySelectorAll('[data-ember-spot="hero"] .ember, [data-ember-spot="guide"] .ember').forEach(attachEmberInteractions);
+}
+
 // Lists the Embers that react to the student (not the fixed gallery pictures).
 function getLiveEmbers() {
   return document.querySelectorAll(".ember:not([data-fixed])");
@@ -194,6 +200,7 @@ function showEvolution(stage) {
 function startEmber() {
   mountEmbers();
   setupEmberBubble();
+  makeEmbersInteractive();
   if (document.body.dataset.page === "home") {
     const state = loadState();
     setPhoenixState(state.completedLessons.length || state.lastLocation ? "returning" : "welcome");
