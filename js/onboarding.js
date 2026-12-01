@@ -1,42 +1,50 @@
 // onboarding.js: first-visit setup on the path page (learn.html). Owner: Member B.
-// Five short steps with Ember: hello, why you're here, how much you've used AI, a daily
-// goal, and "your path is ready". The answers are picked from fixed lists, so nothing
-// here can identify the student. They are saved with updateProfile() in storage.js.
+// One paper dialog, five short steps: hello from Ember, why you're here, how much you've
+// used AI, a daily goal, and "your path is ready". Ember says hello at the top of the first
+// step, then stands beside his speech bubble under the questions for the rest: he looks at
+// the card you move to, reacts to each pick in his own way, and says what that pick changes
+// (the unit he'll suggest after the tour, or the minutes a goal takes). Every line is
+// scripted. The answers come from fixed lists, so nothing here can identify the student.
+// They are saved with updateProfile() in storage.js.
 
 const ONBOARDING_STEPS = ["hello", "reason", "experience", "goal", "ready"];
 const ONBOARDING_SVG = "http://www.w3.org/2000/svg";
 
 // DRAFT: rewrite in our own words
 const ONBOARDING_REASONS = [
-  { id: "school", icon: "backpack", title: "School and homework", detail: "Use AI on assignments without skipping the learning.", reply: "Smart. We'll practice using AI so it helps you learn, not skip the learning." },
-  { id: "curious", icon: "lens", title: "Curious how AI works", detail: "Find out what really happens when a chatbot answers.", reply: "Me too! Unit 1 opens up the machine." },
-  { id: "results", icon: "spark", title: "Get better results from AI", detail: "For projects, clubs, a job or a hobby.", reply: "Good prompts and good checks. We'll build both." },
-  { id: "teach", icon: "people", title: "Help others use AI well", detail: "Friends, family or younger students.", reply: "Teaching is the best way to learn. You'll have plenty to share." }
+  { id: "school", icon: "backpack", title: "School and homework", detail: "Use AI on assignments without skipping the learning.", mood: "happy", reply: "Smart. AI should help you learn, not skip the learning." },
+  { id: "curious", icon: "lens", title: "Curious how AI works", detail: "Find out what really happens when a chatbot answers.", mood: "amazed", reply: "Me too! Let’s open up the machine." },
+  { id: "results", icon: "spark", title: "Get better results from AI", detail: "For projects, clubs, a job or a hobby.", mood: "hop", reply: "Good prompts and good checks. We’ll build both." },
+  { id: "teach", icon: "people", title: "Help others use AI well", detail: "Friends, family or younger students.", mood: "wave", reply: "Teaching is the best way to learn." }
 ];
 
 // DRAFT: rewrite in our own words
 const ONBOARDING_LEVELS = [
-  { id: "new", bars: 1, title: "Hardly ever", detail: "I've barely tried a chatbot.", reply: "Perfect place to start. No experience needed." },
-  { id: "some", bars: 2, title: "Now and then", detail: "I've asked a chatbot a few things.", reply: "Then you've probably seen it be confidently wrong. We'll learn to spot that." },
-  { id: "often", bars: 3, title: "All the time", detail: "I use AI most weeks.", reply: "Great. You'll find out where it fails, and how to catch it." }
+  { id: "new", bars: 1, title: "Hardly ever", detail: "I’ve barely tried a chatbot.", mood: "wave", reply: "Perfect place to start. No experience needed." },
+  { id: "some", bars: 2, title: "Now and then", detail: "I’ve asked a chatbot a few things.", mood: "happy", reply: "Then you’ve probably seen it be confidently wrong." },
+  { id: "often", bars: 3, title: "All the time", detail: "I use AI most weeks.", mood: "amazed", reply: "Great. You’ll find out where it fails, and how to catch it." }
 ];
 
 // DRAFT: rewrite in our own words
 const ONBOARDING_GOALS = [
-  { xp: 10, name: "Casual", detail: "About one lesson a day" },
-  { xp: 20, name: "Steady", detail: "Two lessons, or one activity" },
-  { xp: 30, name: "Serious", detail: "Three lessons a day" },
-  { xp: 50, name: "Intense", detail: "Five lessons, or a quiz pass" }
+  { xp: 10, name: "Casual", detail: "About one lesson a day", mood: "happy", sparks: 0, cheer: "Little and often works." },
+  { xp: 20, name: "Steady", detail: "Two lessons, or one activity", mood: "hop", sparks: 0, cheer: "Nice and steady." },
+  { xp: 30, name: "Serious", detail: "Three lessons a day", mood: "hop", sparks: 6, cheer: "Ooh, serious!" },
+  { xp: 50, name: "Intense", detail: "Five lessons, or a quiz pass", mood: "amazed", sparks: 10, cheer: "Intense! I can feel the heat." }
 ];
 
+// What Ember says when pressed during setup, in his bubble. DRAFT: rewrite in our own words.
+const ONBOARDING_TAP_LINES = [
+  "Hehe! There’s no wrong answer.",
+  "Nothing you pick leaves this browser.",
+  "You can change all of this later.",
+  "I’m listening… well, reading."
+];
+const ONBOARDING_TAP_REST_MS = 2800;   // how long a tap's answer stays before his last line comes back
+
 // Small 24 by 24 icons for the choice cards.
-const ONBOARDING_ICONS = {
-  backpack: [{ d: "M8 6V5a4 4 0 0 1 8 0v1h.5A3.5 3.5 0 0 1 20 9.5V19a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V9.5A3.5 3.5 0 0 1 7.5 6zm2 0h4V5a2 2 0 0 0-4 0zm-2 8v3h8v-3z", evenodd: true }],
-  lens: [{ d: "M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13z", stroke: 2.4 }, { d: "M15.6 15.6 20 20", stroke: 2.8 }],
-  spark: [{ d: "M10 3.5c.8 4.2 2.6 6 6.8 6.8-4.2.8-6 2.6-6.8 6.8-.8-4.2-2.6-6-6.8-6.8 4.2-.8 6-2.6 6.8-6.8z" }, { d: "M18 14c.4 2 1.3 2.9 3.3 3.3-2 .4-2.9 1.3-3.3 3.3-.4-2-1.3-2.9-3.3-3.3 2-.4 2.9-1.3 3.3-3.3z" }],
-  people: [{ d: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zm-6.5 9c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6z" }, { d: "M17 10.5a2.8 2.8 0 1 0 0-5.6 2.8 2.8 0 0 0 0 5.6zm.4 2.2c2.4.4 4.1 2.4 4.1 5.3h-4.4c-.2-2-1-3.8-2.3-5 .8-.3 1.7-.4 2.6-.3z" }],
-  back: [{ d: "M14.5 5.5 8 12l6.5 6.5", stroke: 2.6 }]
-};
+// Which Pika icon (js/icons.js) each choice and button uses.
+const ONBOARDING_ICON_NAMES = { backpack: "pencil", lens: "search", spark: "sparkle", people: "people", back: "arrowLeft" };
 
 // Everything setup keeps track of while it's open.
 const onboarding = {
@@ -44,7 +52,10 @@ const onboarding = {
   index: 0,                 // which step is showing, from 0
   answers: { reason: "", experience: "", dailyGoal: 20 },
   onDone: null,
-  busy: false               // true while a step is sliding in
+  busy: false,              // true while a step is sliding in
+  line: "",                 // what Ember last said, so a tap's answer can hand back to it
+  taps: 0,
+  tapTimer: 0
 };
 
 /* ---------- Small helpers ---------- */
@@ -55,28 +66,9 @@ function onboardingMotionAllowed() {
   return !reduced && document.documentElement.dataset.motion !== "off";
 }
 
-// Makes one icon from ONBOARDING_ICONS.
+// Makes one icon for setup, from the shared Pika icon set.
 function makeOnboardingIcon(name) {
-  const svg = document.createElementNS(ONBOARDING_SVG, "svg");
-  svg.setAttribute("viewBox", "0 0 24 24");
-  svg.setAttribute("aria-hidden", "true");
-  svg.setAttribute("focusable", "false");
-  ONBOARDING_ICONS[name].forEach((part) => {
-    const shape = document.createElementNS(ONBOARDING_SVG, "path");
-    shape.setAttribute("d", part.d);
-    if (part.evenodd) shape.setAttribute("fill-rule", "evenodd");
-    if (part.stroke) {
-      shape.setAttribute("fill", "none");
-      shape.setAttribute("stroke", "currentColor");
-      shape.setAttribute("stroke-width", String(part.stroke));
-      shape.setAttribute("stroke-linecap", "round");
-      shape.setAttribute("stroke-linejoin", "round");
-    } else {
-      shape.setAttribute("fill", "currentColor");
-    }
-    svg.append(shape);
-  });
-  return svg;
+  return makeIcon(ONBOARDING_ICON_NAMES[name] || name, "onb-icon");
 }
 
 // Draws 1 to 3 filled bars out of 3, for the experience choices.
@@ -114,26 +106,63 @@ function getForcedOnboardingStep() {
 
 /* ---------- Ember's side ---------- */
 
-// Changes what Ember says, and plays a small reaction so the change is noticed.
-function setOnboardingLine(text, reaction) {
-  const line = onboarding.dialog.querySelector(".onb-bubble-text");
-  line.textContent = text;
-  const bubble = onboarding.dialog.querySelector(".onb-bubble");
-  if (onboardingMotionAllowed() && typeof bubble.animate === "function") {
-    bubble.animate([{ transform: "scale(0.94)", opacity: 0.4 }, { transform: "scale(1)", opacity: 1 }], { duration: 320, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
-  }
-  const ember = onboarding.dialog.querySelector(".onb-ember .ember");
-  if (ember && reaction && onboardingMotionAllowed()) {
-    delete ember.dataset.react;
-    void ember.offsetWidth;   // lets the same reaction restart
-    ember.dataset.react = reaction;
-    setTimeout(() => { delete ember.dataset.react; }, 1100);
-  }
+// Writes a line into Ember's bubble, one word at a time where js/walkthrough.js can do that.
+function writeOnboardingLine(text) {
+  const line = onboarding.dialog.querySelector(".onb-line");
+  if (typeof writeSpokenLine === "function") writeSpokenLine(line, text);
+  else line.textContent = text;
+}
+
+// The Ember that's speaking: the big one on the hello step, the one beside the bubble after that.
+function getSpeakingEmber() {
+  const spot = onboarding.dialog.dataset.step === "hello" ? ".onb-ember .ember" : ".onb-buddy .ember";
+  return onboarding.dialog.querySelector(spot);
+}
+
+// Has Ember say a line in his bubble and play a reaction, with a few sparks for big moments.
+function setOnboardingLine(text, reaction, sparks) {
+  onboarding.line = text;
+  clearTimeout(onboarding.tapTimer);
+  writeOnboardingLine(text);
+  const ember = getSpeakingEmber();
+  if (!ember || !reaction || !onboardingMotionAllowed()) return;
+  if (typeof playEmberMood === "function") playEmberMood(ember, reaction);
+  if (sparks && typeof burstEmberFx === "function") burstEmberFx(ember, "spark", sparks);
+}
+
+// A tap on Ember gets a short answer in his bubble; then his last line comes back.
+function answerOnboardingTap(ember) {
+  if (!onboarding.dialog || ember.dataset.justDragged === "true") return;   // the end of a drag isn't a tap
+  writeOnboardingLine(ONBOARDING_TAP_LINES[onboarding.taps % ONBOARDING_TAP_LINES.length]);
+  onboarding.taps += 1;
+  clearTimeout(onboarding.tapTimer);
+  onboarding.tapTimer = setTimeout(() => { if (onboarding.dialog) writeOnboardingLine(onboarding.line); }, ONBOARDING_TAP_REST_MS);
+}
+
+// Turns Ember's eyes toward a card when it gets keyboard focus (the pointer already moves them).
+function lookAtChoice(card) {
+  if (!card.classList.contains("onb-choice") || typeof trackEmberPointer !== "function") return;
+  const box = card.getBoundingClientRect();
+  trackEmberPointer({ clientX: box.left + box.width / 2, clientY: box.top + box.height / 2 });
+}
+
+// Ember's answer to a pick, plus what the pick changes: the unit he'll suggest after the tour
+// (from js/walkthrough.js), or how many minutes a goal takes.
+function getChoiceReply(field, choice) {
+  if (field === "dailyGoal") return choice.cheer + " That’s about " + getGoalMinutes(choice.value) + " minutes a day.";
+  const lists = {
+    reason: typeof START_BY_REASON !== "undefined" ? START_BY_REASON : null,
+    experience: typeof START_BY_EXPERIENCE !== "undefined" ? START_BY_EXPERIENCE : null
+  };
+  const pick = lists[field] && lists[field][choice.value];
+  const module = pick && MODULES.find((item) => item.id === pick.module);
+  return module ? choice.reply + " I’ll suggest Unit " + module.number + ", " + module.title + "." : choice.reply;
 }
 
 /* ---------- Building the dialog ---------- */
 
-// Builds the full-screen dialog: top bar, Ember with her bubble, the step panel and the footer.
+// Builds the paper dialog: a top row (Back and "1 of 5"), the step panel,
+// Ember's short line and the footer buttons.
 function buildOnboardingDialog() {
   const dialog = makeElement("dialog", "onb");
   dialog.setAttribute("aria-labelledby", "onb-heading");
@@ -143,34 +172,33 @@ function buildOnboardingDialog() {
   const back = makeButton("onb-back", "", goBackOnboarding);
   back.setAttribute("aria-label", "Back");
   back.append(makeOnboardingIcon("back"));
-  const progress = makeElement("div", "onb-progress");
-  progress.setAttribute("role", "progressbar");
-  progress.setAttribute("aria-label", "Setup progress");
-  progress.setAttribute("aria-valuemin", "1");
-  progress.setAttribute("aria-valuemax", String(ONBOARDING_STEPS.length));
-  progress.append(makeElement("span", "onb-progress-fill"));
-  const skip = makeButton("text-button onb-skip", "Skip setup", () => finishOnboarding("skip"));
-  top.append(back, progress, skip);
-
-  const guide = makeElement("div", "onb-guide");
-  const bubble = makeElement("div", "onb-bubble");
-  const line = makeElement("p", "onb-bubble-text");
-  line.setAttribute("aria-live", "polite");
-  bubble.append(line);
-  const emberSpot = makeElement("div", "onb-ember");
-  if (typeof createEmber === "function") {
-    const ember = createEmber();
-    emberSpot.append(ember);
-    if (typeof attachEmberInteractions === "function") attachEmberInteractions(ember);
-  }
-  guide.append(bubble, emberSpot);
+  const progress = makeElement("p", "onb-progress");
+  top.append(back, progress);   // no Skip: every new student answers the three questions, then takes the tour
 
   const panel = makeElement("div", "onb-panel");
+  const line = makeElement("p", "onb-line");
+  line.setAttribute("aria-live", "polite");
+  const companion = makeElement("div", "onb-companion");
+  companion.append(buildOnboardingEmber("onb-buddy"), line);
   const foot = makeElement("div", "onb-foot");
   const body = makeElement("div", "onb-body");
-  body.append(guide, panel);
+  body.append(panel, companion);
   dialog.append(top, body, foot);
   return dialog;
+}
+
+// One interactive Ember: the big hello Ember ("onb-ember") or the one beside the bubble ("onb-buddy").
+function buildOnboardingEmber(className) {
+  const spot = makeElement("div", className);
+  if (typeof createEmber !== "function") return spot;
+  const ember = createEmber();
+  spot.append(ember);
+  if (typeof attachEmberInteractions === "function") attachEmberInteractions(ember);
+  if (className === "onb-buddy") {
+    ember.addEventListener("click", () => answerOnboardingTap(ember));
+    ember.addEventListener("keydown", (event) => { if ((event.key === "Enter" || event.key === " ") && !event.repeat) answerOnboardingTap(ember); });
+  }
+  return spot;
 }
 
 // Builds one step's content (heading, words and choices) and its footer buttons.
@@ -194,9 +222,10 @@ function makeOnboardingHeading(text) {
 function buildHelloStep(step) {
   // DRAFT: rewrite in our own words
   step.append(
-    makeOnboardingHeading("Hi, I'm Ember."),
-    makeElement("p", "onb-lead", "I'll be beside you on every step of Flare Academy: " + getLessonCount() + " short lessons on using AI well, and on catching it when it's wrong."),
-    makeElement("p", "onb-note", "Three quick questions, and your path is ready. Nothing you pick here leaves this browser.")
+    buildOnboardingEmber("onb-ember"),
+    makeOnboardingHeading("Hi, I’m Ember."),
+    makeElement("p", "onb-lead", "Flare Academy is " + getLessonCount() + " short lessons on using AI well, and on catching it when it’s wrong."),
+    makeElement("p", "onb-note", "Three quick questions and your path is ready. Nothing you pick leaves this browser.")
   );
 }
 
@@ -204,7 +233,7 @@ function buildHelloStep(step) {
 function buildReasonStep(step) {
   step.append(makeOnboardingHeading("What brings you here?"), makeElement("p", "onb-lead", "Pick the one that fits best."));
   step.append(buildChoiceGroup("reason", ONBOARDING_REASONS.map((reason) => ({
-    value: reason.id, title: reason.title, detail: reason.detail, reply: reason.reply, art: makeOnboardingIcon(reason.icon)
+    value: reason.id, title: reason.title, detail: reason.detail, reply: reason.reply, mood: reason.mood, art: makeOnboardingIcon(reason.icon)
   })), "onb-choices-grid"));
 }
 
@@ -212,17 +241,17 @@ function buildReasonStep(step) {
 function buildExperienceStep(step) {
   step.append(makeOnboardingHeading("How much have you used AI?"), makeElement("p", "onb-lead", "Chatbots, homework helpers, image makers: they all count."));
   step.append(buildChoiceGroup("experience", ONBOARDING_LEVELS.map((level) => ({
-    value: level.id, title: level.title, detail: level.detail, reply: level.reply, art: makeLevelBars(level.bars)
+    value: level.id, title: level.title, detail: level.detail, reply: level.reply, mood: level.mood, art: makeLevelBars(level.bars)
   })), "onb-choices-list"));
 }
 
 // Step 4: pick a daily goal.
 function buildGoalStep(step) {
-  step.append(makeOnboardingHeading("Pick a daily goal"), makeElement("p", "onb-lead", "XP comes from lessons (10), activities (20) and passing a unit quiz (50)."));
+  step.append(makeOnboardingHeading("Pick a daily goal"), makeElement("p", "onb-lead", "XP comes from lessons (" + XP_PER_LESSON + "), activities (" + XP_PER_ACTIVITY + ") and passing a unit quiz (" + XP_PER_QUIZ_PASS + ")."));
   step.append(buildChoiceGroup("dailyGoal", ONBOARDING_GOALS.map((goal) => {
     const art = makeElement("span", "onb-goal-xp");
     art.append(makeElement("strong", "", String(goal.xp)), makeElement("span", "", "XP"));
-    return { value: goal.xp, title: goal.name, detail: goal.detail, reply: "That's about " + getGoalMinutes(goal.xp) + " minutes a day. You can change it any time.", art };
+    return { value: goal.xp, title: goal.name, detail: goal.detail, cheer: goal.cheer, mood: goal.mood, sparks: goal.sparks, art };
   }), "onb-choices-list onb-choices-goals"));
 }
 
@@ -235,8 +264,8 @@ function buildReadyStep(step) {
   const goal = ONBOARDING_GOALS.find((item) => item.xp === onboarding.answers.dailyGoal) || ONBOARDING_GOALS[1];
   const summary = makeElement("dl", "onb-summary");
   [
-    ["You're here for", reason ? reason.title : ""],
-    ["You've used AI", level ? level.title.toLowerCase() : ""],
+    ["You’re here for", reason ? reason.title : ""],
+    ["You’ve used AI", level ? level.title.toLowerCase() : ""],
     ["Daily goal", goal.name + ", " + goal.xp + " XP a day"],
     ["First lesson", "1.1 " + lesson.title + ", " + lesson.minutes + " min"]
   ].filter(([, value]) => value).forEach(([term, value]) => {
@@ -244,7 +273,7 @@ function buildReadyStep(step) {
     row.append(makeElement("dt", "", term), makeElement("dd", "", value));
     summary.append(row);
   });
-  step.append(makeOnboardingHeading("Your path is ready"), makeElement("p", "onb-lead", "Unit 1, " + first.title + ", starts with a game: guess the next word like a chatbot does."), summary);
+  step.append(makeOnboardingHeading("Your path is ready"), makeElement("p", "onb-lead", "Next, Ember shows you around the units and suggests where to start. Unit 1, " + first.title + ", opens with a game: guess the next word the way a chatbot does."), summary);
 }
 
 // A group of radio-style choice cards. Arrow keys move between them; picking one saves the answer.
@@ -267,16 +296,17 @@ function buildChoiceGroup(field, choices, className) {
   });
   buttons.forEach((button) => group.append(button));
   group.addEventListener("keydown", (event) => moveChoiceFocus(event, group, field, choices));
+  group.addEventListener("focusin", (event) => lookAtChoice(event.target));
   markChoices(group, String(onboarding.answers[field]));
   return group;
 }
 
-// Saves one picked answer, marks it, and lets Ember react to it.
+// Saves one picked answer, marks it, and lets Ember react to it in his own way.
 function pickChoice(group, field, choice, button) {
   onboarding.answers[field] = choice.value;
   markChoices(group, String(choice.value));
   button.focus();
-  setOnboardingLine(choice.reply, "happy");
+  setOnboardingLine(getChoiceReply(field, choice), choice.mood || "happy", choice.sparks);
   updateOnboardingFoot();
 }
 
@@ -323,16 +353,14 @@ function updateOnboardingFoot() {
   const foot = onboarding.dialog.querySelector(".onb-foot");
   const name = ONBOARDING_STEPS[onboarding.index];
   if (name === "ready") {
-    const start = makeElement("a", "button button-primary button-large onb-start", "Start lesson 1.1");
-    start.href = getStepAddress(MODULES[0].id, MODULES[0].lessons[0].id);
-    start.addEventListener("click", () => saveOnboardingAnswers());
-    const tour = makeButton("button button-quiet button-large onb-tour", "Show me around", () => finishOnboarding("tour"));
-    foot.replaceChildren(tour, start);
+    // One way on: the tour of the modules, which ends with Ember's suggestion of where to start
+    const tour = makeButton("button button-primary onb-tour", "Show me the units", () => finishOnboarding("tour"));
+    foot.replaceChildren(tour);
     return;
   }
   const field = getStepField(name);
   const ready = !field || Boolean(onboarding.answers[field]);
-  const next = makeButton("button button-primary button-large onb-next", name === "hello" ? "Let's go" : "Continue", goNextOnboarding);
+  const next = makeButton("button button-primary onb-next", name === "hello" ? "Let’s go" : "Continue", goNextOnboarding);
   next.setAttribute("aria-disabled", String(!ready));
   const old = foot.querySelector(".onb-next");
   const hadFocus = old && document.activeElement === old;
@@ -340,17 +368,22 @@ function updateOnboardingFoot() {
   if (hadFocus) next.focus();
 }
 
-// Ember's first line for each step.
+// Ember's line when a step opens, before you pick. It says how the answer will be used.
 function getStepLine(name) {
   // DRAFT: rewrite in our own words
   const lines = {
-    hello: "Hi! Press me any time to say hi back.",
-    reason: "Tell me a little about you. There's no wrong answer.",
-    experience: "Honest answers help me give you the right tips.",
-    goal: "Small steps every day beat one giant cram.",
-    ready: "Let's go! I'll wait for you beside your first lesson."
+    hello: "",
+    reason: "Pick the closest one. It helps me suggest where to start.",
+    experience: "Be honest! This only changes where I suggest you start.",
+    goal: "Small goals are fine. Showing up is what keeps the streak.",
+    ready: "All set! Press Show me the units and I’ll show you around."
   };
   return lines[name];
+}
+
+// Ember's reaction when a step opens: a wave hello, a hop when the path is ready, calm otherwise.
+function getStepReaction(name) {
+  return { hello: "wave", ready: "hop" }[name] || "";
 }
 
 // Shows one step: slides the old one out and the new one in, then moves focus to its heading.
@@ -362,27 +395,40 @@ function showOnboardingStep(index, direction) {
   const newStep = buildOnboardingStep(name);
   onboarding.dialog.dataset.step = name;
   onboarding.dialog.querySelector(".onb-back").hidden = index === 0;
-  const progress = onboarding.dialog.querySelector(".onb-progress");
-  progress.setAttribute("aria-valuenow", String(index + 1));
-  progress.setAttribute("aria-valuetext", "Step " + (index + 1) + " of " + ONBOARDING_STEPS.length);
-  progress.style.setProperty("--done", String((index + 1) / ONBOARDING_STEPS.length));
+  onboarding.dialog.querySelector(".onb-progress").textContent = (index + 1) + " of " + ONBOARDING_STEPS.length;
   panel.append(newStep);
   updateOnboardingFoot();
-  setOnboardingLine(getStepLine(name), name === "ready" ? "spin" : name === "hello" ? "wave" : "");
+  setOnboardingLine(getStepLine(name), getStepReaction(name), name === "ready" ? 8 : 0);
   slideSteps(oldStep, newStep, direction);
   newStep.querySelector(".onb-heading").focus({ preventScroll: true });
 }
 
-// Slides the outgoing step away and the incoming one into place (420 ms), or swaps them at once.
+// Slides the outgoing step away and the incoming one in from the side you're heading (260 ms),
+// or swaps them at once when motion is off.
 function slideSteps(oldStep, newStep, direction) {
   if (!oldStep) return;
   if (!onboardingMotionAllowed() || typeof newStep.animate !== "function") { oldStep.remove(); return; }
   onboarding.busy = true;
   oldStep.classList.add("is-leaving");
-  const shift = 40 * direction;
-  const timing = { duration: 420, easing: "cubic-bezier(0.22, 1, 0.36, 1)" };
-  oldStep.animate([{ opacity: 1, transform: "translateX(0)" }, { opacity: 0, transform: "translateX(" + -shift + "px)" }], timing).onfinish = () => oldStep.remove();
-  newStep.animate([{ opacity: 0, transform: "translateX(" + shift + "px)" }, { opacity: 1, transform: "translateX(0)" }], timing).onfinish = () => { onboarding.busy = false; };
+  const shift = 24 * direction;
+  const leave = { duration: 180, easing: "cubic-bezier(0.4, 0, 1, 1)" };
+  const arrive = { duration: 260, easing: "cubic-bezier(0.23, 1, 0.32, 1)" };
+  oldStep.animate([{ opacity: 1, transform: "translateX(0)" }, { opacity: 0, transform: "translateX(" + -shift + "px)" }], leave).onfinish = () => oldStep.remove();
+  newStep.animate([{ opacity: 0, transform: "translateX(" + shift + "px)" }, { opacity: 1, transform: "translateX(0)" }], arrive).onfinish = () => { onboarding.busy = false; };
+}
+
+// The dialog's arrival (and, played backwards, its exit): it rises 8 px out of a fade.
+function getOnboardingFrames() {
+  return [{ opacity: 0, transform: "translateY(8px) scale(0.98)" }, { opacity: 1, transform: "translateY(0) scale(1)" }];
+}
+
+// Fades the dim behind the dialog in or out, where the browser can animate it.
+function fadeOnboardingBackdrop(dialog, show, duration) {
+  try {
+    dialog.animate([{ opacity: show ? 0 : 1 }, { opacity: show ? 1 : 0 }], { duration, easing: "ease-out", fill: "forwards", pseudoElement: "::backdrop" });
+  } catch (error) {
+    // Older browsers can't animate ::backdrop; it simply appears.
+  }
 }
 
 // Continue: goes to the next step once the current one has its answer.
@@ -392,6 +438,8 @@ function goNextOnboarding() {
   const field = getStepField(name);
   if (field && !onboarding.answers[field]) {
     setOnboardingLine("Pick one first, then continue.", "amazed");
+    const first = onboarding.dialog.querySelector(".onb-step:not(.is-leaving) .onb-choice");
+    if (first) first.focus();
     return;
   }
   if (onboarding.index < ONBOARDING_STEPS.length - 1) showOnboardingStep(onboarding.index + 1, 1);
@@ -428,7 +476,8 @@ function finishOnboarding(how) {
     if (onboarding.onDone) onboarding.onDone(how);
   };
   if (!onboardingMotionAllowed() || typeof dialog.animate !== "function") { close(); return; }
-  dialog.animate([{ opacity: 1, transform: "scale(1)" }, { opacity: 0, transform: "scale(1.02)" }], { duration: 320, easing: "cubic-bezier(0.4, 0, 1, 1)" }).onfinish = close;
+  fadeOnboardingBackdrop(dialog, false, 180);
+  dialog.animate(getOnboardingFrames().reverse(), { duration: 180, easing: "cubic-bezier(0.4, 0, 1, 1)", fill: "forwards" }).onfinish = close;
 }
 
 // Opens setup. options.startAt picks the first step (1 to 5); options.onDone(how) runs at the end.
@@ -442,6 +491,7 @@ function startOnboarding(options) {
   onboarding.dialog.showModal();
   showOnboardingStep(Math.max(0, (settings.startAt || 1) - 1), 1);
   if (onboardingMotionAllowed() && typeof onboarding.dialog.animate === "function") {
-    onboarding.dialog.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 360, easing: "ease-out" });
+    fadeOnboardingBackdrop(onboarding.dialog, true, 220);
+    onboarding.dialog.animate(getOnboardingFrames(), { duration: 260, easing: "cubic-bezier(0.23, 1, 0.32, 1)" });
   }
 }

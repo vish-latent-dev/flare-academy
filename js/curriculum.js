@@ -42,7 +42,7 @@ const WARMUP_CARDS = [
   {
     statement: "Chatbots look up every answer in a giant database.",
     isFact: false,
-    why: "Myth. A chatbot writes by predicting likely next words from patterns it learned. It only looks things up when it's connected to search.",
+    why: "Myth. A chatbot writes by predicting likely next words from patterns it learned. It only looks things up when it’s connected to search.",
     lesson: "1.1"
   },
   {
@@ -52,7 +52,7 @@ const WARMUP_CARDS = [
     lesson: "1.2"
   },
   {
-    statement: "If an AI sounds confident, it's probably right.",
+    statement: "If an AI sounds confident, it’s probably right.",
     isFact: false,
     why: "Myth. AI can sound completely sure and still be wrong. These confident mistakes are called hallucinations.",
     lesson: "1.3"
@@ -60,11 +60,11 @@ const WARMUP_CARDS = [
   {
     statement: "The secret to a good prompt is a magic phrase like \"you are a genius.\"",
     isFact: false,
-    why: "Myth. Good prompts give clear information: the task, who it's for, the context, the limits and the format.",
+    why: "Myth. Good prompts give clear information: the task, who it’s for, the context, the limits and the format.",
     lesson: "4.1"
   },
   {
-    statement: "A study-planner app doesn't need permission to send emails as you.",
+    statement: "A study-planner app doesn’t need permission to send emails as you.",
     isFact: true,
     why: "Fact. Planning needs your schedule and due dates. Sending emails in your name goes far beyond the job.",
     lesson: "6.1"
@@ -78,8 +78,8 @@ const WORKFLOWS = [
     id: "explain-concept",
     title: "Explain a hard concept",
     category: "Learn",
-    whenUseful: "You missed a class, or the textbook explanation didn't click.",
-    example: "I'm in 9th grade and I don't understand [topic]. Explain it in 3 short paragraphs with one everyday example. Then ask me one question to check that I understood.",
+    whenUseful: "You missed a class, or the textbook explanation didn’t click.",
+    example: "I’m in 9th grade and I don’t understand [topic]. Explain it in 3 short paragraphs with one everyday example. Then ask me one question to check that I understood.",
     yourJob: "Say what you already know and what confuses you. Answer the check question yourself, then compare the explanation with your notes or textbook.",
     limits: "The explanation can be wrong or too simple. Check key facts in your class materials, and ask your teacher if they disagree.",
     lesson: { module: "description", step: "lesson-1" }
@@ -99,9 +99,9 @@ const WORKFLOWS = [
     title: "Verify a claim",
     category: "Check",
     whenUseful: "An AI answer, post or video states a fact you want to use in your work.",
-    example: "Here is a claim: \"[paste the claim]\". Tell me exactly what it claims and what evidence would support it. List the kinds of trusted sources I could check. Don't tell me if it's true. I'll check the sources myself.",
-    yourJob: "Open at least one real source yourself and find where it says the claim. If you can't find it, don't use the claim.",
-    limits: "AI can't confirm facts for you, and it can invent sources that look real. Only a source you open and read counts as checked.",
+    example: "Here is a claim: \"[paste the claim]\". Tell me exactly what it claims and what evidence would support it. List the kinds of trusted sources I could check. Don’t tell me if it’s true. I’ll check the sources myself.",
+    yourJob: "Open at least one real source yourself and find where it says the claim. If you can’t find it, don’t use the claim.",
+    limits: "AI can’t confirm facts for you, and it can invent sources that look real. Only a source you open and read counts as checked.",
     lesson: { module: "discernment", step: "lesson-1" }
   }
 ];

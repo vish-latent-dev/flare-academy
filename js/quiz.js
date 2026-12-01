@@ -1,19 +1,13 @@
-// quiz.js: the module quiz, as a conversation with Ember. Each try draws 5 questions
+// quiz.js: the module quiz, one calm question at a time. Each try draws 10 questions
 // from the module's bank: one from each lesson, then more at random. The learner picks
-// an answer and presses Check answer, which locks only that answer; Ember explains it
-// at once, right under the choices. Finish quiz saves the try and shows the reward.
-// Pass with 4 of 5. The best score is kept, and retakes are unlimited. No timer.
-// Owner: Member B.
+// an answer and presses Check answer, which locks only that answer; a short explanation
+// appears right under the choices. Finish quiz saves the try and shows the result.
+// Pass with 8 of 10. The best score is kept, and retakes are unlimited. No timer.
+// Ember stays out of the quiz (see documentation/look-and-motion.md). Owner: Member B.
 
-const QUIZ_LENGTH = 5;
+const QUIZ_LENGTH = 10;   // keep QUIZ_OUT_OF in storage.js the same number
 const QUIZ_ATTEMPT_VERSION = 2;
-const QUIZ_WAITING_LINE = "Take your time. Pick the answer that fits.";
 const QUIZ_NUDGE_LINE = "Pick one answer first, then press Check answer.";
-const QUIZ_OPENERS = {
-  correct: ["Nice work.", "You got it.", "Exactly.", "Spot on.", "Yes, that's it."],
-  incorrect: ["Good try.", "Close, but not this one.", "Not this time.", "Good thinking, but no.", "Almost."]
-};
-const QUIZ_NUMBER_WORDS = ["Zero", "One", "Two", "Three", "Four", "Five"];
 
 let quiz = null;   // the quiz on screen: its area, module, step, attempt and the parts of its card
 
@@ -45,7 +39,7 @@ function findChoice(question, choiceId) {
   return question.choices.find((choice) => choice.id === choiceId) || null;
 }
 
-// Draws 5 question ids: one from each lesson, then more from the rest, in random order.
+// Draws QUIZ_LENGTH question ids: one from each lesson, then more from the rest, in random order.
 function drawQuiz(moduleId) {
   const bank = getModuleQuestions(moduleId);
   const picked = [];
@@ -67,13 +61,14 @@ function quizKey(moduleId) {
   return SESSION_PREFIX + "quiz." + moduleId;
 }
 
-// Makes a fresh attempt: 5 new questions, nothing picked or checked yet.
+// Makes a fresh attempt: QUIZ_LENGTH new questions, nothing picked or checked yet.
 function createAttempt(moduleId) {
   return { version: QUIZ_ATTEMPT_VERSION, ids: drawQuiz(moduleId), index: 0, selected: {}, checked: {}, finished: false };
 }
 
 // Turns a saved attempt (new or older shape) into the current shape, or null if it's damaged.
 // Older attempts saved { ids, answers, index }: their picked answers come back unchecked.
+// An attempt from the old 5-question quiz has the wrong length, so it starts fresh.
 function normalizeAttempt(saved) {
   if (!saved || !Array.isArray(saved.ids) || saved.ids.length !== QUIZ_LENGTH) return null;
   if (!saved.ids.every((id) => findQuestion(id))) return null;
@@ -152,14 +147,9 @@ function showQuizScreen(screen, heading) {
   if (screen.getBoundingClientRect().top < 0) screen.scrollIntoView({ block: "start" });
 }
 
-// Makes Ember for the quiz: a small live Ember that takes the quiz's poses.
-function makeQuizEmber() {
-  const holder = makeElement("div", "quiz-ember");
-  holder.append(makeEmberImage("quiz-ember-art", 72));
-  return holder;
-}
-
-// The start screen: the module, "5 questions · Pass with 4", how checking works, and one button.
+// The start screen, as one card tinted in the unit's colour: the unit's tile and title, four
+// facts (questions, the pass mark, your best, the XP), what it covers and how checking works
+// side by side, then one button.
 function showQuizStart() {
   const state = loadState();
   const module = quiz.module;
@@ -168,33 +158,80 @@ function showQuizStart() {
   const attempt = quiz.attempt;
 
   const screen = makeElement("section", "quiz-card quiz-start");
-  const main = makeElement("div", "quiz-start-main");
-  const heading = makeElement("h2", "quiz-start-title", module.title);
+  screen.style.setProperty("--quiz-a", "var(--unit-" + module.number + "-a)");
+  const heading = makeElement("h2", "quiz-start-title");
+  heading.append(makeElement("span", "quiz-start-kicker", "Unit " + module.number + " quiz"), makeElement("span", "", module.title));
   heading.id = "quiz-start-title";
   screen.setAttribute("aria-labelledby", heading.id);
-  const meta = makeElement("p", "quiz-start-meta");
-  meta.append(makeElement("span", "", QUIZ_LENGTH + " questions"), makeElement("span", "quiz-dot", " · "), makeElement("span", "", "Pass with " + PASSING_SCORE));
-  main.append(makeElement("p", "quiz-eyebrow", "Module " + module.number + " quiz"), heading, meta,
-    makeElement("p", "quiz-start-how", "Pick an answer, then press Check answer. That locks your choice, and Ember explains it right away."));
-  if (!passed) main.append(makeElement("p", "quiz-xp-note", "First pass earns " + XP_PER_QUIZ_PASS + " XP"));
-  if (attempt) {
-    main.append(makeElement("p", "quiz-resume-note", "Saved in this tab: question " + (attempt.index + 1) + " of " + QUIZ_LENGTH + ", with " + countChecked(attempt) + " checked."));
-  }
+  const top = makeElement("div", "quiz-start-top");
+  if (typeof makeUnitIcon === "function") top.append(makeUnitIcon(module, "unit-icon-lg"));
+  top.append(heading);
+  // DRAFT: rewrite in our own words
+  const lead = makeElement("p", "quiz-start-lead", "There’s no timer, and you can retake it as often as you like.");
+  const facts = makeElement("div", "quiz-start-facts");
+  facts.append(buildQuizCovers(module), buildQuizHow(module));
+  screen.append(top, lead, buildQuizSpecs(best, passed), facts);
 
   const actions = makeElement("div", "quiz-start-actions");
   actions.append(makeButton("button button-primary", attempt ? "Resume quiz" : (passed ? "Retake quiz" : "Start quiz"), attempt ? resumeAttempt : startAttempt));
-  if (passed && !attempt) actions.append(makeNextQuietLink(getQuizNextAction()));
-  main.append(actions);
-  if (best !== undefined) {
-    main.append(makeElement("p", "quiz-best", (passed ? "Passed. " : "") + "Best score so far: " + best + " of " + QUIZ_LENGTH + "."));
-  }
+  if (attempt) actions.append(makeElement("p", "quiz-resume-note", "Saved on question " + (attempt.index + 1) + " of " + QUIZ_LENGTH + ", with " + countChecked(attempt) + " checked."));
+  else if (passed) actions.append(makeNextQuietLink(getQuizNextAction()));
+  screen.append(actions);
 
-  const side = makeElement("div", "quiz-start-side");
-  side.setAttribute("aria-hidden", "true");
-  side.append(makeQuizEmber(), makeElement("p", "quiz-start-say", attempt ? "Welcome back. Your checked answers are still here." : "One question at a time. I'll react after each answer you check."));
-  screen.append(main, side);
   showQuizScreen(screen, heading);
   if (typeof setPhoenixState === "function") setPhoenixState("idle");
+}
+
+// Makes one fact tile: a big value over a small label.
+function makeQuizSpec(value, label, kind) {
+  const item = makeElement("li", "quiz-spec");
+  if (kind) item.dataset.kind = kind;
+  item.append(makeElement("strong", "quiz-spec-value", value), makeElement("span", "quiz-spec-label", label));
+  return item;
+}
+
+// The "your best" fact: "None yet" before a first try, then the best score (green once passed).
+function makeBestSpec(best, passed) {
+  if (best === undefined) return makeQuizSpec("None yet", "your best", "empty");
+  return makeQuizSpec(best + "/" + QUIZ_LENGTH, "your best", passed ? "passed" : "");
+}
+
+// The four facts: how many questions, the pass mark, your best score so far, and the XP the
+// first pass earns (or "Passed" once you have).
+function buildQuizSpecs(best, passed) {
+  const list = makeElement("ul", "quiz-specs");
+  list.setAttribute("aria-label", "This quiz at a glance");
+  list.append(
+    makeQuizSpec(String(QUIZ_LENGTH), "questions"),
+    makeQuizSpec(String(PASSING_SCORE), "right to pass"),
+    makeBestSpec(best, passed),
+    passed ? makeQuizSpec("Passed", "XP earned", "passed") : makeQuizSpec("+" + XP_PER_QUIZ_PASS + " XP", "first pass", "xp")
+  );
+  return list;
+}
+
+// What the quiz covers: the module's lessons as soft rows, numbered like the path ("1.2").
+function buildQuizCovers(module) {
+  const box = makeElement("div", "quiz-start-box");
+  const list = makeElement("ul", "quiz-start-list");
+  module.lessons.forEach((lesson, index) => {
+    const item = makeElement("li");
+    item.append(makeElement("span", "quiz-start-number", module.number + "." + (index + 1)), makeElement("span", "", lesson.title));
+    list.append(item);
+  });
+  box.append(makeElement("h3", "quiz-start-subhead", "What it covers"), list);
+  return box;
+}
+
+// How checking works, in three steps, and where the questions come from.
+function buildQuizHow(module) {
+  const box = makeElement("div", "quiz-start-box");
+  const list = makeElement("ol", "quiz-start-steps");
+  // DRAFT: rewrite in our own words
+  ["Pick the answer you think is right.", "Press Check answer. Your choice locks.", "Read why, then go on."].forEach((text) => list.append(makeElement("li", "", text)));
+  const bank = makeElement("p", "quiz-start-bank", "Each try draws " + QUIZ_LENGTH + " of this unit’s " + getModuleQuestions(module.id).length + " questions.");
+  box.append(makeElement("h3", "quiz-start-subhead", "How it works"), list, bank);
+  return box;
 }
 
 // Draws a fresh set of questions and shows the first one.
@@ -215,8 +252,8 @@ function resumeAttempt() {
 
 /* ---------- One question at a time ---------- */
 
-// Builds the question screen once: status, question, Ember's feedback and the actions.
-// Moving between questions refills these parts, so Ember and the card stay put.
+// Builds the question screen once: status, question, the explanation panel and the actions.
+// Moving between questions refills these parts, so the screen itself stays put.
 function buildQuestionScreen() {
   const screen = makeElement("section", "quiz-card quiz-asking");
   screen.setAttribute("aria-labelledby", "quiz-question-title");
@@ -226,7 +263,13 @@ function buildQuestionScreen() {
   const steps = makeElement("ol", "quiz-steps");
   steps.setAttribute("aria-label", "Quiz progress");
   for (let index = 0; index < QUIZ_LENGTH; index += 1) steps.append(makeElement("li", "quiz-step"));
-  status.append(count, steps);
+  const streak = makeElement("p", "quiz-streak");
+  streak.hidden = true;
+  if (typeof makeIcon === "function") streak.append(makeIcon("fire", "quiz-streak-icon"));
+  streak.append(makeElement("span", "quiz-streak-number", "0"), makeElement("span", "", " in a row"));
+  const top = makeElement("div", "quiz-status-top");
+  top.append(count, streak);
+  status.append(top, steps);
 
   const form = makeElement("form", "quiz-form");
   form.noValidate = true;
@@ -243,7 +286,7 @@ function buildQuestionScreen() {
   const bubbleText = makeElement("p", "quiz-bubble-text");
   const bubbleMore = makeElement("p", "quiz-bubble-more");
   bubble.append(bubbleTitle, bubbleText, bubbleMore);
-  feedback.append(makeQuizEmber(), bubble);
+  feedback.append(bubble);
 
   const actions = makeElement("div", "quiz-actions");
   const previous = makeButton("button button-quiet quiz-previous", "Previous", goToPreviousQuestion);
@@ -255,12 +298,37 @@ function buildQuestionScreen() {
   const announcer = makeElement("p", "visually-hidden");
   announcer.setAttribute("aria-live", "polite");
   screen.append(status, form, announcer);
-  quiz.parts = { screen, count, steps, group, feedback, bubble, bubbleTitle, bubbleText, bubbleMore, previous, primary, announcer };
+  quiz.parts = { screen, count, streak, steps, group, feedback, bubble, bubbleTitle, bubbleText, bubbleMore, previous, primary, announcer };
 }
 
-// Shows one question. A checked question comes back locked with its original feedback,
-// and nothing is replayed: no pose, no announcement.
+// Shows one question. Moving to another question plays the old one out and the new one in
+// (options.direction: 1 for Continue, -1 for Previous); the first one simply appears.
 function showQuestion(index, options) {
+  const parts = quiz.parts;
+  const direction = options && options.direction;
+  if (quiz.leaving) quiz.leaving.finish();   // a fast second press skips straight to the next question
+  if (direction && parts.screen.isConnected && quizMotionAllowed() && parts.group.animate) {
+    quiz.leaving = parts.group.animate([
+      { opacity: 1, transform: "none", filter: "blur(0)" },
+      { opacity: 0, transform: "translateX(" + (direction > 0 ? -20 : 20) + "px)", filter: "blur(3px)" }
+    ], { duration: 140, easing: "cubic-bezier(0.23, 1, 0.32, 1)", fill: "forwards" });
+    const swap = () => { clearTimeout(fallback); quiz.leaving = null; fillQuestion(index, options); };
+    const fallback = setTimeout(() => { if (quiz.leaving) quiz.leaving.finish(); }, 400);   // if the page's clock is paused, swap anyway
+    quiz.leaving.onfinish = swap;
+    return;
+  }
+  fillQuestion(index, options);
+}
+
+// True unless the device asks for reduced motion or the student turned animations off.
+function quizMotionAllowed() {
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return !reduced && document.documentElement.dataset.motion !== "off";
+}
+
+// Puts one question on the card. A checked question comes back locked with its original
+// feedback, and nothing is replayed: no pose, no announcement.
+function fillQuestion(index, options) {
   const attempt = quiz.attempt;
   const parts = quiz.parts;
   attempt.index = index;
@@ -270,13 +338,27 @@ function showQuestion(index, options) {
 
   parts.count.textContent = "Question " + (index + 1) + " of " + attempt.ids.length;
   fillQuestionGroup(question, checkedId);
-  if (checkedId) showFeedback(buildQuizFeedback(question, checkedId, index), false);
-  else showWaiting(QUIZ_WAITING_LINE);
+  playQuestionEntry(options && options.direction);
+  if (checkedId) showFeedback(buildQuizFeedback(question, checkedId), false);
+  else showWaiting();
   updateQuizSteps();
   updateQuizActions();
+  updateQuizStreak(false);
   if (!parts.screen.isConnected) quiz.area.replaceChildren(parts.screen);
   if (options && options.focus) focusQuestionHeading();
   if (typeof setPhoenixState === "function") setPhoenixState(checkedId ? "idle" : "thinking");
+}
+
+// Slides the new question in from the side you're moving toward, with its answers following in turn.
+function playQuestionEntry(direction) {
+  const group = quiz.parts.group;
+  group.getAnimations().forEach((animation) => animation.cancel());   // clears the finished exit
+  delete group.dataset.enter;
+  delete group.dataset.justChecked;
+  if (!direction) return;
+  group.querySelectorAll(".quiz-choice").forEach((row, order) => row.style.setProperty("--i", String(order)));
+  void group.offsetWidth;   // lets the entrance play again
+  group.dataset.enter = direction > 0 ? "forward" : "back";
 }
 
 // Fills the answer group: the question as its heading, then one row per choice.
@@ -289,13 +371,61 @@ function fillQuestionGroup(question, checkedId) {
   legend.append(heading);
   const choices = makeElement("div", "quiz-choices");
   question.choices.forEach((choice) => choices.append(buildChoiceRow(question, choice, checkedId)));
-  group.replaceChildren(legend, choices);
+  const exhibit = buildQuizExhibit(question);
+  group.replaceChildren(...(exhibit ? [legend, exhibit, choices] : [legend, choices]));
   group.disabled = Boolean(checkedId);
   group.dataset.locked = String(Boolean(checkedId));
 }
 
-// Builds one full-width choice row around a native radio button. After checking, the row
-// says in words whether it was your answer and whether it was right.
+// Builds the exhibit some questions show above their answers: a short practice prompt or AI
+// reply to judge, drawn like a chat, under the label every made-up AI answer carries.
+// Returns null when the question has no exhibit.
+function buildQuizExhibit(question) {
+  const exhibit = question.exhibit;
+  if (!exhibit || !Array.isArray(exhibit.lines) || !exhibit.lines.length) return null;
+  const figure = makeElement("figure", "quiz-exhibit");
+  figure.dataset.kind = exhibit.kind || "chat";
+  const caption = makeElement("figcaption", "quiz-exhibit-label", exhibit.label || "Practice example written by our team, not a live AI.");
+  const lines = makeElement("div", "quiz-exhibit-lines");
+  exhibit.lines.forEach((line) => {
+    const row = makeElement("div", "quiz-exhibit-line");
+    row.dataset.speaker = line.speaker === "AI" ? "ai" : "you";
+    row.append(makeElement("span", "quiz-exhibit-who", line.speaker === "AI" ? "AI" : "You"), makeElement("p", "quiz-exhibit-text", line.text));
+    lines.append(row);
+  });
+  figure.append(caption, lines);
+  return figure;
+}
+
+// Counts the right answers in a row up to the question on screen, for the streak chip.
+function countRightInARow(attempt) {
+  let streak = 0;
+  for (let index = attempt.index; index >= 0; index -= 1) {
+    const question = findQuestion(attempt.ids[index]);
+    const picked = question && attempt.checked[question.id];
+    if (!picked) { if (index === attempt.index) continue; break; }
+    if (picked !== question.answer) break;
+    streak += 1;
+  }
+  return streak;
+}
+
+// Shows "3 in a row" beside the question count once two or more are right in a row; it pops
+// once when the streak grows on a fresh check.
+function updateQuizStreak(fresh) {
+  const chip = quiz.parts.streak;
+  const streak = countRightInARow(quiz.attempt);
+  chip.hidden = streak < 2;
+  chip.querySelector(".quiz-streak-number").textContent = String(streak);
+  if (fresh && streak >= 2 && quizMotionAllowed()) {
+    delete chip.dataset.pop;
+    void chip.offsetWidth;   // lets the pop play again for the next one in a row
+    chip.dataset.pop = "true";
+  }
+}
+
+// Builds one full-width answer tile around a native radio button. After checking, the
+// tile says in words whether your pick was right ("Correct") or not ("Not quite").
 function buildChoiceRow(question, choice, checkedId) {
   const row = makeElement("label", "quiz-choice");
   const input = makeElement("input");
@@ -310,8 +440,12 @@ function buildChoiceRow(question, choice, checkedId) {
     const isAnswer = choice.id === question.answer;
     const isPick = choice.id === checkedId;
     row.dataset.result = isAnswer ? (isPick ? "right-pick" : "right") : (isPick ? "wrong-pick" : "other");
-    const tagText = isAnswer ? (isPick ? "✓ Your answer, correct" : "✓ Correct answer") : (isPick ? "✗ Your answer" : "");
-    if (tagText) row.append(makeElement("span", "quiz-choice-tag", tagText));
+    const tagText = isAnswer ? (isPick ? "Correct" : "Correct answer") : (isPick ? "Not quite" : "");
+    if (tagText) {
+      const tag = makeElement("span", "quiz-choice-tag", tagText);
+      if (typeof makeIcon === "function") tag.prepend(makeIcon(isAnswer ? "tick" : "cross", "tag-icon"));
+      row.append(tag);
+    }
   }
   return row;
 }
@@ -321,7 +455,7 @@ function rememberPick(questionId, choiceId) {
   if (quiz.attempt.checked[questionId]) return;
   quiz.attempt.selected[questionId] = choiceId;
   saveAttempt();
-  if (quiz.parts.feedback.dataset.kind === "waiting") showWaiting(QUIZ_WAITING_LINE);
+  if (quiz.parts.feedback.dataset.kind === "nudge") showWaiting();
 }
 
 // Moves focus to the question heading, so keyboard and screen reader users start there.
@@ -332,7 +466,7 @@ function focusQuestionHeading() {
   heading.focus({ preventScroll: true });
 }
 
-// Marks the five progress segments: right, missed, current or still open, and fills
+// Marks the progress segments, one per question: right, missed, current or still open, and fills
 // the top bar's progress (lesson-player.js) by how many answers are checked.
 function updateQuizSteps() {
   const attempt = quiz.attempt;
@@ -350,7 +484,7 @@ function updateQuizSteps() {
 }
 
 // Sets the actions: Previous (after question 1) and one primary button that reads
-// Check answer, Continue, or Finish quiz once all five answers are checked.
+// Check answer, Next question, or Finish quiz once every answer is checked.
 function updateQuizActions() {
   const attempt = quiz.attempt;
   const parts = quiz.parts;
@@ -358,7 +492,7 @@ function updateQuizActions() {
   parts.previous.hidden = attempt.index === 0;
   let label = "Check answer";
   if (attempt.checked[id]) {
-    if (attempt.index < attempt.ids.length - 1) label = "Continue";
+    if (attempt.index < attempt.ids.length - 1) label = "Next question";
     else if (countChecked(attempt) === attempt.ids.length) label = "Finish quiz";
     else label = "Go to question " + (firstUncheckedIndex(attempt) + 1);
   }
@@ -366,7 +500,7 @@ function updateQuizActions() {
   parts.primary.dataset.action = label === "Check answer" ? "check" : label === "Finish quiz" ? "finish" : "next";
 }
 
-// Runs whatever the primary button says: check, continue or finish.
+// Runs whatever the primary button says: check, next question or finish.
 function runPrimaryAction() {
   const action = quiz.parts.primary.dataset.action;
   if (action === "check") checkAnswer();
@@ -376,11 +510,10 @@ function runPrimaryAction() {
 
 /* ---------- Checking one answer ---------- */
 
-// Checks the picked answer: locks only this question, saves it, and Ember reacts once.
+// Checks the picked answer: locks only this question, saves it, and shows why once.
 function checkAnswer() {
   const attempt = quiz.attempt;
-  const index = attempt.index;
-  const question = findQuestion(attempt.ids[index]);
+  const question = findQuestion(attempt.ids[attempt.index]);
   if (attempt.checked[question.id]) return;   // a repeated check changes nothing
   const picked = attempt.selected[question.id];
   if (!picked) {
@@ -391,11 +524,14 @@ function checkAnswer() {
   attempt.checked[question.id] = picked;
   saveAttempt();
 
-  const feedback = buildQuizFeedback(question, picked, index);
+  const feedback = buildQuizFeedback(question, picked);
   fillQuestionGroup(question, picked);
+  quiz.parts.group.dataset.justChecked = "true";   // only a fresh check lets the explanation rise in
   showFeedback(feedback, true);
   updateQuizSteps();
   updateQuizActions();
+  updateQuizStreak(true);
+  quiz.parts.feedback.scrollIntoView({ block: "nearest", behavior: quizMotionAllowed() ? "smooth" : "auto" });   // keeps the explanation clear of the bottom bar
   quiz.parts.primary.focus({ preventScroll: true });
   announceQuiz(feedback.announcement);
   if (typeof setPhoenixState === "function") setPhoenixState(feedback.kind === "correct" ? "correct" : "retry");
@@ -411,48 +547,47 @@ function endSentence(text) {
   return /[.!?]["”)]?$/.test(text) ? text : text + ".";
 }
 
-// Builds Ember's reaction to a checked answer from that question's real explanations:
-// a short opener, then why (right) or a clue from the picked choice (missed).
-function buildQuizFeedback(question, pickedId, index) {
+// Builds the explanation for a checked answer from that question's real explanations:
+// why (right), or a clue from the picked choice and then why the answer fits (missed).
+function buildQuizFeedback(question, pickedId) {
   const picked = findChoice(question, pickedId);
   const answer = findChoice(question, question.answer);
-  const isRight = pickedId === question.answer;
-  const openers = QUIZ_OPENERS[isRight ? "correct" : "incorrect"];
-  const opener = openers[index % openers.length];
-  if (isRight) {
+  if (pickedId === question.answer) {
     const why = trimExplanation(answer.explanation);
-    return { kind: "correct", title: "Correct", text: opener + " " + why, more: "", announcement: "Correct. " + why };
+    return { kind: "correct", title: "Correct", text: why, more: "", announcement: "Correct. " + why };
   }
   const clue = trimExplanation(picked.explanation);
   const fits = trimExplanation(answer.explanation);
   return {
     kind: "incorrect",
     title: "Not quite",
-    text: opener + " " + clue,
+    text: clue,
     more: "The right answer is marked above. " + fits,
     announcement: "Not quite. You picked: " + endSentence(picked.text) + " The right answer is: " + endSentence(answer.text) + " " + clue
   };
 }
 
-// Shows Ember's neutral line before an answer is checked. It never hints at the answer.
-function showWaiting(line) {
+// Empties the explanation panel before an answer is checked, or shows a nudge to pick one first.
+// It never hints at the answer.
+function showWaiting(nudge) {
   const parts = quiz.parts;
-  parts.feedback.dataset.kind = "waiting";
+  parts.feedback.dataset.kind = nudge ? "nudge" : "waiting";
   parts.bubble.removeAttribute("data-fresh");
   parts.bubbleTitle.textContent = "";
   parts.bubbleTitle.hidden = true;
-  parts.bubbleText.textContent = line;
+  parts.bubbleText.textContent = nudge || "";
   parts.bubbleMore.textContent = "";
   parts.bubbleMore.hidden = true;
 }
 
-// Shows Ember's checked-answer bubble. Only a fresh check makes it rise into place.
+// Shows the explanation for a checked answer. Only a fresh check makes it rise into place.
 function showFeedback(feedback, isFresh) {
   const parts = quiz.parts;
   parts.feedback.dataset.kind = feedback.kind;
   parts.bubbleTitle.hidden = false;
-  const icon = makeElement("span", "quiz-bubble-icon", feedback.kind === "correct" ? "✓" : "✗");
+  const icon = makeElement("span", "quiz-bubble-icon");
   icon.setAttribute("aria-hidden", "true");
+  if (typeof makeIcon === "function") icon.append(makeIcon(feedback.kind === "correct" ? "tick" : "cross"));
   parts.bubbleTitle.replaceChildren(icon, makeElement("span", "", feedback.title));
   parts.bubbleText.textContent = feedback.text;
   parts.bubbleMore.textContent = feedback.more;
@@ -472,17 +607,17 @@ function announceQuiz(message) {
   setTimeout(() => { announcer.textContent = message; }, 60);
 }
 
-// Continue: shows the next question and focuses its heading.
+// Next question: shows the next question and focuses its heading.
 function goToNextQuestion() {
   const attempt = quiz.attempt;
   const target = attempt.index < attempt.ids.length - 1 ? attempt.index + 1 : firstUncheckedIndex(attempt);
-  showQuestion(target, { focus: true });
+  showQuestion(target, { focus: true, direction: 1 });
 }
 
 // Previous: shows the question before, locked if it was checked, without replaying anything.
 function goToPreviousQuestion() {
   if (quiz.attempt.index === 0) return;
-  showQuestion(quiz.attempt.index - 1, { focus: true });
+  showQuestion(quiz.attempt.index - 1, { focus: true, direction: -1 });
 }
 
 /* ---------- Finishing ---------- */
@@ -495,7 +630,7 @@ function recordFirstQuizAttempt(moduleId, score) {
   saveState(state);
 }
 
-// Finish quiz: scores the five checked answers once, saves the best score, and shows the result.
+// Finish quiz: scores the checked answers once, saves the best score, and shows the result.
 // A second Finish (double click, key repeat) is ignored.
 function finishQuiz() {
   const attempt = quiz.attempt;
@@ -529,43 +664,45 @@ function finishQuiz() {
   if (typeof celebrateNewProgress === "function") celebrateNewProgress();
 }
 
-// Writes a number of questions as a word at the start of a sentence, like "Three".
-function quizNumberWord(number) {
-  return QUIZ_NUMBER_WORDS[number] || String(number);
-}
-
-// Words the result in plain language: the heading, the detail and Ember's line.
+// Words the result in plain language: a pass or not-yet heading and one line of detail.
+// The score itself is shown once, as a large number (buildQuizScore).
 function describeQuizResult(result) {
   const total = QUIZ_LENGTH;
-  const missed = total - result.score;
   const bestLine = "Best score: " + result.best + " of " + total + ".";
   if (result.passed && !result.passedBefore) {
-    return { heading: "You passed with " + result.score + " of " + total, detail: bestLine, say: "We did it! Your pass is saved, and so is the XP." };
+    return { heading: "You passed", detail: "Your pass is saved. " + bestLine };
   }
   if (result.passed) {
     const isNewBest = result.bestBefore === undefined || result.score > result.bestBefore;
-    return {
-      heading: "You passed again with " + result.score + " of " + total,
-      detail: isNewBest ? "That's a new best score. " + bestLine : bestLine,
-      say: isNewBest ? "You passed again, with a new best score." : "You passed again. Your best score stays saved."
-    };
+    return { heading: "You passed again", detail: isNewBest ? "That’s a new best score. " + bestLine : bestLine };
   }
-  const tripped = missed === 1 ? "the one that tripped you up" : "the " + quizNumberWord(missed).toLowerCase() + " that tripped you up";
   if (result.passedBefore) {
-    return {
-      heading: result.score + " of " + total + " this time",
-      detail: "Your best score stays " + result.best + " of " + total + ", and the quiz still counts as passed.",
-      say: quizNumberWord(result.score) + " of five. Your pass is still saved. Let's look at " + tripped + "."
-    };
+    return { heading: "Not a pass this time", detail: "Your best score stays " + result.best + " of " + total + ", and the quiz still counts as passed." };
   }
-  return {
-    heading: "Not passed yet: " + result.score + " of " + total,
-    detail: "You need " + PASSING_SCORE + " to pass. " + bestLine + " Each retry draws a new set of questions.",
-    say: quizNumberWord(result.score) + " of five. Let's look at " + tripped + "."
-  };
+  return { heading: "Not passed yet", detail: "You need " + PASSING_SCORE + " to pass. " + bestLine + " Each retry draws a new set of questions." };
 }
 
-// Builds five small marks, one per question, showing right or missed in order.
+// Builds the score block: the score as one large number, the detail line, then one mark per question.
+function buildQuizScore(result, words) {
+  const block = makeElement("div", "quiz-score");
+  const number = makeElement("p", "quiz-score-number");
+  number.append(makeElement("span", "visually-hidden", "Score: "), document.createTextNode(String(result.score)),
+    makeElement("span", "quiz-score-of", " of " + QUIZ_LENGTH));
+  block.append(number, makeElement("p", "quiz-score-detail", words.detail), buildQuizScoreMarks(result.attempt));
+  return block;
+}
+
+// Puts a tick (passed) or a cross (not passed) before the result heading, so the words carry an icon.
+function markResultHeading(heading, passed) {
+  if (!heading || typeof makeIcon !== "function") return;
+  heading.dataset.passed = String(passed);
+  const icon = makeElement("span", "quiz-result-icon");
+  icon.setAttribute("aria-hidden", "true");
+  icon.append(makeIcon(passed ? "tick" : "cross"));
+  heading.prepend(icon);
+}
+
+// Builds one small mark per question, showing right or missed in order.
 function buildQuizScoreMarks(attempt) {
   const list = makeElement("ol", "quiz-score-marks");
   list.setAttribute("aria-label", "Your answers in order");
@@ -573,8 +710,9 @@ function buildQuizScoreMarks(attempt) {
     const isRight = attempt.checked[id] === findQuestion(id).answer;
     const item = makeElement("li", "quiz-score-mark");
     item.dataset.result = isRight ? "right" : "missed";
-    const icon = makeElement("span", "", isRight ? "✓" : "✗");
+    const icon = makeElement("span", "");
     icon.setAttribute("aria-hidden", "true");
+    if (typeof makeIcon === "function") icon.append(makeIcon(isRight ? "tick" : "cross"));
     item.append(icon, makeElement("span", "visually-hidden", "Question " + (index + 1) + (isRight ? ": right" : ": missed")));
     list.append(item);
   });
@@ -594,7 +732,7 @@ function getQuizNextAction() {
     const link = buildNextLink(quiz.module, quiz.step, "");
     return { label: link.textContent, href: link.getAttribute("href") };
   }
-  return { label: "Back to the Learning Hub", href: "learn.html" };
+  return { label: "Back to your path", href: "learn.html" };
 }
 
 // Finds the lesson a missed question comes from, with its number and title.
@@ -604,7 +742,7 @@ function findQuizLesson(lessonId) {
   return { id: lessonId, number: quiz.module.number + "." + (index + 1), title: quiz.module.lessons[index].title };
 }
 
-// Shows the result: the reward panel leads (result, score, best score and real XP),
+// Shows the result: the reward panel leads (pass or not, the score, best score and real XP),
 // then the actions, then the full review with every explanation and its source.
 function showQuizResult(result, before) {
   const words = describeQuizResult(result);
@@ -623,15 +761,14 @@ function showQuizResult(result, before) {
   const options = {
     heading: words.heading,
     headingLevel: 2,
-    detail: words.detail,
-    emberSays: words.say,
-    extra: buildQuizScoreMarks(result.attempt),
+    extra: buildQuizScore(result, words),
     next: result.passed ? next : null,
     actions: result.passed ? actions : (next ? actions.concat(makeNextQuietLink(next)) : actions)
   };
 
   const screen = makeElement("div", "quiz-result");
   const panel = before && typeof buildRewardPanel === "function" ? buildRewardPanel(before, options) : buildPlainResult(options);
+  markResultHeading(panel.querySelector("h2"), result.passed);
   screen.append(panel, review);
   quiz.parts = null;
   showQuizScreen(screen, panel.querySelector("h2"));
@@ -651,7 +788,7 @@ function buildPlainResult(options) {
   const actions = makeElement("div", "quiz-start-actions");
   if (options.next) actions.append(makeNextQuietLink(options.next));
   options.actions.forEach((action) => actions.append(action));
-  card.append(makeElement("h2", "", options.heading), makeElement("p", "", options.detail), options.extra, actions);
+  card.append(makeElement("h2", "", options.heading), options.extra, actions);
   return card;
 }
 
@@ -680,7 +817,7 @@ function buildQuizReview(attempt) {
   heading.id = "quiz-review-title";
   const list = makeElement("ol", "quiz-review-list");
   attempt.ids.forEach((id, index) => list.append(buildReviewItem(findQuestion(id), attempt.checked[id], index)));
-  review.append(heading, makeElement("p", "quiz-review-intro", "Every choice, why it's right or not, and where the idea comes from."), list);
+  review.append(heading, makeElement("p", "quiz-review-intro", "Every choice, why it’s right or not, and where the idea comes from."), list);
   return review;
 }
 
@@ -690,8 +827,9 @@ function buildReviewItem(question, chosenId, index) {
   const wasRight = chosenId === question.answer;
   item.dataset.result = wasRight ? "right" : "missed";
   const status = makeElement("p", "review-status");
-  const icon = makeElement("span", "review-status-icon", wasRight ? "✓" : "✗");
+  const icon = makeElement("span", "review-status-icon");
   icon.setAttribute("aria-hidden", "true");
+  if (typeof makeIcon === "function") icon.append(makeIcon(wasRight ? "tick" : "cross"));
   status.append(icon, makeElement("span", "", "Question " + (index + 1) + (wasRight ? ": right" : ": missed")));
   item.append(status, makeElement("p", "review-question", question.text));
 
@@ -705,7 +843,7 @@ function buildReviewItem(question, chosenId, index) {
     if (choice.id === chosenId) row.dataset.chosen = "true";
     const top = makeElement("p", "review-choice-top");
     top.append(makeElement("span", "review-choice-text", choice.text));
-    if (tags.length) top.append(makeElement("span", "review-choice-tags", tags.join(" · ")));
+    if (tags.length) top.append(makeElement("span", "review-choice-tags", tags.join(", ")));
     row.append(top, makeElement("p", "review-why", choice.explanation));
     choices.append(row);
   });

@@ -58,7 +58,7 @@ function buildEngineFrame(tryIt) {
   return { root, progress, body, feedback, actions };
 }
 
-// Shows feedback with a word first ("Right." or "Not quite."), so color is never the only clue.
+// Shows feedback with a word first ("Correct." or "Not quite.", with an icon from lesson.css), so color is never the only clue.
 function setFeedback(frame, kind, word, text) {
   frame.feedback.dataset.kind = kind || "";
   frame.feedback.replaceChildren();
@@ -127,7 +127,7 @@ function renderPickReveal(frame, tryIt, hooks) {
 
     const bestText = round.options[round.best].text;
     const why = round.options[pickedIndex].why || "";
-    if (isBest) setFeedback(frame, "right", hasOdds ? "Most likely." : "Right.", why);
+    if (isBest) setFeedback(frame, "right", hasOdds ? "Most likely." : "Correct.", why);
     else setFeedback(frame, hasOdds ? "info" : "wrong", hasOdds ? "Good guess." : "Not quite.", "The best answer was \"" + bestText + "\". " + why);
 
     if (round.creativity) frame.body.append(buildCreativityLab(round));
@@ -150,7 +150,7 @@ function buildOddsChart(options, bestIndex, oddsList) {
     if (index === bestIndex) row.dataset.best = "true";
     const bar = makeElement("span", "odds-bar");
     const fill = makeElement("span", "odds-fill");
-    fill.style.width = Math.max(odds, 0.5) + "%";
+    fill.style.setProperty("--odds", String(Math.max(odds, 0.5) / 100));   // the bar grows by transform
     bar.append(fill);
     row.append(makeElement("span", "odds-word", option.text), bar, makeElement("span", "odds-value", Math.round(odds) + "%"));
     chart.append(row);
@@ -165,58 +165,170 @@ function applyCreativity(options, creativity) {
   return weights.map((weight) => (weight / total) * 100);
 }
 
-// Picks one option at random, using the odds as chances.
-function pickByOdds(options, oddsList) {
-  let roll = Math.random() * 100;
-  for (let index = 0; index < options.length; index += 1) {
-    roll -= oddsList[index];
-    if (roll <= 0) return options[index].text;
-  }
-  return options[options.length - 1].text;
-}
-
-// Describes a creativity setting in words.
+// Describes a creativity setting in a word or two, for the chip beside the slider.
 function describeCreativity(value) {
-  if (value < 0.7) return "Low: it almost always picks the top word";
+  if (value < 0.7) return "Low: plays it safe";
   if (value <= 1.3) return "Normal";
-  return "High: surprising words win more often";
+  return "High: takes chances";
 }
 
-// Builds the Creativity slider and the "Let it pick a word" button.
+// True when the student allows animation (device setting and our Animations switch).
+function tryItMotionAllowed() {
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return !reduced && document.documentElement.dataset.motion !== "off";
+}
+
+// The lab's odds chart: one row per word, made once and then updated in place, so the bars
+// glide and the numbers count to their new value whenever the slider moves.
+function buildLabChart(options, bestIndex) {
+  const chart = makeElement("div", "odds-chart lab-chart");
+  const rows = options.map((option, index) => {
+    const row = makeElement("div", "odds-row");
+    if (index === bestIndex) row.dataset.best = "true";
+    const bar = makeElement("span", "odds-bar");
+    const fill = makeElement("span", "odds-fill");
+    bar.append(fill);
+    const value = makeElement("span", "odds-value", "0%");
+    row.append(makeElement("span", "odds-word", option.text), bar, value);
+    chart.append(row);
+    return { row, fill, value, shown: 0 };
+  });
+  // Moves every bar to a new set of odds; the numbers count there over 300 ms.
+  function update(oddsList) {
+    rows.forEach((item, index) => {
+      const target = oddsList[index];
+      item.fill.style.setProperty("--odds", String(Math.max(target, 0.5) / 100));
+      const from = item.shown;
+      item.shown = target;
+      if (!tryItMotionAllowed()) { item.value.textContent = Math.round(target) + "%"; return; }
+      const start = performance.now();
+      const step = (now) => {
+        const t = Math.min(1, (now - start) / 300);
+        item.value.textContent = Math.round(from + (target - from) * (1 - Math.pow(1 - t, 3))) + "%";
+        if (t < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
+  }
+  return { element: chart, rows, update };
+}
+
+// Picks one option's index at random, using the odds as chances.
+function pickIndexByOdds(oddsList) {
+  let roll = Math.random() * 100;
+  for (let index = 0; index < oddsList.length; index += 1) {
+    roll -= oddsList[index];
+    if (roll <= 0) return index;
+  }
+  return oddsList.length - 1;
+}
+
+// Builds the round's sentence with a slot where the blank was; picked words drop into the slot.
+function buildLabSentence(prompt) {
+  const sentence = makeElement("p", "lab-sentence");
+  const parts = String(prompt).split("___");
+  const slot = makeElement("span", "lab-slot", "___");
+  sentence.append(parts[0], slot, parts.slice(1).join("___"));
+  return { sentence, slot };
+}
+
+// Builds the Creativity lab: the sentence with its blank, a slider from Predictable to
+// Surprising whose flame glows hotter as you turn it up, the odds bars (which glide as the
+// odds change), and "Let it pick a word": a light runs down the words, slows, and lands on
+// the pick, which then drops into the sentence. The last few picks stay as a trail, so you
+// can see how often surprising words win at each setting.
 function buildCreativityLab(round) {
   const lab = makeElement("div", "creativity-lab");
   const sliderId = "creativity-" + Math.random().toString(36).slice(2, 8);
+  const head = makeElement("div", "lab-head");
   const label = makeElement("label", "creativity-label", "Creativity");
   label.htmlFor = sliderId;
-  const slider = makeElement("input");
+  const setting = makeElement("span", "creativity-setting", describeCreativity(1));
+  const readout = makeElement("output", "creativity-value", "1.0");   // the setting as a number, like a real chatbot's
+  readout.setAttribute("for", sliderId);
+  const status = makeElement("span", "creativity-status");
+  status.append(setting, readout);
+  head.append(label, status);
+
+  const slider = makeElement("input", "creativity-range");
   slider.type = "range";
   slider.id = sliderId;
   slider.min = "0.3";
   slider.max = "2.5";
   slider.step = "0.1";
   slider.value = "1";
-  const setting = makeElement("p", "creativity-setting", describeCreativity(1));
-  const chartHolder = makeElement("div");
-  const picks = [];
-  const picksLine = makeElement("p", "creativity-picks");
-  picksLine.setAttribute("aria-live", "polite");
+  // The slider sits in a dial with one mark under the track at 1.0, where the odds are as trained
+  const dial = makeElement("div", "lab-dial");
+  const detent = makeElement("span", "lab-detent");
+  detent.setAttribute("aria-hidden", "true");
+  dial.append(slider, detent);
+  const ends = makeElement("div", "lab-ends");
+  ends.setAttribute("aria-hidden", "true");
+  ends.append(makeElement("span", "", "Predictable"), makeElement("span", "", "Surprising"));
 
-  // Redraws the bars for the slider's current setting.
+  const { sentence, slot } = buildLabSentence(round.prompt);
+  const chart = buildLabChart(round.options, round.best);
+  const trail = makeElement("ol", "lab-trail");
+  trail.setAttribute("aria-label", "Words it picked, newest first");
+  const live = makeElement("p", "visually-hidden");
+  live.setAttribute("aria-live", "polite");
+  let spinning = false;
+
+  // Shows the slider's setting: the words, the number, how far the track fills (0 to 1) and the bars.
   function redraw() {
     const value = Number(slider.value);
     setting.textContent = describeCreativity(value);
-    chartHolder.replaceChildren(buildOddsChart(round.options, round.best, applyCreativity(round.options, value)));
+    readout.textContent = value.toFixed(1);
+    lab.style.setProperty("--heat", ((value - 0.3) / 2.2).toFixed(3));
+    chart.update(applyCreativity(round.options, value));
   }
 
-  const pickButton = makeButton("button button-quiet", "Let it pick a word", () => {
-    picks.push(pickByOdds(round.options, applyCreativity(round.options, Number(slider.value))));
-    picksLine.textContent = "It picked: " + picks.slice(-8).join(", ");
+  // Lands on a word: lights its row, drops it into the sentence and adds it to the trail.
+  function land(index) {
+    const word = round.options[index].text;
+    chart.rows.forEach((item, rowIndex) => { item.row.dataset.lit = String(rowIndex === index); });
+    slot.textContent = word;
+    slot.dataset.filled = "true";
+    slot.dataset.surprise = String(index !== round.best);
+    slot.classList.remove("is-new");
+    void slot.offsetWidth;            // lets the drop-in play again for the next pick
+    slot.classList.add("is-new");
+    const chip = makeElement("li", "lab-pick", word);
+    chip.dataset.surprise = String(index !== round.best);
+    trail.prepend(chip);
+    while (trail.children.length > 8) trail.lastElementChild.remove();
+    live.textContent = "It picked " + word + ".";
+    spinning = false;
+    pickButton.disabled = false;
+  }
+
+  // Runs the light down the words, slowing each step, and stops on the chosen one.
+  function spinTo(index) {
+    const count = round.options.length;
+    const steps = count * 2 + index + 1;            // two full passes, then on to the pick
+    let step = 0;
+    const tick = () => {
+      chart.rows.forEach((item, rowIndex) => { item.row.dataset.lit = String(rowIndex === step % count); });
+      step += 1;
+      if (step >= steps) { land(index); return; }
+      setTimeout(tick, 40 + Math.pow(step / steps, 2.2) * 240);   // fast at first, then easing to a stop
+    };
+    tick();
+  }
+
+  const pickButton = makeButton("button button-primary lab-pick-button", "Let it pick a word", () => {
+    if (spinning) return;
+    const index = pickIndexByOdds(applyCreativity(round.options, Number(slider.value)));
+    if (!tryItMotionAllowed()) { land(index); return; }
+    spinning = true;
+    pickButton.disabled = true;
+    spinTo(index);
   });
 
   slider.addEventListener("input", redraw);
   lab.append(
-    makeElement("p", "creativity-intro", "Real chatbots have a setting like this. Slide it, then press the button a few times."),
-    label, slider, setting, chartHolder, pickButton, picksLine
+    makeElement("p", "creativity-intro", "Real chatbots have a setting like this. Slide it, then let it pick a few times."),
+    sentence, head, dial, ends, chart.element, pickButton, trail, live
   );
   redraw();
   return lab;
@@ -264,7 +376,7 @@ function renderCompare(frame, tryIt, hooks) {
       if (index === pickedIndex) panel.dataset.picked = "true";
       if (index === round.answer) panel.dataset.answer = "true";
     });
-    setFeedback(frame, isRight ? "right" : "wrong", isRight ? "Right." : "Not quite.", round.why);
+    setFeedback(frame, isRight ? "right" : "wrong", isRight ? "Correct." : "Not quite.", round.why);
     const isLast = roundIndex === tryIt.rounds.length - 1;
     setAction(frame, isLast ? "Finish" : "Next round", () => {
       if (isLast) finishEngine(frame, tryIt, hooks, result);
@@ -364,7 +476,7 @@ function renderSort(frame, tryIt, hooks) {
       if (button.dataset.bin === card.bin) button.dataset.answer = "true";
     });
     const better = tryIt.bins.find((item) => item.id === card.bin);
-    setFeedback(frame, isRight ? "right" : "wrong", isRight ? "Right." : "Not quite.", (isRight ? "" : "Better: " + better.label + ". ") + card.why);
+    setFeedback(frame, isRight ? "right" : "wrong", isRight ? "Correct." : "Not quite.", (isRight ? "" : "Better: " + better.label + ". ") + card.why);
     const isLast = cardIndex === tryIt.cards.length - 1;
     setAction(frame, isLast ? "Finish" : "Next card", () => {
       if (isLast) finishEngine(frame, tryIt, hooks, result);
@@ -436,7 +548,7 @@ function renderBuild(frame, tryIt, hooks) {
     const left = tryIt.slots.length - parts.length;
     frame.progress.textContent = left ? "Guesses left: " + left + " of " + tryIt.slots.length : "No guesses left";
     if (!left) {
-      setFeedback(frame, "right", "No guesses left.", "Every part the AI needed is in your prompt.");
+      setFeedback(frame, "right", "No guesses left.", "Every part has something in it now. That makes a better prompt more likely, not certain: read what the AI gives back and check it.");
       finishEngineOnce();
     }
   }

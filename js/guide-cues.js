@@ -15,15 +15,15 @@
 
 const GUIDE_CUES = {
   // Foundations 1.1, the reference walkthrough
-  "foundations/lesson-1/intro/guess": "Look at \"Peanut butter and ___.\" Pick the word that pops into your head first. There's no wrong answer yet.",
+  "foundations/lesson-1/intro/guess": "Look at \"Peanut butter and ___.\" Pick the word that pops into your head first. There’s no wrong answer yet.",
   "foundations/lesson-1/part-1/visual": {
     text: "Start at the outer ring: AI, the whole field. Now find the center ring, large language models. It sits inside generative AI, which sits inside machine learning.",
     focus: ["AI", "Large language models"]
   },
   "foundations/lesson-1/part-2/example": "Compare \"bell\" with \"photosynthesis.\" The short word is one token. The long word gets split into several pieces.",
   "foundations/lesson-1/part-3/visual": {
-    text: "Find Pick. That's where one token wins, and temperature decides how bold. On the next pass, Read includes the token that was just added.",
+    text: "Find Pick. That’s where one token wins, and temperature decides how bold. On the next pass, Read includes the token that was just added.",
     focus: ["Pick"]
   },
-  "foundations/lesson-1/try-it": "Press the word you think comes next. I'll react once you've picked."
+  "foundations/lesson-1/try-it": "Press the word you think comes next. I’ll react once you’ve picked."
 };

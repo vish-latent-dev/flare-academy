@@ -1,12 +1,14 @@
 # Phoenix AI redesign plan (2026-11-29, night)
 
+> **Note (30 Nov 2026):** `js/intro.js`, `js/hub.js`, `js/backdrop.js`, `css/hub.css` and `css/intro.css` were removed because no page loaded them. Mentions of them below are history.
+
 Decisions from the team: redesign tonight; stay plain HTML/CSS/JS; Ember becomes a layered 2.5D plush rig; a detailed "serious" phoenix flies through the intro, then plush Ember emerges. Lessons become one clear, well-organized page each, modeled on Claude Academy's lesson layout, and teach the full AI Fluency course plus prompt and context engineering, discernment and iteration (the most important skill), diligence, and a Frontier module.
 
 Everything that already works stays: the five Try-it engines (`js/tryit.js`), quiz (`js/quiz.js`), Training Lab (`js/activities.js`), saving (`js/storage.js`), XP (`js/progress.js`), Ember's state machine (`js/phoenix.js`). The look, the lesson page and the content are replaced.
 
 ## Course outline: 7 modules, 22 lessons
 
-Module ids are fixed (URLs use them). Each module has 8 quiz questions, at least one per lesson.
+Module ids are fixed (URLs use them). Each module has 12 quiz questions, at least one per lesson (a quiz draws 10).
 
 | # | id | Title | Track | Competency | Badge | Lessons (focus) | Try-it engine |
 |---|---|---|---|---|---|---|---|
@@ -42,7 +44,7 @@ One file per module in `js/content/`, named `m1-foundations.js` … `m7-frontier
 // DRAFT: rewrite in our own words
 registerModule({
   module: { /* module object */ },
-  questions: [ /* 8 questions */ ],
+  questions: [ /* 12 questions (a quiz draws 10) */ ],
   sources: [ /* new sources not already in js/sources.js (same shape) */ ]
 });
 ```

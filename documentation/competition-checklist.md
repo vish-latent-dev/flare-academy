@@ -1,6 +1,6 @@
 # Competition checklist
 
-Run this before every submission. Tick an item only after you checked it yourself, and note who checked it and when. If any Go/No-Go item fails, the entry is not judged at all.
+Run this before every submission, together with `node tools/check-site.cjs`. Tick an item only after you checked it yourself, and note who checked it and when. If any Go/No-Go item fails, the entry is not judged at all.
 
 ## Go/No-Go
 
@@ -33,6 +33,9 @@ Run this before every submission. Tick an item only after you checked it yoursel
 - [ ] Footer on every page: site name, team ID, "A student project, not endorsed by TSA, any school or any AI company named," and the licenses
 
 ## Intraschool hand-in (Monday, November 30, 2026)
+
+This date is what the team was told. It isn't in the intraschool requirements PDF, which doesn't list Webmaster. **Confirm it with the advisor** (team task S13). Where each rating-form item stands today is in `rubric-evidence.md`.
+
 
 - [ ] The live URL
 - [ ] The References page with both PDFs

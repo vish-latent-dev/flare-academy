@@ -6,16 +6,16 @@ const XP_PER_LESSON = 10;
 const XP_PER_ACTIVITY = 20;
 const XP_PER_QUIZ_PASS = 50;
 const XP_PER_FIRST_TRY = 2;   // bonus per question a lesson's student gets right on the first try
-const PASSING_SCORE = 4;      // out of 5
+const PASSING_SCORE = 8;      // out of 10 (QUIZ_LENGTH in quiz.js)
 
 // Ember's growth stages. "share" is the part of all possible XP needed to reach each one,
 // so the stages still fit if lessons are added or removed.
 const STAGES = [
-  { number: 1, name: "Spark", share: 0, change: "A small, glowing chick with a flame crest" },
-  { number: 2, name: "Hatchling", share: 0.2, change: "A bigger body and a warmer glow" },
-  { number: 3, name: "Fledgling", share: 0.4, change: "Stronger wings and a brighter tail" },
-  { number: 4, name: "Firebird", share: 0.7, change: "A blazing crest and a golden aura" },
-  { number: 5, name: "Phoenix", share: 1, change: "Fully grown, wrapped in fire" }
+  { number: 1, name: "Spark", share: 0, change: "A small chick with a short tail" },
+  { number: 2, name: "Hatchling", share: 0.2, change: "A bigger body and a longer tail" },
+  { number: 3, name: "Fledgling", share: 0.4, change: "Bigger again, with a fuller tail" },
+  { number: 4, name: "Firebird", share: 0.7, change: "Nearly full size, with a long tail" },
+  { number: 5, name: "Phoenix", share: 1, change: "Fully grown, with its longest tail" }
 ];
 
 // The most XP the whole course can give: every lesson, every activity and every quiz.
@@ -51,7 +51,7 @@ function isActivityDone(state, module) {
   return Boolean(module.activity) && state.completedActivities.includes(module.id + "/" + module.activity.id);
 }
 
-// True if the module's best quiz score is a pass (4 or 5 out of 5).
+// True if the module's best quiz score is a pass (8, 9 or 10 out of 10).
 function hasPassedQuiz(state, moduleId) {
   return (state.quizBest[moduleId] || 0) >= PASSING_SCORE;
 }
@@ -107,10 +107,36 @@ function hasFinalBadge(state) {
   return getModuleBadges(state).every((badge) => badge.earned);
 }
 
-// Ember's growth stage for the student's XP.
+// True for the last stage, Phoenix, which needs the whole course rather than an XP total.
+function isFinalStage(stage) {
+  return stage.number === STAGES[STAGES.length - 1].number;
+}
+
+// True once the student has reached a stage. Phoenix needs every unit finished, so bonus
+// XP can get Ember to the earlier stages sooner but can never skip the course.
+function hasReachedStage(state, stage) {
+  if (isFinalStage(stage)) return hasFinalBadge(state);
+  return getXP(state) >= getStageMinXP(stage);
+}
+
+// What a stage needs, in words: "240 XP", or "Whole course" for Phoenix.
+function getStageGoalText(stage) {
+  return isFinalStage(stage) ? "Whole course" : getStageMinXP(stage) + " XP";
+}
+
+// A short line about the next stage, like "40 XP to Fledgling" or "Finish every unit to
+// become a Phoenix". Says "Fully grown" at the end.
+function getNextStageText(state) {
+  const next = getNextStage(state);
+  if (!next) return "Fully grown";
+  const gap = getStageMinXP(next) - getXP(state);
+  if (isFinalStage(next) && gap <= 0) return "Finish every unit to become a Phoenix";
+  return gap + " XP to " + next.name;
+}
+
+// Ember's growth stage for the student's progress.
 function getStage(state) {
-  const xp = getXP(state);
-  return STAGES.filter((stage) => xp >= getStageMinXP(stage)).pop();
+  return STAGES.filter((stage) => hasReachedStage(state, stage)).pop();
 }
 
 // The stage after the current one, or null when Ember is fully grown.
@@ -125,7 +151,8 @@ function getStagePercent(state) {
   if (!next) return 100;
   const current = getStage(state);
   const from = getStageMinXP(current);
-  return Math.round(((getXP(state) - from) / (getStageMinXP(next) - from)) * 100);
+  const percent = Math.round(((getXP(state) - from) / (getStageMinXP(next) - from)) * 100);
+  return Math.max(0, Math.min(isFinalStage(next) ? 99 : 100, percent));   // never full before Phoenix is earned
 }
 
 // Lists every key idea card, one per lesson. A card is earned when its lesson is finished.
@@ -166,7 +193,7 @@ function getOpenStepInModule(state, module) {
     return { module, stepId: "activity", kind: "activity", label: "the " + module.activity.title };
   }
   if (!hasPassedQuiz(state, module.id)) {
-    return { module, stepId: "quiz", kind: "quiz", label: "the Module " + module.number + " quiz" };
+    return { module, stepId: "quiz", kind: "quiz", label: "the Unit " + module.number + " quiz" };
   }
   return null;
 }

@@ -1,5 +1,7 @@
 # Flare Academy rebuild plan (2026-11-29, late night)
 
+> **Note (30 Nov 2026):** `js/intro.js`, `js/hub.js`, `js/backdrop.js`, `css/hub.css` and `css/intro.css` were removed because no page loaded them. Mentions of them below are history.
+
 The full creative brief is `../Flare-Academy-Claude-Code-Master-Prompt.md` (one folder above the repo). This file is the shared contract: who owns which files, the design tokens, and the functions files call across owners. Read both before starting.
 
 ## Decisions from the team (these override the brief where they differ)
@@ -52,7 +54,7 @@ Only edit files you own. If you need a change in someone else's file, write it i
 | Guide helper | `js/lesson-player.js`, `module.html`, `css/lesson.css`, `js/guide.js`, `js/guide-cues.js`, `css/guide.css` | lesson page, outline, Ember's walkthrough |
 | Hub helper | `learn.html`, `js/hub.js`, `css/hub.css` | Learning Hub |
 
-Nobody edits `js/storage.js`, `js/progress.js`, `js/curriculum.js`, `js/sources.js`, `js/tryit.js`, `js/ember-art.js`, `css/phoenix.css` or the lesson text in `js/content/` (only the diagram helper may add fields inside `visual` objects). XP rules, storage keys, routes, query parameters, quiz pass mark (4 of 5) and best-score rules stay exactly as they are.
+Nobody edits `js/storage.js`, `js/progress.js`, `js/curriculum.js`, `js/sources.js`, `js/tryit.js`, `js/ember-art.js`, `css/phoenix.css` or the lesson text in `js/content/` (only the diagram helper may add fields inside `visual` objects). XP rules, storage keys, routes, query parameters, quiz pass mark and best-score rules stay exactly as they are. (Update, 2026-11-30: at the team's request the quiz later grew to 10 questions with a pass mark of 8 of 10, and older saved scores out of 5 are doubled once, so earlier passes still count.)
 
 ## Script order (already wired in every page)
 

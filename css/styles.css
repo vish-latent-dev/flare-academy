@@ -1,81 +1,150 @@
+/* Hallmark · v2.0.0 · run: minimal redesign of the existing Flare Academy system (no theme dealt; palette "Solar Dusk" chosen by the team) · genre: modern-minimal · signature: the five-layer stack that shows how a chatbot answers · tokens: every colour and font in :root · icons: Pika Icons free pack (MIT) */
+/* critique: one light, warm paper theme with one burnt-orange accent; ink pill buttons, hairline cards, no ledges or gradients; type and space carry the hierarchy; motion answers the student's own actions (press, open, scroll) and nothing loops */
 /* styles.css: the Flare Academy design system and the shared page frame.
-   Owner: Member A. Warm ivory course pages with vermilion actions and gold trim;
-   a dark fire-lit stage for the home hero and the opening.
-   Every text color passes WCAG AA (4.5:1) on the backgrounds it sits on.
-   Recheck any color you change. */
+   Owner: Member A. Warm off-white pages, ink text, one burnt-orange accent.
+   Every text colour passes WCAG AA (4.5:1) on the backgrounds it sits on.
+   Recheck any colour you change. The full rules are in documentation/look-and-motion.md. */
 
 /* ==========================================================================
    1. Tokens: every color, size and timing lives here
    ========================================================================== */
-/* Light course surfaces carry the poster's warm paper, fine gold trim and red-orange
-   accents. Only the opening, the home hero and the closing strip use the dark stage. */
+/* One light theme. The accent is used only for links, progress, the current or
+   selected item and small numbers; everything else is ink, paper and hairlines. */
 :root {
   color-scheme: light;
 
-  /* Paper and ink (course surfaces) */
-  --page: #F9F4F0;          /* page ivory: the page, learning pages, light navigation */
-  --raised: #FFFDF9;        /* raised ivory: cards, lesson surfaces, menus */
-  --tint: #F4EBE3;          /* a quiet panel inside a card */
-  --tint-strong: #EEE1D6;   /* hover on that panel */
-  --ink: #17110F;           /* main text, 17:1 on page ivory */
-  --ink-muted: #695148;     /* secondary text, 7:1 on page ivory */
-  --hairline: #E6D6CB;      /* decorative dividers and card outlines */
-  --control-line: #947669;  /* outlines that mark an input or button (3.9:1) */
+  /* Paper and ink */
+  --page: #F8F4EE;          /* solid paper, where a surface must be opaque (the sky is behind everything else) */
+  --raised: #FFFCF8;        /* cards, lesson surfaces, menus */
+  --tint: #F3ECE3;          /* a quiet panel or chip */
+  --tint-strong: #EADFD2;   /* hover on that panel */
+  --ink: #1C1917;           /* main text, 16:1 on the page */
+  --ink-muted: #675D54;     /* secondary text inside panels: 6.3:1 on white, 5.5:1 on tint (never straight on the sky) */
+  --ink-on-sky: #2B211C;    /* secondary text straight on the sky: a warm near-black, 6.4:1 on its bluest part, 12:1 at the horizon */
+  --hairline: #E8DED2;      /* decorative dividers and card outlines */
+  --control-line: #8A7F74;  /* outlines that mark an input (3.8:1 on white, 3.3:1 on tint) */
 
-  /* Action */
-  --action: #A52A20;        /* primary fill, links, selected labels (7.1:1 on ivory) */
-  --action-hover: #861F19;
-  --action-edge: #5E1611;   /* the pressed bottom edge of primary buttons */
-  --on-action: #FFFFFF;     /* white on vermilion, 7.6:1 */
+  /* The one accent: burnt orange */
+  --action: #C2410C;        /* Ember's orange: links, progress, selected rings (5.1:1 on white; never as text on the sky, 2.1:1 at worst) */
+  --action-hover: #9A3412;
+  --action-edge: #7C2D12;   /* darker accent for small marks on the accent wash */
+  --on-action: #FFFCF8;     /* white on the accent, 5.1:1 */
+  --accent-wash: #FFEDE2;   /* a selected or current surface; accent text on it is 4.6:1 */
 
-  /* Poster accents: decoration and progress, never small text on ivory */
-  --orange: #E3612A;
-  --red: #C93026;
-  --gold: #ECB03E;
-  --pale-gold: #F3D59C;     /* highlights and focus on the dark stage */
-  --gold-wash: #FFFFFF;     /* selected and highlighted surfaces: plain white, marked by a gold ring, never a pastel wash */
+  /* Buttons: primary buttons are ink, like the rest of the type */
+  --button-fill: #1C1917;
+  --button-fill-hover: #3A3531;
+  --on-button: #FFFEFC;     /* 17:1 on ink */
 
-  /* The dark stage: opening, home hero, closing strip */
-  --stage: #140C0A;
-  --stage-burgundy: #391511;
-  --on-stage: #F9F4F0;
-  --on-stage-muted: #DFC3AF; /* 11:1 on stage black */
-  --spark-core: #FFF2CF;
+  /* Material: translucent paper for the header and tab bar, glass for quiet buttons, a scrim behind dialogs */
+  --material: rgb(255 252 247 / 0.56);
+  --glass: rgb(255 252 247 / 0.72);
+  --scrim: rgb(28 25 23 / 0.28);
+  --shadow-button: 0 1px 2px rgb(90 50 30 / 0.14);
+  --shadow-hair: 0 1px 2px rgb(28 25 23 / 0.04);
+  /* Paint: a soft watercolour "dusk" wash (sand, peach and a little burnt orange on paper,
+     with a faint paper grain), drawn by the browser from this SVG. Used behind heroes and
+     the top of course pages. Cards that sit on it get --shadow-card so they lift off it. */
+  --paint-dusk: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3Cfilter id='w' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.007' numOctaves='3' seed='11'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='200'/%3E%3CfeGaussianBlur stdDeviation='42'/%3E%3C/filter%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.42 0 0 0 0 0.37 0 0 0 0 0.33 0 0 0 0.06 0'/%3E%3C/filter%3E%3C/defs%3E%3Crect width='1600' height='1000' fill='%23F7F5F1'/%3E%3Cg filter='url(%23w)'%3E%3Cellipse cx='240' cy='170' rx='540' ry='250' fill='%23EFD9B6' fill-opacity='0.8'/%3E%3Cellipse cx='1260' cy='150' rx='580' ry='240' fill='%23F1CDB2' fill-opacity='0.72'/%3E%3Cellipse cx='820' cy='500' rx='640' ry='290' fill='%23F6E7DC' fill-opacity='0.95'/%3E%3Cellipse cx='1400' cy='640' rx='380' ry='210' fill='%23E8BE9C' fill-opacity='0.5'/%3E%3Cellipse cx='150' cy='700' rx='430' ry='220' fill='%23EDE4D6' fill-opacity='0.85'/%3E%3C/g%3E%3Crect width='1600' height='1000' filter='url(%23g)'/%3E%3C/svg%3E");
+  --sky-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1000' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%238EA7D2'/%3E%3Cstop offset='0.42' stop-color='%23BFB9D6'/%3E%3Cstop offset='0.72' stop-color='%23E9C2AE'/%3E%3Cstop offset='1' stop-color='%23F7DDB9'/%3E%3C/linearGradient%3E%3CradialGradient id='g' cx='0.72' cy='1.02' r='0.75'%3E%3Cstop offset='0' stop-color='%23FFD9A0' stop-opacity='0.85'/%3E%3Cstop offset='1' stop-color='%23FFD9A0' stop-opacity='0'/%3E%3C/radialGradient%3E%3Cfilter id='c' x='0' y='0' width='1600' height='1000' filterUnits='userSpaceOnUse'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0009 0.0062' numOctaves='5' seed='7'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1 0 0 0 0 0.95 0 0 0 0 0.9 3.8 0 0 0 -2.1'/%3E%3CfeGaussianBlur stdDeviation='1.6'/%3E%3C/filter%3E%3Cfilter id='d' x='0' y='0' width='1600' height='1000' filterUnits='userSpaceOnUse'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0009 0.0062' numOctaves='5' seed='7'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.86 0 0 0 0 0.6 0 0 0 0 0.58 3.04 0 0 0 -1.6800000000000002'/%3E%3CfeOffset dy='14'/%3E%3CfeGaussianBlur stdDeviation='6.4'/%3E%3C/filter%3E%3ClinearGradient id='m' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='white' stop-opacity='0.55'/%3E%3Cstop offset='0.75' stop-color='white' stop-opacity='1'/%3E%3C/linearGradient%3E%3Cmask id='k'%3E%3Crect width='1600' height='1000' fill='url(%23m)'/%3E%3C/mask%3E%3C/defs%3E%3Crect width='1600' height='1000' fill='url(%23s)'/%3E%3Crect width='1600' height='1000' fill='url(%23g)'/%3E%3Cg mask='url(%23k)'%3E%3Crect width='1600' height='1000' filter='url(%23d)' opacity='0.55'/%3E%3Crect width='1600' height='1000' filter='url(%23c)'/%3E%3C/g%3E%3C/svg%3E");
+  --sky-top: #8EA7D2;
+  --sky-bottom: #F7DDB9;
+  --sky-warmth: rgb(255 180 130 / 0);         /* the sunset deepening along the horizon: none at Spark, rose-gold at Phoenix (see html[data-stage]) */
+  --sky-sun: rgb(255 226 170 / 0.38);          /* the low sun's glow, near the horizon */
+  --sky-warmth-2: rgb(255 186 140 / 0.16); --sky-sun-2: rgb(255 222 160 / 0.44);   /* Hatchling */
+  --sky-warmth-3: rgb(255 170 120 / 0.26); --sky-sun-3: rgb(255 214 150 / 0.5);    /* Fledgling */
+  --sky-warmth-4: rgb(250 150 105 / 0.36); --sky-sun-4: rgb(255 204 140 / 0.56);   /* Firebird */
+  --sky-warmth-5: rgb(240 125 90 / 0.46);  --sky-sun-5: rgb(255 190 120 / 0.64);   /* Phoenix */
+  /* The celebration sky (lesson complete, level-up): the page's sky with a gold glow behind Ember */
+  --sky-celebrate:
+    radial-gradient(46% 34% at 50% 18%, color-mix(in srgb, var(--pale-gold) 62%, transparent), transparent 70%),
+    radial-gradient(60% 50% at 74% 100%, var(--sky-sun), transparent 70%),
+    linear-gradient(to top, var(--sky-warmth), transparent 62%),
+    var(--sky-image);
+  --white-50: rgb(255 252 247 / 0.5);          /* frosted white, from thin (50) to nearly solid (85) */
+  --white-60: rgb(255 252 247 / 0.6);
+  --white-70: rgb(255 252 247 / 0.7);
+  --white-85: rgb(255 252 247 / 0.85);
+  --glow-ember: 0 0 0 3px rgb(255 252 247 / 0.95), 0 0 0 6px rgb(255 160 90 / 0.6), 0 12px 34px 4px rgb(255 120 50 / 0.45);   /* "you are here": Ember's flame */
+  --shadow-card: 0 0 0 1px rgb(255 252 247 / 0.7), 0 2px 6px -2px rgb(110 62 40 / 0.1), 0 22px 48px -26px rgb(110 62 40 / 0.36);
+  /* Glass: frosted paper for cards that float on the dusk paint. The paint glows through
+     softly, a bright inner edge catches the light along the top, and a warm, two-layer
+     shadow lifts the card. Falls back to plain paper with reduced transparency. */
+  --glass-fill: rgb(255 252 247 / 0.62);
+  --glass-strong: rgb(255 252 247 / 0.8);
+  --glass-edge: rgb(255 252 247 / 0.9);
+  --glass-ring: rgb(255 252 247 / 0.7);
+  --glass-blur: blur(26px) saturate(1.7);
+  --nav-glass: rgb(255 252 247 / 0.74);        /* the floating nav: frosted, solid enough that text never shows through */
+  --nav-glass-scrolled: rgb(255 252 247 / 0.9);
+  --nav-blur: blur(28px) saturate(1.8);
+  --brand-tile-shadow: rgb(120 70 40 / 0.3);
+  --footer-word-edge: rgb(120 70 40 / 0.14);    /* the giant footer name's pressed-in edge */
+  --footer-word-shade: rgb(120 70 40 / 0.1);
+  --shadow-glass: 0 0 0 1px var(--glass-ring), inset 0 1px 0 var(--glass-edge), 0 2px 6px -2px rgb(110 62 40 / 0.1), 0 28px 56px -28px rgb(110 62 40 / 0.38);
+  /* The ripple transition's ring of light: a fine accent edge, a warm inner glow, a sand halo */
+  --ripple-edge: rgb(156 74 36 / 0.32);
+  --ripple-glow: rgb(194 106 58 / 0.18);
+  --ripple-halo: rgb(217 168 102 / 0.22);
+
+  /* Older names, kept so every file still works. They all point into the one palette. */
+  --orange: #C26A3A;        /* decoration only, never text */
+  --red: #9C4A24;
+  --flame-core: var(--unit-2-a);   /* the amber heart of a lit flame (icons.js "fire"), never text */
+  --gold: #D9A866;          /* sand-gold for Ember's glow and small marks, never text */
+  --pale-gold: #F0DDBF;
+  --gold-wash: #FFFEFC;
+  --stage: #F7F5F1;         /* the old dark stage is now the same light paper */
+  --stage-burgundy: #F0EBE3;
+  --on-stage: #1C1917;
+  --on-stage-muted: #6B6259;
+  --spark-core: #FBF3E6;
 
   /* Feedback: always with an icon and a word too */
-  --good: #22563D;          /* pine on mint, 7.8:1 */
-  --good-wash: #EAF5ED;
-  --bad: #71391F;           /* deep brown on amber wash, 8.5:1 */
-  --bad-wash: #FFF1DE;
+  --good: #2E6A4F;          /* 5.7:1 on its wash */
+  --good-wash: #EDF4EF;
+  --bad: #8A3A1D;           /* 6.8:1 on its wash */
+  --bad-wash: #FAEEE6;
 
-  /* The 4Ds: one color per competency, dark enough for text on ivory */
-  --tone-delegation: #0E6F66;
-  --tone-description: #8A5A00;
-  --tone-discernment: #2D55C2;
-  --tone-diligence: #A8285B;
+  /* The four skills and the seven units share the one accent. They are told apart by name, number and icon. */
+  --tone-delegation: var(--action);
+  --tone-description: var(--action);
+  --tone-discernment: var(--action);
+  --tone-diligence: var(--action);
+  --module-1: var(--unit-1-b);   /* each unit's colour, for the path, its preview and its feather */
+  --module-2: var(--unit-2-b);
+  --module-3: var(--unit-3-b);
+  --module-4: var(--unit-4-b);
+  --module-5: var(--unit-5-b);
+  --module-6: var(--unit-6-b);
+  --module-7: var(--unit-7-b);
 
-  /* Module colors: the number and stripe on each module */
-  --module-1: #B8431B;
-  --module-2: #6A47B0;
-  --module-3: var(--tone-delegation);
-  --module-4: var(--tone-description);
-  --module-5: var(--tone-discernment);
-  --module-6: var(--tone-diligence);
-  --module-7: #4D7A12;
-
-  /* Firelight on the dark stage. It warms as Ember grows. */
-  --glow: 0.10;
+  /* Firelight: switched off in the minimal theme */
+  --glow: 0;
+  /* One colour per unit, used for its app-style icon everywhere it appears (path, home,
+     quizzes, progress, feathers). Each pair is the icon's light top and deep bottom. */
+  --unit-1-a: #FF9466; --unit-1-b: #E8542A;   /* How AI Works: ember coral */
+  --unit-2-a: #FFC85C; --unit-2-b: #E9900F;   /* The AI Fluency Framework: amber */
+  --unit-3-a: #3FD8C4; --unit-3-b: #0E9A95;   /* Delegation: teal */
+  --unit-4-a: #B49BFF; --unit-4-b: #7446E8;   /* Description: violet */
+  --unit-5-a: #6BB4FF; --unit-5-b: #2A62E0;   /* Discernment: blue */
+  --unit-6-a: #6BDE93; --unit-6-b: #1C9E4C;   /* Diligence: green */
+  --unit-7-a: #FF86BE; --unit-7-b: #D9437F;   /* Frontier: rose */
 
   /* Type: system fonts only, so nothing loads from other sites */
-  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-display: "Avenir Next", "SF Pro Display", -apple-system, "Segoe UI", system-ui, sans-serif;
-  --text-small: 0.9rem;
+  --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  /* Nine sizes in all. Every font-size on the site uses one of these, so pages stay calm and consistent */
+  --text-micro: 0.75rem;    /* 12 px: badges and tiny captions */
+  --text-small: 0.875rem;   /* 14 px: labels and notes */
+  --text-ui: 0.9375rem;     /* 15 px: buttons, chips and controls */
   --text-body: 1.0625rem;   /* 17 px */
-  --text-lead: 1.2rem;
-  --text-h3: 1.25rem;
-  --text-h2: clamp(1.75rem, 1.2vw + 1.3rem, 2.4rem);
-  --text-h1: clamp(2.2rem, 2vw + 1.5rem, 3.2rem);
-  --text-hero: clamp(3rem, 6vw, 6rem);
+  --text-lead: 1.1875rem;
+  --text-h3: 1.1875rem;
+  --text-title: 1.375rem;   /* 22 px: card titles and subheads */
+  --text-h2: clamp(1.625rem, 1vw + 1.3rem, 2.125rem);
+  --text-h1: clamp(2.125rem, 2vw + 1.4rem, 3rem);
+  --text-hero: clamp(2.75rem, 4.6vw + 1rem, 4.75rem);
   --measure: 65ch;
 
   /* Space: steps of 8 px */
@@ -87,31 +156,322 @@
   --space-6: 4.5rem;
   --space-7: 7rem;
 
-  /* Shape: controls 12 px, teaching panels 16 px, the one large lesson stage 24 px */
-  --radius-control: 12px;
-  --radius-surface: 16px;
-  --radius-stage: 24px;
+  /* Shape: controls 10 px, cards 14 px, the one large lesson stage 20 px.
+     Cards get a 1 px hairline; only things that float (menus, dialogs, the header) get a shadow.
+     There are no hard "ledge" shadows anywhere. */
+  --radius-control: 10px;
+  --radius-surface: 14px;
+  --radius-stage: 20px;
   --radius-pill: 999px;
-  --shadow-lift: 0 1px 2px rgb(60 40 30 / 0.05), 0 12px 32px -16px rgb(90 56 40 / 0.28);
+  --shadow-lift: 0 1px 2px rgb(90 50 30 / 0.06), 0 10px 26px -12px rgb(110 62 40 / 0.24);
+  --shadow-float: 0 1px 2px rgb(90 50 30 / 0.06), 0 24px 52px -22px rgb(110 62 40 / 0.4);
 
-  /* Motion */
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --duration-quick: 160ms;
-  --duration-base: 260ms;
+  /* Motion, after Apple's fluid-interface rules: respond on press, move fast at first,
+     settle without bouncing, and leave the way you came. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);       /* entering, pressing: instant start, soft landing */
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);   /* things that travel across the screen */
+  --duration-press: 100ms;
+  --duration-quick: 150ms;
+  --duration-base: 220ms;
   --duration-handoff: 320ms;
+  --duration-exit: 180ms;
 
   /* Layout */
   --header-height: 4.1rem;
-  --page-width: 75rem;      /* 1200 px */
+  --page-width: 70rem;      /* 1120 px */
   --gutter: clamp(1.25rem, 3vw, 2rem);
   --page-inset: max(var(--gutter), calc((100% - var(--page-width)) / 2 + var(--gutter)));
+
+  /* Three Pika Icons (js/icons.js) as CSS masks, for marks drawn by CSS: the tick, the plus and the cross */
+  --icon-tick: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='6.5 6.9 11 11' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='m8.5 12.513 2.341 2.338A15 15 0 0 1 15.4 9.915l.101-.069'/></svg>");
+  --icon-plus: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='4 4 16 16' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M12 19v-7m0 0V5m0 7H5m7 0h7'/></svg>");
+  --icon-arrow: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='2 4 20 16' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M15.17 6a30.2 30.2 0 0 1 5.62 5.406c.14.174.21.384.21.594m-5.83 6a30.2 30.2 0 0 0 5.62-5.406A.95.95 0 0 0 21 12m0 0H3'/></svg>");
+  --icon-cross: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='4 4 16 16' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><path d='m6 18 6-6m0 0 6-6m-6 6L6 6m6 6 6 6'/></svg>");
+
+  /* Every other exact colour the site uses, as tokens. Named by its hex value;
+     -aNN means NN% opacity (so --c-17110f-a16 is ink at 16%). Pure white is tinted to #FFFEFB. */
+  --c-4fc2b6: #4FC2B6;
+  --c-e8b54a: #E8B54A;
+  --c-8ea8f2: #8EA8F2;
+  --c-ee86ad: #EE86AD;
+  --c-ffcd78: #FFCD78;
+  --c-000000: #000000;
+  --c-000000-a08: rgb(0 0 0 / 0.08);
+  --c-000000-a10: rgb(0 0 0 / 0.1);
+  --c-000000-a18: rgb(0 0 0 / 0.18);
+  --c-000000-a25: rgb(0 0 0 / 0.25);
+  --c-000000-a35: rgb(0 0 0 / 0.35);
+  --c-000000-a60: rgb(0 0 0 / 0.6);
+  --c-000000-a70: rgb(0 0 0 / 0.7);
+  --c-000000-a75: rgb(0 0 0 / 0.75);
+  --c-000000-a80: rgb(0 0 0 / 0.8);
+  --c-080504-a90: rgb(8 5 4 / 0.9);
+  --c-0e2e1e-a30: rgb(14 46 30 / 0.3);
+  --c-140c0a-a34: rgb(20 12 10 / 0.34);
+  --c-140c0a-a42: rgb(20 12 10 / 0.42);
+  --c-140c0a-a45: rgb(20 12 10 / 0.45);
+  --c-140c0a-a55: rgb(20 12 10 / 0.55);
+  --c-140c0a-a62: rgb(20 12 10 / 0.62);
+  --c-140c0a-a72: rgb(20 12 10 / 0.72);
+  --c-140c0a-a75: rgb(20 12 10 / 0.75);
+  --c-140c0a-a78: rgb(20 12 10 / 0.78);
+  --c-140c0a-a80: rgb(20 12 10 / 0.8);
+  --c-140c0a-a90: rgb(20 12 10 / 0.9);
+  --c-140c0a-a92: rgb(20 12 10 / 0.92);
+  --c-17110f-a05: rgb(23 17 15 / 0.05);
+  --c-17110f-a06: rgb(23 17 15 / 0.06);
+  --c-17110f-a07: rgb(23 17 15 / 0.07);
+  --c-17110f-a08: rgb(23 17 15 / 0.08);
+  --c-17110f-a12: rgb(23 17 15 / 0.12);
+  --c-17110f-a16: rgb(23 17 15 / 0.16);
+  --c-17110f-a26: rgb(23 17 15 / 0.26);
+  --c-17110f-a30: rgb(23 17 15 / 0.3);
+  --c-17110f-a35: rgb(23 17 15 / 0.35);
+  --c-17110f-a40: rgb(23 17 15 / 0.4);
+  --c-17110f-a42: rgb(23 17 15 / 0.42);
+  --c-17110f-a45: rgb(23 17 15 / 0.45);
+  --c-17110f-a50: rgb(23 17 15 / 0.5);
+  --c-1b4632: #1B4632;
+  --c-1c0e08-a48: rgb(28 14 8 / 0.48);
+  --c-1c0f0b: #1C0F0B;
+  --c-1e110d-a62: rgb(30 17 13 / 0.62);
+  --c-1e120c: #1E120C;
+  --c-1e1310-a84: rgb(30 19 16 / 0.84);
+  --c-22100b: #22100B;
+  --c-22563d-a35: rgb(34 86 61 / 0.35);
+  --c-22563d-a40: rgb(34 86 61 / 0.4);
+  --c-22563d-a50: rgb(34 86 61 / 0.5);
+  --c-22563d-a60: rgb(34 86 61 / 0.6);
+  --c-2a211c: #2A211C;
+  --c-2e120b: #2E120B;
+  --c-3a2018: #3A2018;
+  --c-3c0e0a-a24: rgb(60 14 10 / 0.24);
+  --c-3c0e0a-a25: rgb(60 14 10 / 0.25);
+  --c-3c1c04-a40: rgb(60 28 4 / 0.4);
+  --c-3c1c04-a45: rgb(60 28 4 / 0.45);
+  --c-3c1c0c-a30: rgb(60 28 12 / 0.3);
+  --c-3c1e05-a30: rgb(60 30 5 / 0.3);
+  --c-3c1e0f-a60: rgb(60 30 15 / 0.6);
+  --c-3c1e14-a35: rgb(60 30 20 / 0.35);
+  --c-3c2014-a05: rgb(60 32 20 / 0.05);
+  --c-3c2014-a06: rgb(60 32 20 / 0.06);
+  --c-3c2014-a08: rgb(60 32 20 / 0.08);
+  --c-3c2014-a28: rgb(60 32 20 / 0.28);
+  --c-3c2014-a35: rgb(60 32 20 / 0.35);
+  --c-3c2014-a40: rgb(60 32 20 / 0.4);
+  --c-3c2014-a42: rgb(60 32 20 / 0.42);
+  --c-3c2014-a45: rgb(60 32 20 / 0.45);
+  --c-3c2014-a50: rgb(60 32 20 / 0.5);
+  --c-3c2014-a55: rgb(60 32 20 / 0.55);
+  --c-3c2014-a60: rgb(60 32 20 / 0.6);
+  --c-3c280a-a20: rgb(60 40 10 / 0.2);
+  --c-3c281e-a05: rgb(60 40 30 / 0.05);
+  --c-3e150b: #3E150B;
+  --c-4a2c05: #4A2C05;
+  --c-4a3500: #4A3500;
+  --c-5a2814-a55: rgb(90 40 20 / 0.55);
+  --c-5a2a0e: #5A2A0E;
+  --c-5a2e1e-a36: rgb(90 46 30 / 0.36);
+  --c-5a321e-a40: rgb(90 50 30 / 0.4);
+  --c-5a321e-a45: rgb(90 50 30 / 0.45);
+  --c-5a321e-a50: rgb(90 50 30 / 0.5);
+  --c-5a3510: #5A3510;
+  --c-5a3828-a22: rgb(90 56 40 / 0.22);
+  --c-5a3828-a24: rgb(90 56 40 / 0.24);
+  --c-5a3828-a40: rgb(90 56 40 / 0.4);
+  --c-5a3828-a45: rgb(90 56 40 / 0.45);
+  --c-5a3828-a50: rgb(90 56 40 / 0.5);
+  --c-5a3828-a55: rgb(90 56 40 / 0.55);
+  --c-5c2010: #5C2010;
+  --c-5e2f19: #5E2F19;
+  --c-695148-a08: rgb(105 81 72 / 0.08);
+  --c-695148-a10: rgb(105 81 72 / 0.1);
+  --c-695148-a14: rgb(105 81 72 / 0.14);
+  --c-695148-a20: rgb(105 81 72 / 0.2);
+  --c-695148-a22: rgb(105 81 72 / 0.22);
+  --c-695148-a28: rgb(105 81 72 / 0.28);
+  --c-695148-a30: rgb(105 81 72 / 0.3);
+  --c-695148-a35: rgb(105 81 72 / 0.35);
+  --c-6b4500: #6B4500;
+  --c-6c3312: #6C3312;
+  --c-71391f-a30: rgb(113 57 31 / 0.3);
+  --c-71391f-a35: rgb(113 57 31 / 0.35);
+  --c-71391f-a60: rgb(113 57 31 / 0.6);
+  --c-783214-a50: rgb(120 50 20 / 0.5);
+  --c-78460a-a25: rgb(120 70 10 / 0.25);
+  --c-92460a-a25: rgb(146 70 10 / 0.25);
+  --c-92540e-a45: rgb(146 84 14 / 0.45);
+  --c-947669-a24: rgb(148 118 105 / 0.24);
+  --c-947669-a35: rgb(148 118 105 / 0.35);
+  --c-947669-a45: rgb(148 118 105 / 0.45);
+  --c-947669-a50: rgb(148 118 105 / 0.5);
+  --c-a0542a: #A0542A;
+  --c-a08a7c: #A08A7C;
+  --c-a1281c: #A1281C;
+  --c-a52a20-a18: rgb(165 42 32 / 0.18);
+  --c-a52a20-a35: rgb(165 42 32 / 0.35);
+  --c-a52a20-a40: rgb(165 42 32 / 0.4);
+  --c-a52a20-a45: rgb(165 42 32 / 0.45);
+  --c-a52a20-a55: rgb(165 42 32 / 0.55);
+  --c-a52a20-a60: rgb(165 42 32 / 0.6);
+  --c-b37a1b: #B37A1B;
+  --c-b5501f: #B5501F;
+  --c-b8652f: #B8652F;
+  --c-b8862a: #B8862A;
+  --c-b93022: #B93022;
+  --c-bcd2a6: #BCD2A6;
+  --c-c93026-a28: rgb(201 48 38 / 0.28);
+  --c-c93026-a42: rgb(201 48 38 / 0.42);
+  --c-c93026-a50: rgb(201 48 38 / 0.5);
+  --c-c98a12: #C98A12;
+  --c-c9ae9c: #C9AE9C;
+  --c-c9bbb0: #C9BBB0;
+  --c-cdbaac: #CDBAAC;
+  --c-cdbbae: #CDBBAE;
+  --c-d7c2b4: #D7C2B4;
+  --c-d9c3b4: #D9C3B4;
+  --c-dfc3af-a25: rgb(223 195 175 / 0.25);
+  --c-dfc3af-a70: rgb(223 195 175 / 0.7);
+  --c-dfc3af-a78: rgb(223 195 175 / 0.78);
+  --c-dfc3af-a85: rgb(223 195 175 / 0.85);
+  --c-dfc3af-a90: rgb(223 195 175 / 0.9);
+  --c-e3612a-a12: rgb(227 97 42 / 0.12);
+  --c-e3612a-a16: rgb(227 97 42 / 0.16);
+  --c-e3612a-a20: rgb(227 97 42 / 0.2);
+  --c-e3612a-a24: rgb(227 97 42 / 0.24);
+  --c-e3612a-a25: rgb(227 97 42 / 0.25);
+  --c-e3612a-a28: rgb(227 97 42 / 0.28);
+  --c-e3612a-a30: rgb(227 97 42 / 0.3);
+  --c-e3612a-a34: rgb(227 97 42 / 0.34);
+  --c-e3612a-a35: rgb(227 97 42 / 0.35);
+  --c-e3612a-a50: rgb(227 97 42 / 0.5);
+  --c-e3612a-a55: rgb(227 97 42 / 0.55);
+  --c-e5482b-a12: rgb(229 72 43 / 0.12);
+  --c-e5a63a: #E5A63A;
+  --c-e6d6cb-a70: rgb(230 214 203 / 0.7);
+  --c-e6d6cb-a75: rgb(230 214 203 / 0.75);
+  --c-e6d6cb-a85: rgb(230 214 203 / 0.85);
+  --c-e6d6cb-a90: rgb(230 214 203 / 0.9);
+  --c-e8782e: #E8782E;
+  --c-e9b3a6: #E9B3A6;
+  --c-e9dacf: #E9DACF;
+  --c-e9ddd3: #E9DDD3;
+  --c-ecb03e-a08: rgb(236 176 62 / 0.08);
+  --c-ecb03e-a12: rgb(236 176 62 / 0.12);
+  --c-ecb03e-a14: rgb(236 176 62 / 0.14);
+  --c-ecb03e-a16: rgb(236 176 62 / 0.16);
+  --c-ecb03e-a18: rgb(236 176 62 / 0.18);
+  --c-ecb03e-a25: rgb(236 176 62 / 0.25);
+  --c-ecb03e-a28: rgb(236 176 62 / 0.28);
+  --c-ecb03e-a30: rgb(236 176 62 / 0.3);
+  --c-ecb03e-a32: rgb(236 176 62 / 0.32);
+  --c-ecb03e-a34: rgb(236 176 62 / 0.34);
+  --c-ecb03e-a35: rgb(236 176 62 / 0.35);
+  --c-ecb03e-a38: rgb(236 176 62 / 0.38);
+  --c-ecb03e-a40: rgb(236 176 62 / 0.4);
+  --c-ecb03e-a42: rgb(236 176 62 / 0.42);
+  --c-ecb03e-a45: rgb(236 176 62 / 0.45);
+  --c-ecb03e-a55: rgb(236 176 62 / 0.55);
+  --c-ecb03e-a60: rgb(236 176 62 / 0.6);
+  --c-ecb03e-a65: rgb(236 176 62 / 0.65);
+  --c-ecb03e-a70: rgb(236 176 62 / 0.7);
+  --c-ecb03e-a75: rgb(236 176 62 / 0.75);
+  --c-ecb03e-a80: rgb(236 176 62 / 0.8);
+  --c-ecb03e-a85: rgb(236 176 62 / 0.85);
+  --c-ecb03e-a90: rgb(236 176 62 / 0.9);
+  --c-ecb03e-a95: rgb(236 176 62 / 0.95);
+  --c-ece2d9: #ECE2D9;
+  --c-f0cda4: #F0CDA4;
+  --c-f0d28f: #F0D28F;
+  --c-f1e4da: #F1E4DA;
+  --c-f2be55: #F2BE55;
+  --c-f3d59c-a28: rgb(243 213 156 / 0.28);
+  --c-f3d59c-a30: rgb(243 213 156 / 0.3);
+  --c-f3d59c-a45: rgb(243 213 156 / 0.45);
+  --c-f3d59c-a70: rgb(243 213 156 / 0.7);
+  --c-f3d59c-a95: rgb(243 213 156 / 0.95);
+  --c-f7f1ec: #F7F1EC;
+  --c-f9f4f0-a06: rgb(249 244 240 / 0.06);
+  --c-f9f4f0-a08: rgb(249 244 240 / 0.08);
+  --c-f9f4f0-a10: rgb(249 244 240 / 0.1);
+  --c-f9f4f0-a12: rgb(249 244 240 / 0.12);
+  --c-f9f4f0-a14: rgb(249 244 240 / 0.14);
+  --c-f9f4f0-a16: rgb(249 244 240 / 0.16);
+  --c-f9f4f0-a30: rgb(249 244 240 / 0.3);
+  --c-f9f4f0-a35: rgb(249 244 240 / 0.35);
+  --c-f9f4f0-a72: rgb(249 244 240 / 0.72);
+  --c-f9f4f0-a86: rgb(249 244 240 / 0.86);
+  --c-f9f4f0-a90: rgb(249 244 240 / 0.9);
+  --c-f9f4f0-a94: rgb(249 244 240 / 0.94);
+  --c-fbf7f3: #FBF7F3;
+  --c-ff7a1a-a30: rgb(255 122 26 / 0.3);
+  --c-ffaa3c-a50: rgb(255 170 60 / 0.5);
+  --c-ffbe5a-a85: rgb(255 190 90 / 0.85);
+  --c-ffbe64-a30: rgb(255 190 100 / 0.3);
+  --c-ffc24b: #FFC24B;
+  --c-ffc24b-a55: rgb(255 194 75 / 0.55);
+  --c-ffc878-a42: rgb(255 200 120 / 0.42);
+  --c-ffd696-a55: rgb(255 214 150 / 0.55);
+  --c-ffe7a8: #FFE7A8;
+  --c-ffe7ae: #FFE7AE;
+  --c-ffe7ae-a09: rgb(255 231 174 / 0.09);
+  --c-ffe7ae-a90: rgb(255 231 174 / 0.9);
+  --c-ffe7ae-a95: rgb(255 231 174 / 0.95);
+  --c-fff0e1-a12: rgb(255 240 225 / 0.12);
+  --c-fff0e1-a14: rgb(255 240 225 / 0.14);
+  --c-fff0e1-a16: rgb(255 240 225 / 0.16);
+  --c-fff0e1-a22: rgb(255 240 225 / 0.22);
+  --c-fff2cf-a75: rgb(255 242 207 / 0.75);
+  --c-fff2cf-a80: rgb(255 242 207 / 0.8);
+  --c-fff8e6: #FFF8E6;
+  --c-fff8f0-a06: rgb(255 248 240 / 0.06);
+  --c-fff8f0-a07: rgb(255 248 240 / 0.07);
+  --c-fff8f0-a13: rgb(255 248 240 / 0.13);
+  --c-fffdf9-a70: rgb(255 253 249 / 0.7);
+  --c-fffdf9-a82: rgb(255 253 249 / 0.82);
+  --c-fffdf9-a85: rgb(255 253 249 / 0.85);
+  --c-fffdf9-a90: rgb(255 253 249 / 0.9);
+  --c-fffdf9-a94: rgb(255 253 249 / 0.94);
+  --c-fffefb: #FFFEFB;
+  --c-fffefb-a04: rgb(255 254 251 / 0.04);
+  --c-fffefb-a06: rgb(255 254 251 / 0.06);
+  --c-fffefb-a07: rgb(255 254 251 / 0.07);
+  --c-fffefb-a08: rgb(255 254 251 / 0.08);
+  --c-fffefb-a10: rgb(255 254 251 / 0.1);
+  --c-fffefb-a11: rgb(255 254 251 / 0.11);
+  --c-fffefb-a12: rgb(255 254 251 / 0.12);
+  --c-fffefb-a13: rgb(255 254 251 / 0.13);
+  --c-fffefb-a14: rgb(255 254 251 / 0.14);
+  --c-fffefb-a16: rgb(255 254 251 / 0.16);
+  --c-fffefb-a18: rgb(255 254 251 / 0.18);
+  --c-fffefb-a24: rgb(255 254 251 / 0.24);
+  --c-fffefb-a26: rgb(255 254 251 / 0.26);
+  --c-fffefb-a30: rgb(255 254 251 / 0.3);
+  --c-fffefb-a34: rgb(255 254 251 / 0.34);
+  --c-fffefb-a35: rgb(255 254 251 / 0.35);
+  --c-fffefb-a55: rgb(255 254 251 / 0.55);
+  --c-fffefb-a70: rgb(255 254 251 / 0.7);
+  --c-fffefb-a75: rgb(255 254 251 / 0.75);
+  --c-fffefb-a86: rgb(255 254 251 / 0.86);
+  --c-fffefb-a90: rgb(255 254 251 / 0.9);
+  --c-fffefb-a92: rgb(255 254 251 / 0.92);
+  --c-fffefb-a95: rgb(255 254 251 / 0.95);
+  --c-1e0e0a: #1E0E0A;
+  /* The opening's night sky and Ember's firelight in it (css/phoenix-intro.css) */
+  --c-120906: #120906;
+  --c-3a1a0e: #3A1A0E;
+  --c-ff9646-a32: rgb(255 150 70 / 0.32);
+  --c-ff7832-a10: rgb(255 120 50 / 0.1);
+  --c-ff8c3c-a40: rgb(255 140 60 / 0.4);
+  --c-ff8c3c-a00: rgb(255 140 60 / 0);
 }
 
-/* The stage's firelight warms as Ember grows. app.js sets data-stage on <html>. */
-html[data-stage="2"] { --glow: 0.13; }
-html[data-stage="3"] { --glow: 0.16; }
-html[data-stage="4"] { --glow: 0.2; }
-html[data-stage="5"] { --glow: 0.24; }
+/* The sunset deepens as Ember grows: a soft golden hour at Spark, a rose-gold horizon at Phoenix.
+   app.js sets data-stage on <html> from the student's XP. */
+html[data-stage="2"] { --glow: 0.13; --sky-warmth: var(--sky-warmth-2); --sky-sun: var(--sky-sun-2); }
+html[data-stage="3"] { --glow: 0.16; --sky-warmth: var(--sky-warmth-3); --sky-sun: var(--sky-sun-3); }
+html[data-stage="4"] { --glow: 0.2; --sky-warmth: var(--sky-warmth-4); --sky-sun: var(--sky-sun-4); }
+html[data-stage="5"] { --glow: 0.24; --sky-warmth: var(--sky-warmth-5); --sky-sun: var(--sky-sun-5); }
 
 /* ==========================================================================
    2. Base
@@ -119,18 +479,31 @@ html[data-stage="5"] { --glow: 0.24; }
 *, *::before, *::after { box-sizing: border-box; }
 
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--header-height) + var(--space-2)); }
+/* Nothing on any page can push it sideways: clip, never hidden, so sticky elements still work */
+html, body { overflow-x: clip; }
 
 body {
   margin: 0;
-  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  background:
-    var(--page);
+  /* The sky, fixed behind every page: the low sun's glow, the sunset deepening along the
+     horizon (it grows with Ember), then the golden-hour sky drawn in code. Content floats
+     over it on glass. */
+  background-color: var(--sky-bottom);
+  background-image:
+    radial-gradient(60% 50% at 74% 100%, var(--sky-sun), transparent 70%),
+    linear-gradient(to top, var(--sky-warmth), transparent 62%),
+    var(--sky-image);
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
   color: var(--ink);
   font-family: var(--font-body);
   font-size: var(--text-body);
-  line-height: 1.65;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 img, svg { display: block; max-width: 100%; height: auto; }
@@ -139,14 +512,17 @@ h1, h2, h3 {
   margin: 0 0 var(--space-2);
   color: var(--ink);
   font-family: var(--font-display);
-  font-weight: 700;
-  line-height: 1.12;
-  letter-spacing: -0.025em;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
   text-wrap: balance;
+  overflow-wrap: break-word;
+  min-width: 0;
 }
-h1 { font-size: var(--text-h1); }
-h2 { font-size: var(--text-h2); }
-h3 { font-size: var(--text-h3); }
+/* Tracking tightens as type grows; leading tightens too (Apple's typography rule) */
+h1 { font-size: var(--text-h1); line-height: 1.08; letter-spacing: -0.03em; }
+h2 { font-size: var(--text-h2); line-height: 1.12; letter-spacing: -0.024em; }
+h3 { font-size: var(--text-h3); line-height: 1.3; letter-spacing: -0.008em; }
 
 p { margin: 0 0 var(--space-2); max-width: var(--measure); text-wrap: pretty; }
 ul, ol { margin: 0 0 var(--space-2); padding-left: 1.25rem; }
@@ -156,22 +532,23 @@ strong { color: var(--ink); }
 a { color: var(--action); text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
 a:hover { color: var(--action-hover); text-decoration-thickness: 2px; }
 
-/* Two-tone focus ring: a dark ring inside a pale-gold one, so it shows on ivory and on the dark stage */
-:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 5px var(--pale-gold); }
-.on-stage :focus-visible { outline-color: var(--pale-gold); box-shadow: 0 0 0 5px rgb(20 12 10 / 0.8); }
+/* One ink focus ring on every surface */
+/* The focus ring is drawn with outline, which is never animated, so it appears instantly */
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.on-stage :focus-visible { outline-color: var(--ink); }
 
-::selection { background: var(--pale-gold); color: var(--ink); }
+::selection { background: var(--accent-wash); color: var(--ink); }
 
 .skip-link {
   position: absolute;
   top: -5rem;
   left: var(--space-2);
   z-index: 100;
-  padding: 0.75rem 1rem;
+  padding: 0.75rem var(--space-2);
   border-radius: var(--radius-control);
   background: var(--ink);
   color: var(--page);
-  font-weight: 700;
+  font-weight: 600;
 }
 .skip-link:focus { top: var(--space-2); }
 .skip-link:hover { color: var(--page); }
@@ -190,235 +567,237 @@ main:focus { outline: none; }
 /* ==========================================================================
    3. Page frame: one header row, and the footer
    ========================================================================== */
-/* The header is one floating pill on every page. It sits a little below the top edge;
-   once the page scrolls, the pill turns more solid and gains a soft shadow. */
+/* The header: one full-width bar of translucent paper (Apple's "material"). Page content
+   scrolls under it; once the page has scrolled, a hairline appears along its bottom edge. */
 .site-header {
   position: sticky;
   top: 0;
   z-index: 40;
-  padding: 0.55rem var(--gutter) 0;
-  pointer-events: none;            /* only the pill itself catches presses */
+  border-bottom: 1px solid transparent;
+  background: var(--material);
+  -webkit-backdrop-filter: blur(20px) saturate(1.8);
+  backdrop-filter: blur(20px) saturate(1.8);
+  transition: border-color var(--duration-base) var(--ease-out);
   view-transition-name: site-header;
 }
-.site-header[data-tone="stage"] .header-row {
-  border-color: rgb(249 244 240 / 0.14);
-  background: rgb(20 12 10 / 0.72);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 12px 30px -18px rgb(0 0 0 / 0.8);
-}
+.site-header[data-scrolled="true"] { border-bottom-color: var(--hairline); }
 
 .header-row {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--space-3);
-  max-width: calc(var(--page-width) - 1rem);
-  min-height: 3.5rem;
+  max-width: var(--page-width);
+  min-height: 3.75rem;
   margin: 0 auto;
-  padding: 0 0.45rem 0 1rem;
-  border: 1px solid rgb(230 214 203 / 0.75);
-  border-radius: var(--radius-pill);
-  background: rgb(255 253 249 / 0.7);
-  -webkit-backdrop-filter: blur(16px) saturate(1.4);
-  backdrop-filter: blur(16px) saturate(1.4);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 6px 18px -14px rgb(60 32 20 / 0.35);
-  pointer-events: auto;
-  transition: background-color 240ms var(--ease-out), box-shadow 240ms var(--ease-out);
-}
-.site-header[data-scrolled="true"] .header-row {
-  background: rgb(255 253 249 / 0.9);
-  box-shadow: inset 0 1px 0 #FFFFFF, 0 1px 2px rgb(60 32 20 / 0.06), 0 16px 36px -18px rgb(60 32 20 / 0.42);
+  padding: 0 var(--gutter);
 }
 
-/* Brand: the flame mark on a small ivory tile, then the wordmark sized by its ink */
+/* Brand: the flame on a small app-icon tile (cream, rounded, softly lifted), then the wordmark */
 .brand { display: inline-flex; align-items: center; gap: 0.6rem; text-decoration: none; }
 .brand-tile {
   display: grid;
   place-items: center;
   flex: none;
-  width: 2.1rem;
-  height: 2.1rem;
-  border: 1px solid var(--hairline);
-  border-radius: 9px;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 10px;
   background: var(--raised);
-  box-shadow: 0 1px 2px rgb(60 32 20 / 0.08);
+  box-shadow: inset 0 0 0 1px var(--glass-ring), inset 0 1px 0 var(--glass-edge), 0 2px 6px -2px var(--brand-tile-shadow);
 }
-.brand-mark { width: 74%; height: auto; }
-.brand-word { height: 1.15rem; width: auto; }
+.brand-mark { width: 68%; height: auto; }
+.brand-word { height: 1.1rem; width: auto; }
 .brand-word-ivory { display: none; }
-.site-header[data-tone="stage"] .brand-word-ink { display: none; }
-.site-header[data-tone="stage"] .brand-word-ivory { display: block; }
-.site-header[data-tone="stage"] .brand-tile { border-color: transparent; }
 
-/* Page links in the middle of the row */
+/* The landing header, after the team's reference: a floating pill of frosted glass with the
+   logo on the left, the links in the middle, and "Your progress" plus one dark button on the
+   right. It floats a little below the top edge, and grows more solid once the page scrolls. */
+.site-header.is-landing {
+  padding: 12px var(--gutter) 0;
+  border-bottom: 0;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  pointer-events: none;                             /* only the pill itself catches presses */
+}
+.site-header.is-landing .header-row {
+  max-width: calc(var(--page-width) + var(--space-4));
+  min-height: 4rem;
+  padding: 0 10px 0 14px;
+  border-radius: var(--radius-pill);
+  background: var(--nav-glass);
+  -webkit-backdrop-filter: var(--nav-blur);
+  backdrop-filter: var(--nav-blur);
+  box-shadow: var(--shadow-glass);
+  pointer-events: auto;
+  transition: background-color var(--duration-base) var(--ease-out);
+}
+.site-header.is-landing[data-scrolled="true"] .header-row { background: var(--nav-glass-scrolled); }
+.site-header.is-landing .nav-link { color: var(--ink); font-size: var(--text-ui); }
+.site-header.is-landing .nav-link:hover { background: var(--tint); }
+.header-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-1); color: var(--ink-muted); font-size: var(--text-ui); font-weight: 500; text-decoration: none; transition: color var(--duration-quick); }
+.header-link:hover { color: var(--ink); }
+.site-header:not(.is-landing) .header-link { display: none; }
+
+/* Page links in the middle of the row: muted until hovered; the current page is ink */
 .site-nav { justify-self: center; }
-.nav-list { display: flex; align-items: center; gap: 0.15rem; margin: 0; padding: 0; list-style: none; }
+.nav-list { display: flex; align-items: center; gap: 0.1rem; margin: 0; padding: 0; list-style: none; }
 .nav-cta { display: none; }
 .nav-link {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
   min-height: 44px;
-  padding: 0.35rem 0.85rem;
+  padding: 0.35rem 0.8rem;
   border: 0;
   border-radius: var(--radius-pill);
   background: none;
   color: var(--ink-muted);
   font: inherit;
-  font-size: 0.95rem;
-  font-weight: 600;
+  font-size: var(--text-ui);
+  font-weight: 500;
   text-decoration: none;
   cursor: pointer;
-  transition: color var(--duration-quick), background-color var(--duration-quick);
+  transition-property: color, background-color;
+  transition-duration: var(--duration-quick);
 }
-.nav-link:hover { background: var(--tint); color: var(--ink); }
-.nav-link[aria-current] { position: relative; color: var(--ink); }
-.nav-link[aria-current]::after {
-  content: "";
-  position: absolute;
-  left: 0.85rem;
-  right: 0.85rem;
-  bottom: 0.3rem;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--action);
-}
-.site-header[data-tone="stage"] .nav-link { color: var(--on-stage-muted); }
-.site-header[data-tone="stage"] .nav-link:hover,
-.site-header[data-tone="stage"] .nav-link[aria-current] { background: rgb(249 244 240 / 0.08); color: var(--on-stage); }
-.site-header[data-tone="stage"] .nav-link[aria-current]::after { background: var(--gold); }
-.site-header[data-tone="stage"] :focus-visible { outline-color: var(--pale-gold); box-shadow: 0 0 0 5px rgb(20 12 10 / 0.8); }
+.nav-link:hover { color: var(--ink); }
+.nav-link[aria-current] { color: var(--ink); font-weight: 560; }
 
-/* Resources: a small disclosure menu under its button */
+/* Resources: a small menu that grows from its button */
 .nav-resources { position: relative; }
 .resources-button::after {
   content: "";
-  width: 0.4rem;
-  height: 0.4rem;
+  width: 0.38rem;
+  height: 0.38rem;
   margin-left: 0.15rem;
   border-right: 1.5px solid currentColor;
   border-bottom: 1.5px solid currentColor;
   transform: translateY(-2px) rotate(45deg);
   transition: transform var(--duration-quick) var(--ease-out);
 }
-.resources-button[aria-current]::after { position: static; height: 0.4rem; background: none; border-radius: 0; }
 .nav-resources[data-open="true"] .resources-button::after { transform: translateY(1px) rotate(225deg); }
 .resources-menu {
   position: absolute;
   top: calc(100% + 0.5rem);
   left: 50%;
   display: none;
-  width: 17rem;
+  width: 18rem;
   margin: 0;
-  padding: 0.4rem;
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius-surface);
+  padding: 0.375rem;
+  border: 0;
+  border-radius: 18px;
   background: var(--raised);
-  box-shadow: var(--shadow-lift);
+  box-shadow: var(--shadow-float);
   list-style: none;
   transform: translateX(-50%);
+  transform-origin: top center;
 }
-.nav-resources[data-open="true"] .resources-menu { display: block; animation: menu-in var(--duration-quick) var(--ease-out); }
-@keyframes menu-in { from { opacity: 0; transform: translate(-50%, -4px); } }
-@keyframes menu-drop { from { opacity: 0; transform: translateY(-6px) scale(0.98); } }
+.nav-resources[data-open="true"] .resources-menu { display: block; animation: menu-in var(--duration-base) var(--ease-out); }
+@keyframes menu-in { from { opacity: 0; transform: translate(-50%, -4px) scale(0.98); } }
+@keyframes menu-drop { from { opacity: 0; transform: translateY(-4px) scale(0.98); } }
 .resources-link {
   display: grid;
-  gap: 0.1rem;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 0.75rem;
   width: 100%;
   min-height: 44px;
-  padding: 0.55rem 0.75rem;
+  padding: var(--space-1) 0.625rem var(--space-1) var(--space-1);
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-control);
   background: none;
   color: var(--ink);
   font: inherit;
   text-align: left;
   text-decoration: none;
   cursor: pointer;
+  transition: background-color var(--duration-quick);
 }
 .resources-link:hover, .resources-link[aria-current] { background: var(--tint); color: var(--ink); }
-.resources-label { font-weight: 700; }
-.resources-note { color: var(--ink-muted); font-size: 0.85rem; }
+.resources-words { display: grid; gap: 0.1rem; min-width: 0; }
+.resources-label { font-size: var(--text-ui); font-weight: 560; }
+.resources-note { color: var(--ink-muted); font-size: var(--text-small); }
+/* The small tinted tile that holds a menu or settings row's icon */
+.menu-tile { display: grid; place-items: center; flex: none; width: 2.25rem; height: 2.25rem; border-radius: 10px; background: var(--accent-wash); color: var(--action-edge); }
+.menu-tile-icon { width: 18px; height: 18px; }
+.resources-link:hover .menu-tile, .resources-link[aria-current] .menu-tile { background: var(--raised); }
 
-/* Right end: XP display, primary action, menu button */
-.header-end { display: flex; align-items: center; gap: 0.6rem; }
-.header-cta { --button-height: 42px; padding: 0 1.1rem; font-size: 0.93rem; white-space: nowrap; }
+/* Right end: XP, the one primary action and (on small screens) the menu button */
+.header-end { display: flex; align-items: center; gap: var(--space-1); }
+.header-cta { --button-height: 38px; padding: 0 var(--space-2); font-size: var(--text-small); white-space: nowrap; }
 .menu-button {
   display: none;
-  min-height: 42px;
-  padding: 0.4rem 1rem;
-  border: 1px solid var(--hairline);
+  min-height: 40px;
+  padding: 0.35rem 0.9rem;
+  border: 0;
   border-radius: var(--radius-pill);
   background: var(--raised);
+  box-shadow: inset 0 0 0 1px var(--hairline);
   color: var(--ink);
   font: inherit;
-  font-weight: 700;
+  font-size: var(--text-small);
+  font-weight: 560;
   cursor: pointer;
 }
-.site-header[data-tone="stage"] .menu-button { border-color: rgb(249 244 240 / 0.35); background: transparent; color: var(--on-stage); }
 
 /* The compact XP display: small Ember, total XP and a thin bar to the next stage */
 .hud {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  min-height: 44px;
-  padding: 0.2rem 0.8rem 0.2rem 0.6rem;
-  border: 1px solid var(--hairline);
+  gap: var(--space-1);
+  min-height: 40px;
+  padding: 0.2rem 0.75rem 0.2rem var(--space-1);
   border-radius: var(--radius-pill);
-  background: var(--raised);
   color: var(--ink);
   text-decoration: none;
-  transition: border-color var(--duration-quick);
+  transition: background-color var(--duration-quick);
 }
-.hud:hover { border-color: var(--control-line); color: var(--ink); }
-.hud-ember { width: 30px; height: 30px; flex: none; }
+.hud:hover { background: var(--white-85); color: var(--ink); }
+.hud-ember { width: 26px; height: 26px; flex: none; }
 .hud-text { display: grid; gap: 0.25rem; }
-.hud-xp { font-size: 0.88rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.site-header[data-tone="stage"] .hud { border-color: rgb(249 244 240 / 0.16); background: rgb(249 244 240 / 0.06); color: var(--on-stage); }
+.hud-xp { font-size: var(--text-small); font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
+/* Meters: a hairline track with one accent fill */
 .meter {
   position: relative;
   display: block;
-  height: 6px;
+  height: 4px;
   width: 7.5rem;
   overflow: hidden;
   border-radius: var(--radius-pill);
-  background: rgb(105 81 72 / 0.14);
+  background: var(--hairline);
 }
-.meter-fill {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, var(--orange), var(--gold));
-}
-.hud-meter { width: 4.5rem; height: 4px; }
-.site-header[data-tone="stage"] .hud-meter { background: rgb(249 244 240 / 0.16); }
+.meter-fill { display: block; height: 100%; border-radius: inherit; background: var(--action); }
+.hud-meter { width: 4rem; height: 4px; background: var(--tint-strong); }
+.hud-meter .meter-fill { background: linear-gradient(90deg, var(--gold), var(--action)); }   /* Ember's flame, filling toward his next stage */
 
 .site-main { flex: 1; min-width: 0; }
 
-/* Tablets and phones: brand, XP, action and Menu on one line; the links open below */
+/* Tablets and phones: brand, action and Menu on one line; the links open below */
 @media (max-width: 899px) {
+  .header-link { display: none; }
   .header-row { grid-template-columns: auto minmax(0, 1fr); gap: var(--space-2); }
   .header-end { justify-self: end; }
   .menu-button { display: inline-flex; align-items: center; }
   .site-nav {
     position: absolute;
-    top: calc(100% + 0.5rem);
+    top: calc(100% + 0.4rem);
     left: var(--gutter);
     right: var(--gutter);
     justify-self: stretch;
     display: none;
-    padding: var(--space-1) var(--space-1) var(--space-2);
+    padding: var(--space-1);
     border: 1px solid var(--hairline);
-    border-radius: 22px;
+    border-radius: var(--radius-surface);
     background: var(--raised);
-    box-shadow: 0 24px 48px -24px rgb(60 32 20 / 0.45);
-    pointer-events: auto;
+    box-shadow: var(--shadow-float);
+    transform-origin: top right;
   }
-  .site-header[data-menu-open="true"] .site-nav { display: block; animation: menu-drop 220ms var(--ease-out); }
+  .site-header[data-menu-open="true"] .site-nav { display: block; animation: menu-drop var(--duration-base) var(--ease-out); }
   .nav-list { flex-direction: column; align-items: stretch; }
-  .nav-link, .site-header[data-tone="stage"] .nav-link { justify-content: flex-start; width: 100%; color: var(--ink); }
-  .nav-link[aria-current]::after { left: 0; right: auto; top: 0.6rem; bottom: 0.6rem; width: 3px; height: auto; }
+  .nav-link { justify-content: flex-start; width: 100%; color: var(--ink); }
+  .nav-link[aria-current] { background: var(--tint); }
   .site-nav .resources-button { display: none; }
   .site-nav .resources-menu, .site-nav .nav-resources[data-open="true"] .resources-menu {
     position: static;
@@ -431,129 +810,123 @@ main:focus { outline: none; }
     transform: none;
     animation: none;
   }
-  .site-nav .resources-link { padding-left: 0.85rem; }
+  .site-nav .resources-link { padding-left: 0.8rem; }
 }
 @media (max-width: 479px) {
   .header-end .header-cta { display: none; }
   .nav-cta { display: block; margin-bottom: var(--space-1); }
   .nav-cta .button { width: 100%; }
-  .hud { padding-right: 0.6rem; }
   .hud-meter { display: none; }
-  .header-row { gap: 0.5rem; padding-left: 0.75rem; }
-  .header-end { gap: 0.4rem; }
-  .menu-button { padding: 0.35rem 0.8rem; font-size: 0.9rem; }
-  .brand { gap: 0.4rem; }
-  .brand-word { height: 0.88rem; }
-  .brand-tile { width: 1.9rem; height: 1.9rem; }
+  .header-end { gap: 0.35rem; }
+  .brand-word { height: 0.9rem; }
 }
 @media (max-width: 374px) {
-  .header-row { gap: 0.4rem; padding-left: 0.6rem; padding-right: 0.35rem; }
-  .brand { gap: 0.35rem; }
-  .brand-word { height: 0.78rem; }
-  .brand-tile { width: 1.75rem; height: 1.75rem; }
+  .header-row { gap: 0.4rem; }
   .hud-ember { display: none; }
-  .hud { padding: 0.2rem 0.55rem; }
-  .menu-button { padding: 0.3rem 0.7rem; }
+  .hud { padding: 0.2rem var(--space-1); }
 }
 
-/* The footer: brand and promise, three link groups, the team line, then the oversized
-   engraved wordmark as the page's base. */
+/* The footer, after the team's reference: the logo and one line on the left, four link
+   columns, a bottom row (copyright, the honest line, privacy, credits), then the name huge
+   and faded, pressed into the painted sky at the very bottom of the page. */
 .site-footer {
   position: relative;
   overflow: hidden;
-  border-top: 1px solid var(--hairline);
-  background: linear-gradient(180deg, var(--page), #F4ECE5);
-  color: var(--ink-muted);
+  background: none;
+  color: var(--ink-on-sky);
+  font-size: var(--text-ui);
 }
-.footer-inner { max-width: var(--page-width); margin: 0 auto; padding: var(--space-6) var(--gutter) var(--space-3); }
-.footer-top { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 2fr); gap: var(--space-5); }
-.footer-brand .brand-word { height: 1.35rem; }
+/* The links sit on one glass panel (no rule above), like every other surface on the sky */
+.footer-inner {
+  position: relative;
+  z-index: 1;
+  width: min(calc(var(--page-width) - 2 * var(--gutter)), calc(100% - 2 * var(--gutter)));
+  margin: var(--space-4) auto 0;
+  padding: var(--space-5) var(--space-5) var(--space-3);
+  border-radius: 28px;
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-glass);
+}
+.footer-top { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 3fr); gap: var(--space-5); }
+.footer-brand .brand-word { height: 1.25rem; }
+.footer-brand .brand-tile { width: 2.5rem; height: 2.5rem; }
 .footer-brand .brand-word-ivory { display: none; }
-.footer-brand .brand-tile { width: 2.4rem; height: 2.4rem; }
-.footer-promise { max-width: 34ch; margin-top: var(--space-2); color: var(--ink-muted); }
-.footer-privacy { margin: 0; color: var(--ink); font-size: var(--text-small); font-weight: 600; }
-.footer-groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
-.footer-heading { margin-bottom: 0.6rem; color: var(--ink); font-family: var(--font-body); font-size: 0.95rem; font-weight: 700; letter-spacing: 0; }
-.footer-group ul { display: grid; gap: 0.15rem; margin: 0; padding: 0; list-style: none; }
-.footer-group a { display: inline-flex; align-items: center; min-height: 36px; color: var(--ink-muted); text-decoration: none; }
-.footer-group a:hover { color: var(--action); text-decoration: underline; }
-.footer-legal { display: flex; flex-wrap: wrap; gap: 0.25rem var(--space-4); margin-top: var(--space-5); padding-top: var(--space-3); border-top: 1px solid var(--hairline); font-size: 0.85rem; }
+.footer-promise { max-width: 30ch; margin-top: var(--space-2); color: var(--ink-on-sky); line-height: 1.55; }
+.footer-groups { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); }
+.footer-heading { margin-bottom: 12px; color: var(--ink); font-family: var(--font-body); font-size: var(--text-ui); font-weight: 600; letter-spacing: 0; }
+.footer-group ul { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.footer-group a, .footer-fact { display: inline-flex; align-items: center; min-height: 32px; color: var(--ink-on-sky); text-decoration: none; line-height: 1.4; }
+.footer-group a { transition: color var(--duration-quick); }
+.footer-group a:hover { color: var(--ink); }
+.footer-legal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-4); margin-top: var(--space-5); padding: var(--space-2) var(--space-3); border-radius: 16px; background: color-mix(in srgb, var(--ink) 3.5%, transparent); font-size: var(--text-small); }
 .footer-legal p { margin: 0; max-width: none; }
-.footer-word { max-width: var(--page-width); margin: var(--space-2) auto 0; padding: 0 var(--gutter); line-height: 0; }
-/* Engraved: a light lip below and a soft shadow above, so the letters look pressed in */
+/* The giant name: the white wordmark with a soft warm edge above and a shadow below, so it
+   reads as letters pressed into the painted sky; it sits behind the links, never takes a press */
+.footer-word { max-width: var(--page-width); margin: calc(var(--space-2) * -1) auto 0; padding: 0 var(--gutter); line-height: 0; pointer-events: none; user-select: none; }
 .footer-word-image {
   width: 100%;
   height: auto;
-  margin-bottom: -1.5%;
-  filter: drop-shadow(0 1px 0 rgb(255 255 255 / 0.95)) drop-shadow(0 -1px 1px rgb(105 81 72 / 0.28));
+  margin-bottom: -3%;
+  opacity: 0.85;
+  filter: drop-shadow(0 -1px 0 var(--footer-word-edge)) drop-shadow(0 10px 18px var(--footer-word-shade));
 }
-.footer-word[data-reveal="waiting"] .footer-word-image { opacity: 0; transform: translateY(18%); }
-.footer-word[data-reveal="shown"] .footer-word-image { transition: opacity 700ms var(--ease-out), transform 900ms var(--ease-out); }
-@media (max-width: 767px) {
+@media (max-width: 899px) {
+  .footer-inner { padding: var(--space-4) var(--space-3) var(--space-2); border-radius: 24px; }
   .footer-top { grid-template-columns: 1fr; gap: var(--space-4); }
   .footer-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .footer-legal { justify-content: flex-start; }
 }
 
 /* ==========================================================================
    3b. The course frame: a sidebar on computers, a tab bar on phones, and the
        streak, daily goal and XP at the top right. Lessons get no frame at all.
    ========================================================================== */
-:root { --sidebar-width: 248px; --tabbar-height: 64px; }
+:root { --sidebar-width: 240px; --tabbar-height: 64px; }
 body[data-shell="app"] { --app-top: calc(var(--header-height) + 0.25rem); --app-bottom: 0px; }
 body[data-shell="focus"] { --app-top: 0px; }
 
-/* The top bar: on course pages it's not a pill, just the stats on the right */
-body[data-shell="app"] .site-header { padding-top: 0.55rem; padding-left: var(--gutter); padding-right: var(--gutter); pointer-events: auto; }
-body[data-shell="app"] .header-row {
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  max-width: none;
-  padding: 0;
-  border-color: transparent;
-  background: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  box-shadow: none;
-}
-body[data-shell="app"] .site-header[data-scrolled="true"] .header-row { background: none; box-shadow: none; }
-/* Once the page scrolls, the top bar gets a frosted paper backing so text never shows through */
-body[data-shell="app"] .site-header { padding-bottom: 0.55rem; transition: background-color 200ms var(--ease-out), box-shadow 200ms var(--ease-out); }
-body[data-shell="app"] .site-header[data-scrolled="true"] {
-  background: rgb(249 244 240 / 0.86);
-  -webkit-backdrop-filter: blur(14px) saturate(1.3);
-  backdrop-filter: blur(14px) saturate(1.3);
-  box-shadow: 0 1px 0 var(--hairline);
-}
-body[data-shell="app"] .site-header[data-scrolled="true"] .app-stats { box-shadow: inset 0 1px 0 #FFFFFF; }
+/* The top bar on course pages: just the stats on the right */
+body[data-shell="app"] .header-row { grid-template-columns: auto minmax(0, 1fr) auto; max-width: none; }
 
-/* The three stats sit together in one glass pill */
+/* The three stats sit together in one frosted glass pill, split by hairlines, like the
+   lesson's top bar: the streak flame, today's goal ring, and Ember with your XP */
 .app-stats {
   display: flex;
   align-items: center;
-  gap: 0.15rem;
   margin: 0;
-  padding: 0.25rem;
+  padding: 0 0.25rem;
   list-style: none;
-  border: 1px solid rgb(230 214 203 / 0.85);
+  border: 1px solid var(--white-70);
   border-radius: var(--radius-pill);
-  background: rgb(255 253 249 / 0.82);
-  -webkit-backdrop-filter: blur(14px) saturate(1.4);
-  backdrop-filter: blur(14px) saturate(1.4);
-  box-shadow: inset 0 1px 0 #FFFFFF, 0 10px 26px -18px rgb(60 32 20 / 0.45);
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-glass);
 }
-.stat { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 40px; padding: 0 0.7rem; max-width: none; font-size: 0.92rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.stat { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 40px; padding: 0 0.7rem; max-width: none; font-size: var(--text-small); font-weight: 560; font-variant-numeric: tabular-nums; }
 .stat + .stat { border-left: 1px solid var(--hairline); }
-.stat-xp { padding: 0; }
-.stat-xp .hud { border: 0; background: none; min-height: 40px; padding: 0.1rem 0.75rem 0.1rem 0.5rem; }
-.flame-icon { flex: none; width: 20px; height: 20px; max-width: none; }
-.flame-outer { fill: #CDBBAE; }
-.flame-inner { fill: #E9DDD3; }
-.stat-streak[data-lit="true"] .flame-outer { fill: var(--orange); }
-.stat-streak[data-lit="true"] .flame-inner { fill: var(--gold); }
+.stat-xp { padding: 0 0 0 0.25rem; }
+.stat-xp .hud { min-height: 40px; }
+/* Icons come from js/icons.js (Pika Icons) and take the text colour */
+.mark-tick, .mark-cross { content: ""; display: inline-block; width: 1em; height: 1em; vertical-align: -0.15em; background: currentColor; -webkit-mask: var(--icon-tick) center / contain no-repeat; mask: var(--icon-tick) center / contain no-repeat; }
+.icon { display: inline-block; flex: none; width: 1.25em; height: 1.25em; max-width: none; vertical-align: -0.22em; }
+/* The flame (icons.js "fire") is solid with a hollow core. Out, it's grey and hollow;
+   lit, it's Ember's coral with an amber heart and a soft glow. */
+.icon-fire .fire-core { fill: var(--fire-core, transparent); }
+.flame-icon { width: 18px; height: 18px; color: var(--control-line); }
+.stat-streak[data-lit="true"] .flame-icon {
+  --fire-core: var(--flame-core);
+  color: var(--unit-1-b);
+  filter: drop-shadow(0 1px 3px color-mix(in srgb, var(--unit-1-b) 40%, transparent));
+}
+.chip-icon, .tag-icon, .verdict-icon { width: 1.1em; height: 1.1em; margin-right: 0.3em; }
+.status-icon .icon { width: 1em; height: 1em; }
 .stat-streak[data-lit="false"] .stat-number { color: var(--ink-muted); }
-.goal-ring { flex: none; width: 22px; height: 22px; max-width: none; transform: rotate(-90deg); }
-.goal-ring-track { fill: none; stroke: var(--tint-strong); stroke-width: 3.2; }
-.goal-ring-fill { fill: none; stroke: var(--orange); stroke-width: 3.2; stroke-linecap: round; transition: stroke-dasharray 900ms var(--ease-out); }
-.stat-goal[data-done="true"] .goal-ring-fill { stroke: var(--gold); }
+.goal-ring { flex: none; width: 20px; height: 20px; max-width: none; transform: rotate(-90deg); }
+.goal-ring-track { fill: none; stroke: var(--hairline); stroke-width: 3; }
+.goal-ring-fill { fill: none; stroke: var(--action); stroke-width: 3; stroke-linecap: round; transition: stroke-dasharray 900ms var(--ease-out); }
 
 /* The course navigation */
 .app-nav { view-transition-name: app-nav; z-index: 45; }
@@ -561,45 +934,49 @@ body[data-shell="app"] .site-header[data-scrolled="true"] .app-stats { box-shado
 .app-nav-link {
   display: flex;
   align-items: center;
-  gap: 0.8rem;
+  gap: 0.7rem;
   width: 100%;
-  min-height: 48px;
-  padding: 0.5rem 0.85rem;
+  min-height: 40px;
+  padding: 0.4rem 0.7rem;
   border: 0;
-  border-radius: 14px;
+  border-radius: var(--radius-control);
   background: none;
   color: var(--ink-muted);
   font: inherit;
-  font-size: 1rem;
-  font-weight: 700;
+  font-size: var(--text-ui);
+  font-weight: 500;
   text-align: left;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out);
+  transition-property: background-color, color;
+  transition-duration: var(--duration-quick);
 }
-.app-nav-link:hover { background: var(--tint); color: var(--ink); }
-.app-nav-link[aria-current] { background: #FFFFFF; color: var(--action); box-shadow: inset 0 0 0 1.5px var(--gold), 0 6px 14px -10px rgb(236 176 62 / 0.8); }
-.app-icon { flex: none; width: 24px; height: 24px; max-width: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.app-nav-link[aria-current] .app-icon { stroke-width: 2.3; }
+.app-nav-link:hover { background: var(--white-60); color: var(--ink); }
+.app-nav-link:active { transform: scale(0.98); }
+.app-nav-link[aria-current] { background: var(--white-85); box-shadow: var(--shadow-button); color: var(--ink); font-weight: 560; }
+.app-icon { flex: none; width: 20px; height: 20px; max-width: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.app-nav-link[aria-current] .app-icon { stroke: var(--action); }
 .app-nav .nav-resources { position: relative; }
 .app-nav .resources-button::after { display: none; }
 .app-ember-card {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr);
+  grid-template-columns: 36px minmax(0, 1fr);
   align-items: center;
-  gap: 0.35rem 0.7rem;
-  padding: 0.75rem;
-  border: 1px solid var(--hairline);
-  border-radius: 18px;
-  background: linear-gradient(180deg, #FFFFFF, var(--tint));
+  gap: 0.35rem 0.65rem;
+  padding: 0.7rem;
+  border: 1px solid var(--white-70);
+  border-radius: var(--radius-surface);
+  background: var(--glass-strong);
+  box-shadow: var(--shadow-lift);
   color: var(--ink);
   text-decoration: none;
+  transition: border-color var(--duration-quick);
 }
 .app-ember-card:hover { border-color: var(--control-line); color: var(--ink); }
-.app-ember-art { width: 44px; }
-.app-ember-words { display: grid; line-height: 1.25; }
-.app-ember-stage { font-weight: 800; font-size: 0.92rem; }
-.app-ember-next { color: var(--ink-muted); font-size: 0.8rem; font-weight: 600; }
+.app-ember-art { width: 36px; }
+.app-ember-words { display: grid; line-height: 1.3; }
+.app-ember-stage { font-weight: 560; font-size: var(--text-small); }
+.app-ember-next { color: var(--ink-muted); font-size: var(--text-micro); }
 .app-ember-meter { grid-column: 1 / -1; width: 100%; }
 /* The path already shows Ember's growth in its side column, so the sidebar card would repeat it */
 body[data-page="learn"] .app-ember-card { visibility: hidden; }
@@ -613,24 +990,26 @@ body[data-page="learn"] .app-ember-card { visibility: hidden; }
     left: 0;
     display: flex;
     flex-direction: column;
-    gap: 1.25rem;
+    gap: var(--space-2);
     width: var(--sidebar-width);
-    padding: 1.1rem 0.85rem 1rem;
-    border-right: 1px solid var(--hairline);
-    background: var(--raised);
+    padding: 0.85rem 0.75rem var(--space-2);
+    border-right: 1px solid var(--white-60);
+    background: var(--white-50);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
   }
-  .app-nav-brand { padding: 0.35rem 0.6rem 0.5rem; }
-  .app-nav-brand .brand-word { height: 1.2rem; }
-  .app-nav-list { display: grid; gap: 0.25rem; }
+  .app-nav-brand { display: flex; align-items: center; min-height: 2.9rem; padding: 0 0.6rem; }
+  .app-nav-brand .brand-word { height: 1.05rem; }
+  .app-nav-list { display: grid; gap: 0.15rem; }
   .app-ember-card { margin-top: auto; }
   body[data-shell="app"] .site-header,
   body[data-shell="app"] .site-main,
   body[data-shell="app"] .site-footer { margin-left: var(--sidebar-width); }
   body[data-shell="app"] .site-header .brand { visibility: hidden; }
   .app-nav .resources-menu { left: 0; right: 0; top: calc(100% + 0.35rem); width: auto; transform: none; }
-  .app-nav .nav-resources[data-open="true"] .resources-menu { animation: menu-drop 180ms var(--ease-out); }
+  .app-nav .nav-resources[data-open="true"] .resources-menu { animation: menu-drop var(--duration-base) var(--ease-out); }
 }
-@keyframes menu-up { from { opacity: 0; transform: translateY(6px); } }
+@keyframes menu-up { from { opacity: 0; transform: translateY(4px) scale(0.98); } }
 
 /* Phones and tablets: a tab bar along the bottom; the brand moves into the top bar */
 @media (max-width: 1023px) {
@@ -641,26 +1020,23 @@ body[data-page="learn"] .app-ember-card { visibility: hidden; }
     right: 0;
     bottom: 0;
     height: var(--app-bottom);
-    padding: 0 0.5rem env(safe-area-inset-bottom, 0px);
+    padding: 0 var(--space-1) env(safe-area-inset-bottom, 0px);
     border-top: 1px solid var(--hairline);
-    background: rgb(255 253 249 / 0.94);
-    -webkit-backdrop-filter: blur(16px) saturate(1.4);
-    backdrop-filter: blur(16px) saturate(1.4);
-    box-shadow: 0 -10px 30px -24px rgb(60 32 20 / 0.5);
+    background: var(--material);
+    -webkit-backdrop-filter: blur(20px) saturate(1.8);
+    backdrop-filter: blur(20px) saturate(1.8);
   }
   .app-nav-brand, .app-ember-card { display: none; }
   .app-nav-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); height: var(--tabbar-height); align-items: center; }
-  .app-nav-link { flex-direction: column; justify-content: center; gap: 0.15rem; min-height: 54px; padding: 0.25rem; font-size: 0.74rem; text-align: center; }
-  .app-nav-link[aria-current] { background: none; box-shadow: none; }
-  .app-nav-link[aria-current] .app-icon { stroke: var(--action); }
-  .app-nav .resources-menu { left: auto; right: 0; top: auto; bottom: calc(100% + 0.6rem); transform: none; }
-  .app-nav .nav-resources[data-open="true"] .resources-menu { display: block; animation: menu-up 180ms var(--ease-out); }
-  body[data-shell="app"] .header-row { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .app-nav-link { flex-direction: column; justify-content: center; gap: 0.2rem; min-height: 52px; padding: 0.25rem; font-size: var(--text-micro); text-align: center; }
+  .app-nav-link[aria-current] { background: none; color: var(--ink); }
+  .app-nav .resources-menu { left: auto; right: 0; top: auto; bottom: calc(100% + 0.6rem); transform: none; transform-origin: bottom right; }
+  .app-nav .nav-resources[data-open="true"] .resources-menu { display: block; animation: menu-up var(--duration-base) var(--ease-out); }
 }
 @media (max-width: 479px) {
   body[data-shell="app"] .brand-word { display: none; }
-  .stat { padding: 0 0.5rem; font-size: 0.86rem; }
-  .stat-xp .hud { padding-right: 0.6rem; }
+  .stat { padding: 0 var(--space-1); font-size: var(--text-small); }
+  .stat-xp .hud { padding-right: var(--space-1); }
   .stat-xp .hud-meter { display: none; }
 }
 @media (max-width: 359px) {
@@ -670,42 +1046,93 @@ body[data-page="learn"] .app-ember-card { visibility: hidden; }
 
 /* Page transitions. Every page's content rises gently into place when it opens; the
    header stays put. Browsers with cross-document View Transitions also let the old page
-   sink away; app.js gives other browsers a short fade out instead. */
+   settle back; app.js gives other browsers a short fade out instead. */
 @view-transition { navigation: auto; }
-::view-transition-old(root) { animation: page-sink 240ms cubic-bezier(0.4, 0, 1, 1) both; }
+::view-transition-old(root) { animation: page-sink var(--duration-exit) cubic-bezier(0.4, 0, 1, 1) both; }
 ::view-transition-new(root) { animation: none; }
 ::view-transition-group(site-header) { animation-duration: 320ms; }
-.site-main, .site-footer { animation: page-arrive 520ms var(--ease-out) backwards; }
-.site-footer { animation-delay: 80ms; }
-html.page-leaving .site-main,
-html.page-leaving .site-footer { opacity: 0; transform: translateY(-6px); transition: opacity 180ms ease-in, transform 180ms ease-in; }
-@keyframes page-arrive { from { opacity: 0; transform: translateY(14px); } }
-@keyframes page-sink { to { opacity: 0; transform: scale(0.99) translateY(-6px); filter: blur(4px); } }
+.site-main, .site-footer { animation: page-arrive 420ms var(--ease-out) backwards; }
+.site-footer { animation-delay: 60ms; }
+html.js.page-leaving .site-main,
+html.js.page-leaving .site-footer { opacity: 0; transform: translateY(-6px); transition: opacity var(--duration-exit) ease-in, transform var(--duration-exit) ease-in; }
+@keyframes page-arrive { from { opacity: 0; transform: translateY(10px); } }
+@keyframes page-sink { to { opacity: 0; transform: scale(0.99); } }
 
-/* Arriving from the launch page: the page fades in from ivory */
-html.arrived .site-main { animation: arrive-in 700ms var(--ease-out) backwards; }
-@keyframes arrive-in { from { opacity: 0; transform: translateY(20px) scale(0.99); } }
+/* Arriving from the launch page: the page fades in */
+html.arrived .site-main { animation: arrive-in 560ms var(--ease-out) backwards; }
+@keyframes arrive-in { from { opacity: 0; transform: translateY(14px); } }
+
+/* Ripple transition (js/ripple-transition.js). Opening a module grows the new page out of
+   the press point as a circle, with a thin ring of light on its edge; the old page settles
+   back under it. 560 ms, the same as RIPPLE_TIME in the script. */
+html.ripple-arriving::view-transition-old(root) { animation: ripple-settle 560ms var(--ease-in-out) both; }
+html.ripple-arriving::view-transition-new(root) { animation: ripple-reveal 560ms var(--ease-in-out) both; }
+html.ripple-arriving .site-main, html.ripple-arriving .site-footer { animation: none; }
+@keyframes ripple-reveal {
+  from { clip-path: circle(0 at var(--ripple-x) var(--ripple-y)); }
+  to { clip-path: circle(var(--ripple-r) at var(--ripple-x) var(--ripple-y)); }
+}
+@keyframes ripple-settle { to { transform: scale(0.97); opacity: 0.55; } }
+
+/* The ring: a full-size circle that starts as a point and widens with the reveal.
+   On the new page it gets its own view-transition layer so it draws above both pages;
+   in other browsers the same ring, filled with paper, covers the old page instead. */
+.ripple-ring, .ripple-cover {
+  position: fixed;
+  left: calc(var(--ripple-x) - var(--ripple-r));
+  top: calc(var(--ripple-y) - var(--ripple-r));
+  z-index: 200;
+  width: calc(var(--ripple-r) * 2);
+  height: calc(var(--ripple-r) * 2);
+  border-radius: 50%;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 1px var(--ripple-edge),
+    inset 0 0 28px 2px var(--ripple-glow),
+    0 0 36px 4px var(--ripple-halo);
+}
+.ripple-ring { view-transition-name: ripple-ring; animation: ripple-hide 1ms 560ms both; }
+::view-transition-group(ripple-ring) { animation: none; }
+::view-transition-new(ripple-ring) { animation: ripple-ring 560ms var(--ease-in-out) both; }
+.ripple-cover { background: var(--page); animation: ripple-ring-cover 440ms var(--ease-in-out) both; }
+@keyframes ripple-ring { from { transform: scale(0.001); opacity: 1; } 75% { opacity: 1; } to { transform: scale(1); opacity: 0; } }
+@keyframes ripple-ring-cover { from { transform: scale(0.001); } to { transform: scale(1); } }
+@keyframes ripple-hide { to { opacity: 0; } }
+
+/* Scroll choreography (js/scroll-choreography.js), part 1: reveals.
+   Hidden only once the script is running, so content always shows without it. */
+html.js.reveals-ready [data-reveal-on-scroll]:not([data-revealed]) { opacity: 0; transform: translateY(14px); filter: blur(4px); }
+[data-reveal-on-scroll][data-revealed] {
+  transition: opacity 560ms var(--ease-out), transform 640ms var(--ease-out), filter 560ms var(--ease-out);
+  transition-delay: calc(var(--reveal-index, 0) * 70ms);
+}
+
+/* Part 2: the gather scene. The section is tall and its stage sticks to the screen while
+   the script moves the cards. Without the script (small screens, reduced motion) the
+   cards are a plain grid. */
+[data-choreography="gather"][data-choreo-ready] { height: 320vh; }
+[data-choreography="gather"][data-choreo-ready] .choreo-stage {
+  position: sticky;
+  top: var(--header-height);
+  height: calc(100vh - var(--header-height));
+  overflow: hidden;
+}
+[data-choreography="gather"][data-choreo-ready] [data-choreo-item] {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  will-change: transform, opacity;
+}
 
 /* ==========================================================================
-   4. Page heads on course pages: warm paper with a fine gold rule
+   4. Page heads on course pages: plain paper, a title and one sentence
    ========================================================================== */
 .sky { position: relative; isolation: isolate; overflow: hidden; }
 .page-head {
-  padding: var(--space-6) var(--page-inset) var(--space-4);
-  border-bottom: 1px solid var(--hairline);
-  background: var(--page);
-}
-.page-head::after {
-  content: "";
-  position: absolute;
-  left: var(--page-inset);
-  bottom: -1px;
-  width: 5rem;
-  height: 2px;
-  background: linear-gradient(90deg, var(--gold), var(--orange), var(--action));
+  padding: var(--space-5) var(--page-inset) var(--space-3);
 }
 .page-head h1 { margin-bottom: var(--space-1); }
-.page-head p { margin: 0; color: var(--ink-muted); font-size: var(--text-lead); }
+.page-head p { margin: 0; color: var(--ink-on-sky); font-size: var(--text-lead); }
 .lead { font-size: var(--text-lead); line-height: 1.55; }
 
 /* ==========================================================================
@@ -713,17 +1140,20 @@ html.arrived .site-main { animation: arrive-in 700ms var(--ease-out) backwards; 
    ========================================================================== */
 .content {
   display: grid;
-  gap: var(--space-6);
+  gap: var(--space-5);
   width: 100%;
   max-width: var(--page-width);
   margin: 0 auto;
-  padding: var(--space-5) var(--gutter) var(--space-6);
+  padding: var(--space-4) var(--gutter) var(--space-5);
 }
 .content > section > h2 { margin-bottom: var(--space-1); }
-.section-intro { margin-bottom: var(--space-3); color: var(--ink-muted); }
+.section-intro { margin-bottom: var(--space-3); color: var(--ink-on-sky); }
+/* Links in text that sits straight on the sky: ink words with an underline in Ember's orange
+   (orange text on the blue sky would be too faint to read) */
+:is(.section-intro, .page-head p, .lp-lead, .home-lead, .profile-lead, .refs-lead) :is(a, .text-button) { color: var(--ink); text-decoration-color: var(--action); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 
 @media (max-width: 639px) {
-  .content { padding-top: var(--space-4); gap: var(--space-5); }
+  .content { padding-top: var(--space-3); gap: var(--space-4); }
 }
 
 .panel {
@@ -731,6 +1161,42 @@ html.arrived .site-main { animation: arrive-in 700ms var(--ease-out) backwards; 
   border: 1px solid var(--hairline);
   border-radius: var(--radius-surface);
   background: var(--raised);
+  box-shadow: var(--shadow-card);
+}
+
+/* .glass: a frosted card on the paint (tokens above). Pages also use the tokens directly. */
+.glass {
+  border: 0;
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-glass);
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root { --glass-fill: var(--raised); --glass-strong: var(--raised); --glass-blur: none; --nav-glass: var(--raised); --nav-glass-scrolled: var(--raised); --nav-blur: none; }
+}
+
+/* Painted backgrounds. .paint-dusk fills a section with the watercolour dusk wash; course
+   pages get the same wash across the top of the page, fading into plain paper as you
+   scroll, so the page feels lit without the colour getting in the way of reading. */
+.paint-dusk { background: none; }   /* sections no longer carry their own paint: the page's sky shows through */
+
+/* Reading pages (Help, References): the whole page is one big frosted sheet floating on the
+   sky, so long reading sits on calm glass, never straight on the clouds. */
+body:is([data-page="help"], [data-page="references"]) .site-main {
+  margin: var(--space-2) var(--gutter) var(--space-5);
+  border: 1px solid var(--white-70);
+  border-radius: 28px;
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-glass);
+}
+@media (min-width: 1024px) {
+  body:is([data-page="help"], [data-page="references"]) .site-main { margin-left: calc(var(--sidebar-width) + var(--gutter)); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .site-header, .app-nav { background: var(--page); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
 .actions { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
@@ -738,157 +1204,196 @@ html.arrived .site-main { animation: arrive-in 700ms var(--ease-out) backwards; 
 /* Honest label for anything not built yet */
 .in-development {
   max-width: var(--measure);
-  padding: 0.9rem 1rem;
+  padding: 0.9rem var(--space-2);
   border: 1px dashed var(--control-line);
   border-radius: var(--radius-control);
   background: var(--raised);
   color: var(--ink-muted);
 }
-.in-development strong { margin-right: 0.5rem; }
+.in-development strong { margin-right: var(--space-1); }
 
 .notice {
   margin: var(--space-2) var(--page-inset) 0;
-  padding: 0.75rem 1rem;
-  border: 1px solid rgb(236 176 62 / 0.45);
+  padding: 0.75rem var(--space-2);
+  border: 1px solid var(--hairline);
   border-radius: var(--radius-control);
-  background: rgb(236 176 62 / 0.08);
+  background: var(--tint);
   color: var(--ink);
 }
 
 /* ==========================================================================
-   6. Buttons: glossy pills with a top light, an inner ring and a warm shadow.
-      Heights 40 / 48 / 56 px. A press sinks the pill by 1 px.
+   6. Buttons: an ink pill for the one main action, paper with a hairline ring for the rest.
+      No gloss, no gradients, no ledges. A press sinks the button to 97% the instant it starts.
+      Heights 40 / 48 / 56 px.
    ========================================================================== */
+:root {
+  --press: cubic-bezier(0.23, 1, 0.32, 1);    /* a strong ease-out: moves at once, settles softly */
+  --move: cubic-bezier(0.77, 0, 0.175, 1);    /* for things that travel across the screen */
+}
 .button {
   --button-height: 48px;
-  position: relative;
-  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
+  gap: var(--space-1);
   min-height: var(--button-height);
   padding: 0.35rem 1.4rem;
   border: 0;
   border-radius: var(--radius-pill);
   font: inherit;
-  font-size: 0.98rem;
-  font-weight: 650;
+  font-size: var(--text-ui);
+  font-weight: 560;
   line-height: 1.15;
-  letter-spacing: -0.005em;
+  letter-spacing: 0;
   text-align: center;
   text-decoration: none;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition:
-    transform 100ms cubic-bezier(0.25, 1, 0.5, 1),
-    box-shadow 200ms var(--ease-out),
-    filter 200ms var(--ease-out),
-    background-color 200ms var(--ease-out);
+  transition-property: transform, background-color, box-shadow, color;
+  transition-duration: 160ms;
+  transition-timing-function: var(--press);
 }
-/* The glossy top light, painted above the fill and below the label */
-.button::before {
-  content: "";
-  position: absolute;
-  inset: 1px 1px 48% 1px;
-  z-index: -1;
-  border-radius: 999px 999px 60% 60% / 999px 999px 30% 30%;
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.24), rgb(255 255 255 / 0));
-  pointer-events: none;
-}
-.button:hover { transform: translateY(-1px); }
-.button:active { transform: translateY(1px) scale(0.98); }
-.button-small { --button-height: 40px; padding: 0.3rem 1rem; font-size: 0.9rem; }
-.button-large { --button-height: 56px; padding: 0.4rem 1.85rem; font-size: 1.06rem; }
+.button:active { transform: scale(0.97); transition-duration: var(--duration-press); }
+.button-small { --button-height: 40px; padding: 0.3rem var(--space-2); font-size: var(--text-small); }
+.button-large { --button-height: 56px; padding: 0.4rem 1.85rem; font-size: var(--text-body); }
 
+/* Primary: an ink pill. The one strong button on any screen. */
 .button-primary {
-  color: var(--on-action);
-  background: linear-gradient(180deg, #C63B2C 0%, #A52A20 52%, #8E2219 100%);
-  text-shadow: 0 1px 0 rgb(60 12 8 / 0.35);
-  box-shadow:
-    inset 0 0 0 1px rgb(94 22 17 / 0.65),
-    inset 0 1px 0 rgb(255 255 255 / 0.3),
-    inset 0 -2px 0 rgb(60 12 8 / 0.22),
-    0 1px 2px rgb(60 14 10 / 0.3),
-    0 8px 18px -8px rgb(165 42 32 / 0.6);
+  color: var(--on-button);
+  background: var(--button-fill);
+  box-shadow: var(--shadow-button);
 }
-.button-primary:hover {
-  color: var(--on-action);
-  filter: brightness(1.07) saturate(1.04);
-  box-shadow:
-    inset 0 0 0 1px rgb(94 22 17 / 0.65),
-    inset 0 1px 0 rgb(255 255 255 / 0.34),
-    inset 0 -2px 0 rgb(60 12 8 / 0.22),
-    0 2px 3px rgb(60 14 10 / 0.25),
-    0 14px 26px -10px rgb(165 42 32 / 0.62);
-}
-.button-primary:active {
-  filter: brightness(0.96);
-  box-shadow: inset 0 0 0 1px rgb(94 22 17 / 0.75), inset 0 2px 5px rgb(60 12 8 / 0.4), 0 1px 2px rgb(60 14 10 / 0.3);
-}
+.button-primary:hover { color: var(--on-button); }
 
+/* Quiet: paper with a hairline ring, for every second action */
 .button-quiet,
 .button-on-night {
   color: var(--ink);
-  background: linear-gradient(180deg, #FFFFFF 0%, #FBF6F1 55%, #F3E9E0 100%);
-  box-shadow:
-    inset 0 0 0 1px rgb(148 118 105 / 0.5),
-    inset 0 1px 0 #FFFFFF,
-    inset 0 -2px 0 rgb(105 81 72 / 0.08),
-    0 1px 2px rgb(23 17 15 / 0.08),
-    0 6px 14px -8px rgb(60 32 20 / 0.3);
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1px var(--hairline), var(--shadow-hair);
 }
-.button-quiet::before, .button-on-night::before { background: linear-gradient(180deg, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0)); }
-.button-quiet:hover,
-.button-on-night:hover {
-  color: var(--ink);
-  box-shadow:
-    inset 0 0 0 1px rgb(148 118 105 / 0.7),
-    inset 0 1px 0 #FFFFFF,
-    inset 0 -2px 0 rgb(105 81 72 / 0.08),
-    0 2px 3px rgb(23 17 15 / 0.08),
-    0 12px 22px -10px rgb(60 32 20 / 0.34);
-}
-.button-quiet:active, .button-on-night:active { box-shadow: inset 0 0 0 1px rgb(148 118 105 / 0.7), inset 0 2px 4px rgb(60 32 20 / 0.14); }
-.button-quiet[aria-pressed="true"] {
-  background: #FFFFFF;
-  box-shadow: inset 0 0 0 1.5px var(--action), inset 0 1px 0 #FFFFFF, 0 6px 14px -8px rgb(165 42 32 / 0.35);
-}
+.button-quiet:hover, .button-on-night:hover { color: var(--ink); }
+.button-quiet[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px var(--action); }
 
-/* Gold: the bright call to action on the dark stage */
-.button-gold {
-  color: var(--ink);
-  background: linear-gradient(180deg, #FFE9B5 0%, #F2C25C 45%, #E09A2C 100%);
-  box-shadow:
-    inset 0 0 0 1px rgb(150 90 20 / 0.55),
-    inset 0 1px 0 rgb(255 255 255 / 0.7),
-    inset 0 -2px 0 rgb(120 60 10 / 0.2),
-    0 1px 2px rgb(60 30 5 / 0.35),
-    0 12px 32px -10px rgb(236 176 62 / 0.7);
-}
-.button-gold:hover { color: var(--ink); filter: brightness(1.05) saturate(1.06); }
-
-/* Glass: a quiet button on the dark stage */
+/* Older names, kept so every page still works: gold and glass now look like primary and quiet */
+.button-gold { color: var(--on-button); background: var(--button-fill); box-shadow: var(--shadow-button); }
+.button-gold:hover { color: var(--on-button); }
 .button-glass {
-  color: var(--on-stage);
-  background: rgb(255 255 255 / 0.08);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16), inset 0 1px 0 rgb(255 255 255 / 0.18), 0 10px 26px -14px rgb(0 0 0 / 0.7);
+  color: var(--ink);
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  backdrop-filter: blur(12px) saturate(1.4);
+  box-shadow: inset 0 0 0 1px var(--hairline);
 }
-.button-glass::before { background: linear-gradient(180deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0)); }
-.button-glass:hover { color: var(--on-stage); background: rgb(255 255 255 / 0.13); }
+.button-glass:hover { color: var(--ink); }
 
 .button-danger {
-  color: #FFFFFF;
-  background: linear-gradient(180deg, #CC3A2A, #A1281C);
-  box-shadow: inset 0 0 0 1px rgb(110 26 18 / 0.7), inset 0 1px 0 rgb(255 255 255 / 0.25), 0 8px 18px -8px rgb(161 40 28 / 0.55);
+  color: var(--on-action);
+  background: var(--bad);
+  box-shadow: var(--shadow-button);
 }
-.button-danger:hover { color: #FFFFFF; filter: brightness(1.06); }
+.button-danger:hover { color: var(--on-action); }
 
-.button[disabled], .button[aria-disabled="true"] {
-  opacity: 0.5;
-  filter: saturate(0.6);
+/* Hover only on devices with a real pointer, so a tap never leaves a button stuck "hovered" */
+@media (hover: hover) and (pointer: fine) {
+  .button-primary:hover, .button-gold:hover { background: var(--button-fill-hover); }
+  .button-quiet:hover, .button-on-night:hover, .button-glass:hover { background: var(--tint); }
+  .button-danger:hover { background: var(--action-edge); }
+}
+
+/* Unit icons (app.js makeUnitIcon): each unit's own glossy rounded tile with a white symbol,
+   like an app icon. The colour pair comes from the unit's number; a soft gloss sits on the
+   top half and the tile casts a shadow in its own colour. */
+.unit-icon {
+  --icon-size: 2.75rem;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  border-radius: 28%;
+  background: linear-gradient(180deg, var(--icon-a), var(--icon-b));
+  box-shadow: inset 0 1px 0 var(--white-50), 0 8px 16px -8px color-mix(in srgb, var(--icon-b) 75%, transparent);
+  color: var(--on-action);
+}
+.unit-icon::after {
+  content: "";
+  position: absolute;
+  inset: 1px 1px 50% 1px;
+  border-radius: 28% 28% 40% 40% / 50% 50% 30% 30%;
+  background: linear-gradient(to bottom, var(--white-50), transparent);
+  opacity: 0.55;
+  pointer-events: none;
+}
+.unit-icon-glyph { position: relative; z-index: 1; width: 54%; height: 54%; stroke-width: 2; }
+.unit-icon-sm { --icon-size: 1.75rem; }
+.unit-icon-lg { --icon-size: 3.5rem; }
+.unit-icon[data-unit="1"] { --icon-a: var(--unit-1-a); --icon-b: var(--unit-1-b); }
+.unit-icon[data-unit="2"] { --icon-a: var(--unit-2-a); --icon-b: var(--unit-2-b); }
+.unit-icon[data-unit="3"] { --icon-a: var(--unit-3-a); --icon-b: var(--unit-3-b); }
+.unit-icon[data-unit="4"] { --icon-a: var(--unit-4-a); --icon-b: var(--unit-4-b); }
+.unit-icon[data-unit="5"] { --icon-a: var(--unit-5-a); --icon-b: var(--unit-5-b); }
+.unit-icon[data-unit="6"] { --icon-a: var(--unit-6-a); --icon-b: var(--unit-6-b); }
+.unit-icon[data-unit="7"] { --icon-a: var(--unit-7-a); --icon-b: var(--unit-7-b); }
+
+/* Interactive hover, after the "interactive hover button" pattern the team liked, made quieter:
+   at rest a button is just its label (no dot). On hover (or keyboard focus) a fill sweeps in
+   from the left edge, the label slides a little aside and, on buttons that move you on
+   (links and primary buttons), an arrow slides in. Small buttons get the fill only.
+   Plain CSS: app.js only wraps each label in .button-label. With reduced motion it swaps at once. */
+.button-primary, .button-quiet { position: relative; isolation: isolate; overflow: hidden; }
+.button-primary { --hover-fill: var(--action); }
+.button-quiet { --hover-fill: var(--button-fill); }
+.button-primary::before, .button-quiet::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--hover-fill);
+  clip-path: circle(0 at 0 50%);
+  transition: clip-path 460ms var(--ease-out);
+}
+.button-label { display: inline-block; transition: transform 320ms var(--ease-out); }
+.button-primary:has(> .button-label)::after,
+a.button-quiet:has(> .button-label)::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 0.8rem;
+  width: 0.8rem;
+  height: 0.8rem;
+  margin-top: -0.4rem;
+  background: currentColor;
+  -webkit-mask: var(--icon-arrow) center / contain no-repeat;
+  mask: var(--icon-arrow) center / contain no-repeat;
+  opacity: 0;
+  transform: translateX(-6px);
+  transition: opacity var(--duration-base) var(--ease-out), transform 320ms var(--ease-out);
+}
+.button[disabled]::before, .button[aria-disabled="true"]::before,
+.button[disabled]::after, .button[aria-disabled="true"]::after,
+.button-small::after { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .button-primary:hover::before, .button-quiet:hover::before { clip-path: circle(150% at 0 50%); }
+  .button-quiet:hover { color: var(--on-button); }
+  .button-primary:has(> .button-label):not(.button-small):hover .button-label,
+  a.button-quiet:has(> .button-label):not(.button-small):hover .button-label { transform: translateX(-0.6rem); }   /* leaves a clear gap before the arrow */
+  .button-primary:hover::after, a.button-quiet:hover::after { opacity: 1; transform: none; }
+}
+/* The same moment for keyboard focus, so it never depends on a mouse */
+.button-primary:focus-visible::before, .button-quiet:focus-visible::before { clip-path: circle(150% at 0 50%); }
+.button-quiet:focus-visible { color: var(--on-button); }
+.button-primary:has(> .button-label):not(.button-small):focus-visible .button-label,
+a.button-quiet:has(> .button-label):not(.button-small):focus-visible .button-label { transform: translateX(-0.6rem); }
+.button-primary:focus-visible::after, a.button-quiet:focus-visible::after { opacity: 1; transform: none; }
+
+/* Not ready yet: a neutral grey, so it never looks like a faded or broken colour */
+.button[disabled], .button[aria-disabled="true"],
+.button[disabled]:hover, .button[aria-disabled="true"]:hover {
+  color: var(--ink-muted);
+  background: var(--tint);
+  box-shadow: none;
   cursor: not-allowed;
   transform: none;
 }
@@ -910,8 +1415,8 @@ html.arrived .site-main { animation: arrive-in 700ms var(--ease-out) backwards; 
 /* ==========================================================================
    7. Status: always an icon and a word, never color alone
    ========================================================================== */
-.status { display: inline-flex; align-items: center; gap: 0.4rem; margin: 0; font-weight: 600; }
-.status-icon { font-weight: 800; }
+.status { display: inline-flex; align-items: center; gap: 0.4rem; margin: 0; font-weight: 560; }
+.status-icon { font-weight: 600; }
 .status-done { color: var(--good); }
 .status-current { color: var(--action); }
 .status-todo { color: var(--ink-muted); }
@@ -923,8 +1428,8 @@ html.arrived .site-main { animation: arrive-in 700ms var(--ease-out) backwards; 
 .breadcrumbs ol { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 var(--space-2); padding: 0; list-style: none; font-size: var(--text-small); color: var(--ink-muted); }
 .breadcrumbs a { color: var(--ink-muted); text-decoration: none; }
 .breadcrumbs a:hover { color: var(--ink); text-decoration: underline; }
-.breadcrumbs li + li::before { content: "/"; margin-right: 0.4rem; color: rgb(105 81 72 / 0.3); }
-.breadcrumbs [aria-current] { color: var(--ink); font-weight: 600; }
+.breadcrumbs li + li::before { content: "/"; margin-right: 0.4rem; color: var(--control-line); }
+.breadcrumbs [aria-current] { color: var(--ink); font-weight: 560; }
 
 /* ==========================================================================
    10. Progress page
@@ -939,25 +1444,24 @@ html.arrived .site-main { animation: arrive-in 700ms var(--ease-out) backwards; 
   overflow: hidden;
 }
 .figure { padding: var(--space-3); border-right: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); margin-right: -1px; margin-bottom: -1px; }
-.figure dt { color: var(--ink-muted); font-size: var(--text-small); font-weight: 600; }
-.figure dd { margin: 0.25rem 0 0; color: var(--ink); font-family: var(--font-display); font-size: 2rem; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.figure-of { color: var(--ink-muted); font-family: var(--font-body); font-size: 1rem; font-weight: 600; }
+.figure dt { color: var(--ink-muted); font-size: var(--text-small); font-weight: 500; }
+.figure dd { margin: 0.25rem 0 0; color: var(--ink); font-family: var(--font-display); font-size: var(--text-h2); letter-spacing: -0.024em; font-weight: 600; line-height: 1.12; font-variant-numeric: tabular-nums; }
+.figure-of { color: var(--ink-muted); font-family: var(--font-body); font-size: var(--text-body); font-weight: 500; }
 
-.score-list, .feather-list { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.score-list, .feather-list { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
 .score-list li, .feather-list li {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 0.25rem var(--space-2);
   max-width: none;
-  padding: 0.8rem 1rem;
+  padding: 0.8rem var(--space-2);
   border: 1px solid var(--hairline);
   border-radius: var(--radius-control);
   background: var(--raised);
 }
-.feather-list li { border-color: color-mix(in srgb, var(--module-color, var(--control-line)) 40%, transparent); }
-.feather-name { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 700; }
-.feather-name::before { content: ""; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--module-color, var(--ink-muted)); }
+.feather-name { display: inline-flex; align-items: center; gap: var(--space-1); font-weight: 560; }
+.feather-name::before { content: ""; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--action); }
 .feather-how { flex-basis: 100%; color: var(--ink-muted); font-size: var(--text-small); }
 
 .stage-gallery {
@@ -982,10 +1486,10 @@ html.arrived .site-main { animation: arrive-in 700ms var(--ease-out) backwards; 
   text-align: center;
 }
 .stage > :first-child { align-self: end; }
-.stage[data-reached="false"] > :first-child { filter: grayscale(1) brightness(0.7); opacity: 0.45; }
-.stage[aria-current] { border-color: var(--action); box-shadow: 0 0 0 1px var(--action), 0 0 32px rgb(165 42 32 / 0.18); }
-.stage-name { margin: 0; font-family: var(--font-display); font-size: 1.1rem; font-weight: 600; }
-.stage-xp, .stage-change { margin: 0; color: var(--ink-muted); font-size: 0.85rem; }
+.stage[data-reached="false"] > :first-child { filter: grayscale(1); opacity: 0.35; }
+.stage[aria-current] { border-color: var(--action); box-shadow: inset 0 0 0 1px var(--action); }
+.stage-name { margin: 0; font-family: var(--font-display); font-size: var(--text-body); font-weight: 600; }
+.stage-xp, .stage-change { margin: 0; color: var(--ink-muted); font-size: var(--text-small); }
 
 @media (max-width: 767px) {
   .stage-gallery { grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); }
@@ -1009,47 +1513,99 @@ html.arrived .site-main { animation: arrive-in 700ms var(--ease-out) backwards; 
   border-radius: 14px;
 }
 .aha-card[data-earned="true"] {
-  border: 1px solid rgb(236 176 62 / 0.35);
-  background: var(--raised);
-  box-shadow: inset 0 0 0 1.5px var(--gold);
+  position: relative;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--unit, var(--action)) 30%, var(--hairline));
+  background:
+    radial-gradient(120% 80% at 100% 0%, color-mix(in srgb, var(--unit, var(--action)) 16%, transparent), transparent 60%),
+    var(--raised);
+  box-shadow: var(--shadow-lift);
 }
-.aha-card[data-earned="true"] .aha-line { color: var(--ink); font-family: var(--font-display); font-size: 1.15rem; font-weight: 600; line-height: 1.3; }
+/* A band of the unit's colour along the top, like the edge of a trading card */
+.aha-card[data-earned="true"]::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: linear-gradient(90deg, var(--unit, var(--action)), color-mix(in srgb, var(--unit, var(--action)) 40%, var(--gold)));
+}
+.aha-card[data-earned="true"] .aha-line { color: var(--ink); font-family: var(--font-display); font-size: var(--text-lead); font-weight: 600; line-height: 1.3; }
 .aha-card[data-earned="false"] {
-  border: 1px dashed var(--control-line);
-  background: repeating-linear-gradient(135deg, var(--page) 0 10px, var(--raised) 10px 20px);
+  border: 1px dashed var(--hairline);
+  background: none;
   color: var(--ink-muted);
 }
-.aha-number { margin: 0; color: var(--ink-muted); font-size: 0.85rem; font-weight: 600; }
+.aha-number { margin: 0; color: var(--ink-muted); font-size: var(--text-small); font-weight: 500; font-variant-numeric: tabular-nums; }
+.aha-card[data-earned="true"] .aha-number { color: var(--ink); font-weight: 600; }
 .aha-line { margin: 0; }
 
 /* ==========================================================================
    11. Dialogs and messages
    ========================================================================== */
 dialog {
-  width: min(34rem, calc(100vw - 2rem));
+  width: min(34rem, calc(100% - 2rem));
   padding: var(--space-4);
-  border: 1px solid var(--control-line);
-  border-radius: var(--radius-surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-stage);
   background: var(--raised);
   color: var(--ink);
-  box-shadow: 0 24px 80px rgb(60 32 20 / 0.28);
+  box-shadow: var(--shadow-float);
 }
-dialog::backdrop { background: rgb(23 17 15 / 0.45); }
-dialog h2 { font-size: 1.5rem; }
+dialog::backdrop { background: var(--scrim); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
+dialog h2 { font-size: var(--text-title); letter-spacing: -0.016em; line-height: 1.2; }
 dialog p { color: var(--ink-muted); }
 .dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-3); }
 
+/* Settings: the title and note, then each setting as a row in one soft well (icon, words,
+   switch), then Done. No rules between rows; spacing does it */
+.settings-dialog { width: min(28rem, calc(100% - 2rem)); border: 0; border-radius: 24px; }
+.settings-dialog h2 { margin: 0; }
+.settings-dialog .settings-note { margin: 0.25rem 0 0; font-size: var(--text-small); }
+.settings-list { display: grid; gap: 2px; margin-top: var(--space-3); padding: 0.375rem; border-radius: 18px; background: color-mix(in srgb, var(--ink) 4%, transparent); }
 .setting {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0.25rem var(--space-2);
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--space-2);
   align-items: center;
-  padding: var(--space-2) 0;
-  border-bottom: 1px solid var(--hairline);
+  padding: var(--space-1) 0.625rem var(--space-1) var(--space-1);
+  border-radius: 14px;
 }
-.setting label { font-weight: 700; }
-.setting p { grid-column: 1; margin: 0; font-size: var(--text-small); }
-.setting input { grid-column: 2; grid-row: 1 / span 2; width: 1.5rem; height: 1.5rem; accent-color: var(--action); }
+.setting-words { display: grid; gap: 0.125rem; min-width: 0; }
+.setting label { font-weight: 600; color: var(--ink); cursor: pointer; }
+.setting p { margin: 0; font-size: var(--text-small); line-height: 1.4; }
+/* The switch: a pill track with a white knob that slides right and turns the track the accent */
+.setting-switch {
+  position: relative;
+  flex: none;
+  width: 2.75rem;
+  height: 1.625rem;
+  margin: 0;
+  border-radius: var(--radius-pill);
+  background: var(--tint-strong);
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  transition: background-color var(--duration-quick) var(--ease-out);
+}
+.setting-switch::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: calc(1.625rem - 6px);
+  height: calc(1.625rem - 6px);
+  border-radius: 50%;
+  background: var(--raised);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--ink) 25%, transparent);
+  transition: transform var(--duration-quick) var(--ease-out);
+}
+.setting-switch:checked { background: var(--action); }
+.setting-switch:checked::before { transform: translateX(1.125rem); }
+.setting-switch:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+@media (forced-colors: active) {
+  .setting-switch { border: 1px solid CanvasText; }
+  .setting-switch::before { background: CanvasText; }
+}
 
 .toast-region {
   position: fixed;
@@ -1063,13 +1619,14 @@ dialog p { color: var(--ink-muted); }
 }
 .toast {
   margin: 0;
-  padding: 0.7rem 1.25rem;
-  border: 1px solid rgb(236 176 62 / 0.45);
+  padding: 0.65rem 1.15rem;
+  border: 0;
   border-radius: var(--radius-pill);
-  background: var(--tint);
-  color: var(--ink);
-  font-weight: 700;
-  box-shadow: var(--shadow-lift);
+  background: var(--button-fill);
+  color: var(--on-button);
+  font-size: var(--text-ui);
+  font-weight: 560;
+  box-shadow: var(--shadow-float);
   animation: toast-in var(--duration-base) var(--ease-out);
 }
 @keyframes toast-in { from { opacity: 0; transform: translateY(12px); } }

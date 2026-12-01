@@ -17,18 +17,11 @@ const LANDING_LINKS = [
   { label: "Your path", href: "learn.html" }
 ];
 
-// Line drawings for the course navigation icons, on a 24 by 24 grid.
-const ICON_PATHS = {
-  path: ["M7 20c0-3.5 10-3 10-7s-10-3.5-10-7", "M7 4.5a1.5 1.5 0 1 0 0 .01", "M17 19.5a1.5 1.5 0 1 0 0 .01"],
-  toolkit: ["M14.5 5.5a4 4 0 0 0-5 5L4 16l4 4 5.5-5.5a4 4 0 0 0 5-5l-2.5 2.5-2.5-.5-.5-2.5z"],
-  progress: ["M12 3c.5 2.6 2.2 3.9 3.6 5.4 1.3 1.4 2.4 3 2.4 5.1a6 6 0 0 1-12 0c0-2.3 1.3-3.9 2.7-5.2.3 1.4.9 2.4 1.9 2.9-.4-3.1.2-5.8 1.4-8.2z"],
-  more: ["M5 12h.01", "M12 12h.01", "M19 12h.01"]
-};
 
 // The Resources menu: support pages that don't need a spot in the main row.
 const RESOURCE_LINKS = [
-  { page: "references", label: "References", href: "references.html", note: "Sources, credits and licenses" },
-  { page: "help", label: "Help", href: "help.html", note: "How lessons, XP and saving work" }
+  { page: "references", label: "References", href: "references.html", note: "Sources, credits and licenses", icon: "file" },
+  { page: "help", label: "Help", href: "help.html", note: "How lessons, XP and saving work", icon: "question" }
 ];
 
 // The footer's three groups of links.
@@ -40,10 +33,13 @@ const FOOTER_GROUPS = [
 
 const EMBER_IMAGE = "assets/phoenix.svg";  // a still Ember, used only if js/ember-art.js fails to load
 
+// Each unit's symbol for its app-style icon (from js/icons.js). Its colour comes from the
+// unit's number: --unit-N-a and --unit-N-b in css/styles.css.
+const UNIT_SYMBOLS = { foundations: "chat", framework: "layers", delegation: "people", description: "pencil", discernment: "search", diligence: "shield", frontier: "trend" };
+
 const SETTINGS_LIST = [
-  { name: "tips", label: "Ember's tips", help: "Ember offers at most one tip per page." },
-  { name: "motion", label: "Animations", help: "Turn off to stop Ember's movement and page animations. Your device's reduced-motion setting does this too." },
-  { name: "emberMinimized", label: "Minimize Ember", help: "Keeps Ember small and out of the way." }
+  { name: "tips", label: "Ember’s tips", help: "Ember offers at most one tip per page.", icon: "chat" },
+  { name: "motion", label: "Animations", help: "Turn off to stop Ember’s movement and page animations. Your device’s reduced-motion setting does this too.", icon: "play" }
 ];
 
 // Makes an element with an optional class and text. Text always goes in as
@@ -57,6 +53,16 @@ function makeElement(tag, className, text) {
 
 // Makes a decorative Ember that screen readers skip. Uses the live Ember from
 // phoenix.js when it's loaded; otherwise the placeholder picture.
+// Makes a unit's app-style icon: a glossy rounded tile in the unit's own colour with a white
+// symbol, the same everywhere the unit appears. sizeClass is "unit-icon-sm" or "unit-icon-lg".
+function makeUnitIcon(module, sizeClass) {
+  const tile = makeElement("span", "unit-icon" + (sizeClass ? " " + sizeClass : ""));
+  tile.dataset.unit = String(module.number);
+  tile.setAttribute("aria-hidden", "true");
+  if (typeof makeIcon === "function") tile.append(makeIcon(UNIT_SYMBOLS[module.id] || "sparkle", "unit-icon-glyph"));
+  return tile;
+}
+
 // A class sets the size through CSS; without one, size sets it directly.
 function makeEmberImage(className, size, fixedStage) {
   if (typeof createEmber === "function") {
@@ -155,6 +161,7 @@ function renderSiteHeader() {
 // learning. No XP here: progress belongs to the course itself.
 function renderLandingHeader(header) {
   header.dataset.tone = "paper";
+  header.classList.add("is-landing");   // styles.css draws the landing header as a floating glass pill
   const menuButton = makeElement("button", "menu-button", "Menu");
   menuButton.type = "button";
   menuButton.setAttribute("aria-expanded", "false");
@@ -162,6 +169,9 @@ function renderLandingHeader(header) {
   menuButton.addEventListener("click", toggleMenu);
 
   const end = makeElement("div", "header-end");
+  const progress = makeElement("a", "header-link", "Your progress");
+  progress.href = "progress.html";
+  end.append(progress);
   const action = buildHeaderAction();
   if (action) end.append(action);
   end.append(menuButton);
@@ -195,14 +205,20 @@ function buildLandingNav() {
   return nav;
 }
 
-// While the landing header sits over the dark hero it turns dark too, then light below it.
+// While the landing header sits over a dark section (the hero, Ember's growth, the
+// closing), it turns dark too; over the light sections it's light.
 function watchHeaderTone(header) {
-  const hero = document.querySelector(".hero.on-stage");
-  if (!hero) return;
+  const darkSections = Array.from(document.querySelectorAll("section.on-stage"));
+  if (!darkSections.length) return;
   let waiting = false;
   const update = () => {
     waiting = false;
-    header.dataset.tone = hero.getBoundingClientRect().bottom > header.offsetHeight ? "stage" : "paper";
+    const line = header.offsetHeight / 2 + 8;   // the middle of the pill
+    const overDark = darkSections.some((section) => {
+      const box = section.getBoundingClientRect();
+      return box.top <= line && box.bottom >= line;
+    });
+    header.dataset.tone = overDark ? "stage" : "paper";
   };
   window.addEventListener("scroll", () => {
     if (!waiting) { waiting = true; requestAnimationFrame(update); }
@@ -235,7 +251,7 @@ function buildAppNav() {
     const item = makeElement("li");
     const anchor = makeElement("a", "app-nav-link");
     anchor.href = link.href;
-    anchor.append(makeIcon(link.icon), makeElement("span", "app-nav-label", link.label));
+    anchor.append(makeIcon(link.icon, "app-icon"), makeElement("span", "app-nav-label", link.label));
     if (link.page === currentPage) anchor.setAttribute("aria-current", "page");
     item.append(anchor);
     list.append(item);
@@ -255,26 +271,12 @@ function buildEmberCard() {
   const words = makeElement("span", "app-ember-words");
   words.append(
     makeElement("span", "app-ember-stage", "Ember is a " + stage.name),
-    makeElement("span", "app-ember-next", next ? (getStageMinXP(next) - getXP(state)) + " XP to " + next.name : "Fully grown")
+    makeElement("span", "app-ember-next", getNextStageText(state))
   );
   card.append(makeEmberImage("app-ember-art", 44), words, makeMeter("meter app-ember-meter", next ? "XP toward " + next.name : "Ember is fully grown", getStagePercent(state), 100));
   return card;
 }
 
-// Makes one line icon for the course navigation from ICON_PATHS. It's decoration; the label names it.
-function makeIcon(name) {
-  const svgNS = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(svgNS, "svg");
-  svg.setAttribute("viewBox", "0 0 24 24");
-  svg.setAttribute("aria-hidden", "true");
-  svg.setAttribute("class", "app-icon");
-  (ICON_PATHS[name] || []).forEach((shape) => {
-    const path = document.createElementNS(svgNS, "path");
-    path.setAttribute("d", shape);
-    svg.append(path);
-  });
-  return svg;
-}
 
 // Builds the brand: the flame mark on its ivory tile and the Flare Academy wordmark.
 // The wordmark comes in ink for ivory and in ivory for the dark stage; CSS shows one.
@@ -299,7 +301,7 @@ function makeBrandImage(className, fileName) {
 
 // Finds where a returning student should pick up: the saved step if it isn't finished,
 // otherwise the next open step in that module, otherwise the next open step anywhere.
-// The Learning Hub's "What's next?" card follows the same order.
+// The path's "Up next" line follows the same order.
 function getResumeAddress(state) {
   const saved = typeof state.lastLocation === "string" && state.lastLocation.startsWith("module.html?") ? state.lastLocation : "";
   if (saved) {
@@ -336,11 +338,26 @@ function buildHeaderAction() {
   return link;
 }
 
+// Makes the small tinted tile that holds a menu or settings row's icon.
+function makeMenuTile(icon) {
+  const tile = makeElement("span", "menu-tile");
+  tile.setAttribute("aria-hidden", "true");
+  if (icon) tile.append(makeIcon(icon, "menu-tile-icon"));
+  return tile;
+}
+
+// Makes a menu row's words: its name, and a short note under it.
+function makeMenuWords(label, note) {
+  const words = makeElement("span", "resources-words");
+  words.append(makeElement("span", "resources-label", label), makeElement("span", "resources-note", note));
+  return words;
+}
+
 // Builds the More disclosure: a button that opens References, Help and Settings.
 function buildResourcesMenu(currentPage) {
   const item = makeElement("li", "nav-resources");
   const button = makeElement("button", "app-nav-link resources-button");
-  button.append(makeIcon("more"), makeElement("span", "app-nav-label", "More"));
+  button.append(makeIcon("more", "app-icon"), makeElement("span", "app-nav-label", "More"));
   button.type = "button";
   button.setAttribute("aria-expanded", "false");
   button.setAttribute("aria-controls", "resources-menu");
@@ -353,7 +370,7 @@ function buildResourcesMenu(currentPage) {
     const row = makeElement("li");
     const anchor = makeElement("a", "resources-link");
     anchor.href = link.href;
-    anchor.append(makeElement("span", "resources-label", link.label), makeElement("span", "resources-note", link.note));
+    anchor.append(makeMenuTile(link.icon), makeMenuWords(link.label, link.note));
     if (link.page === currentPage) anchor.setAttribute("aria-current", "page");
     row.append(anchor);
     menu.append(row);
@@ -361,7 +378,7 @@ function buildResourcesMenu(currentPage) {
   const settingsRow = makeElement("li");
   const settings = makeElement("button", "resources-link");
   settings.type = "button";
-  settings.append(makeElement("span", "resources-label", "Settings"), makeElement("span", "resources-note", "Animations, Ember's tips"));
+  settings.append(makeMenuTile("settings"), makeMenuWords("Settings", "Animations, Ember’s tips"));
   settings.addEventListener("click", () => { setResourcesOpen(false); openSettings(); });
   settingsRow.append(settings);
   menu.append(settingsRow);
@@ -453,8 +470,8 @@ function buildProgressHud() {
 function buildStreakStat(streak) {
   const item = makeElement("li", "stat stat-streak");
   item.dataset.lit = String(streak > 0);
-  item.title = streak ? streak + "-day streak: keep Ember's fire lit" : "Earn XP today to light your streak";
-  item.append(makeFlameIcon(), makeElement("span", "stat-number", String(streak)), makeElement("span", "visually-hidden", streak === 1 ? " day in a row" : " days in a row"));
+  item.title = streak ? streak + "-day streak: keep Ember’s fire lit" : "Earn XP today to light your streak";
+  item.append(makeIcon("fire", "flame-icon"), makeElement("span", "stat-number", String(streak)), makeElement("span", "visually-hidden", streak === 1 ? " day in a row" : " days in a row"));
   return item;
 }
 
@@ -494,9 +511,9 @@ function buildXpStat(state) {
   const item = makeElement("li", "stat stat-xp");
   const hud = makeElement("a", "hud");
   hud.href = "progress.html";
-  const toNext = nextStage ? ", " + (getStageMinXP(nextStage) - xp) + " XP until " + nextStage.name : ", fully grown";
+  const toNext = ", " + getNextStageText(state).toLowerCase();
   hud.setAttribute("aria-label", "Your journey: " + xp + " XP. Ember is a " + stage.name + toNext + ". " + feathers + " of " + MODULES.length + " feathers.");
-  hud.title = "Ember is a " + stage.name + (nextStage ? ". Next: " + nextStage.name + " at " + getStageMinXP(nextStage) + " XP" : "");
+  hud.title = "Ember is a " + stage.name + (nextStage ? ". Next: " + nextStage.name + " (" + getStageGoalText(nextStage).toLowerCase() + ")" : "");
   const text = makeElement("span", "hud-text");
   text.append(makeElement("span", "hud-xp", xp + " XP"), makeMeter("meter hud-meter", nextStage ? "XP toward " + nextStage.name : "Ember is fully grown", getStagePercent(state), 100));
   hud.append(makeEmberImage("hud-ember", 30), text);
@@ -504,22 +521,6 @@ function buildXpStat(state) {
   return item;
 }
 
-// Draws a small flame for the streak count. It's decoration; the label says the number.
-function makeFlameIcon() {
-  const svgNS = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(svgNS, "svg");
-  svg.setAttribute("viewBox", "0 0 24 24");
-  svg.setAttribute("aria-hidden", "true");
-  svg.setAttribute("class", "flame-icon");
-  const outer = document.createElementNS(svgNS, "path");
-  outer.setAttribute("d", "M12 2.5c.6 3.1 2.6 4.6 4.3 6.4 1.6 1.7 2.7 3.6 2.7 6A7 7 0 0 1 5 15c0-2.7 1.5-4.6 3.1-6.1.3 1.6 1 2.8 2.2 3.4-.4-3.6.2-6.9 1.7-9.8Z");
-  outer.setAttribute("class", "flame-outer");
-  const inner = document.createElementNS(svgNS, "path");
-  inner.setAttribute("d", "M12 11.5c.3 1.6 1.3 2.4 2 3.3.6.7.9 1.4.9 2.2a2.9 2.9 0 0 1-5.8 0c0-1.2.6-2.1 1.3-2.8.1.6.4 1.1.9 1.4-.1-1.5.1-2.8.7-4.1Z");
-  inner.setAttribute("class", "flame-inner");
-  svg.append(outer, inner);
-  return svg;
-}
 
 // Redraws the progress display, the stage glow and every Ember after the student earns something.
 function refreshProgressHud() {
@@ -567,57 +568,53 @@ function renderFooter() {
   const brandBlock = makeElement("div", "footer-brand");
   brandBlock.append(
     buildBrand(),
-    makeElement("p", "footer-promise", "A free course in AI fluency for grades 9 to 12: how AI works, how to ask for what you need, how to check what you get, and how to use it responsibly."),
-    makeElement("p", "footer-privacy", "No account. Everything you do stays in this browser.")
+    makeElement("p", "footer-promise", "A free course in AI fluency for grades 9 to 12. Runs in your browser, with no account and no live AI.")
   );
 
   const groups = makeElement("nav", "footer-groups");
   groups.setAttribute("aria-label", "Footer");
-  FOOTER_GROUPS.forEach((group) => {
-    const block = makeElement("div", "footer-group");
-    const list = makeElement("ul");
-    group.links.forEach((link) => {
-      const item = makeElement("li");
-      const anchor = makeElement("a", "", link.label);
-      anchor.href = link.href;
-      item.append(anchor);
-      list.append(item);
-    });
-    block.append(makeElement("h2", "footer-heading", group.title), list);
-    groups.append(block);
-  });
+  FOOTER_GROUPS.forEach((group) => groups.append(buildFooterGroup(group.title, group.links)));
+  groups.append(buildFooterGroup("Built for", [{ label: "TSA High School Webmaster" }, { label: "2027 competition" }, { label: teamId }]));
 
   const top = makeElement("div", "footer-top");
   top.append(brandBlock, groups);
 
+  // The bottom row, like a product site's: copyright, the one honest line, privacy, credits
   const legal = makeElement("div", "footer-legal");
   legal.append(
-    makeElement("p", "", "© " + new Date().getFullYear() + " " + SITE_CONFIG.siteName + ". " + teamId + "."),
-    makeElement("p", "", "A student project for the TSA Webmaster event, not endorsed by TSA, any school or any AI company named on this site."),
-    makeElement("p", "", "Lessons: CC BY-NC-SA 4.0. Code: MIT License.")
+    makeElement("p", "", "© " + new Date().getFullYear() + " " + SITE_CONFIG.siteName),
+    makeElement("p", "", "A student project, not endorsed by TSA, any school or any AI company."),
+    makeElement("p", "", "Privacy: everything stays in this browser."),
+    makeElement("p", "", "Icons by Pikaicons. Lessons CC BY-NC-SA 4.0.")
   );
 
+  // The name, huge and faded, pressed into the bottom of the page
   const word = makeElement("div", "footer-word");
   word.setAttribute("aria-hidden", "true");
-  word.append(makeBrandImage("footer-word-image", "wordmark-paper.webp"));
+  word.append(makeBrandImage("footer-word-image", "wordmark-ivory.webp"));
 
   const inner = makeElement("div", "footer-inner");
   inner.append(top, legal);
   footer.replaceChildren(inner, word);
-  revealOnce(word);
 }
 
-// Lets an element rise into place once, the first time it scrolls into view.
-function revealOnce(element) {
-  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reduced || document.documentElement.dataset.motion === "off" || typeof IntersectionObserver !== "function") return;
-  element.dataset.reveal = "waiting";
-  const watcher = new IntersectionObserver((entries) => {
-    if (!entries[0].isIntersecting) return;
-    element.dataset.reveal = "shown";
-    watcher.disconnect();
-  }, { threshold: 0.2 });
-  watcher.observe(element);
+// Builds one footer column: a heading and its links (or plain lines when an item has no link).
+function buildFooterGroup(title, items) {
+  const block = makeElement("div", "footer-group");
+  const list = makeElement("ul");
+  items.forEach((item) => {
+    const row = makeElement("li");
+    if (item.href) {
+      const anchor = makeElement("a", "", item.label);
+      anchor.href = item.href;
+      row.append(anchor);
+    } else {
+      row.append(makeElement("span", "footer-fact", item.label));
+    }
+    list.append(row);
+  });
+  block.append(makeElement("h2", "footer-heading", title), list);
+  return block;
 }
 
 // After the opening plays, the next page fades in from ivory and Ember waves hello.
@@ -634,11 +631,11 @@ function greetAfterOpening() {
   if (typeof setPhoenixState === "function") setTimeout(() => setPhoenixState("welcome"), 300);
 }
 
-// Applies saved settings to the whole page: motion on or off, Ember shown or minimized.
+// Applies saved settings to the whole page: motion on or off. (An older "minimize Ember"
+// switch was removed; a saved value for it stays in the record and is simply ignored.)
 function applySettings() {
   const settings = loadState().settings;
   document.documentElement.dataset.motion = settings.motion ? "on" : "off";
-  document.documentElement.dataset.ember = settings.emberMinimized ? "minimized" : "shown";
 }
 
 // Sets the sky for Ember's current stage: night at Spark, sunrise at Phoenix.
@@ -646,31 +643,41 @@ function applyStage() {
   document.documentElement.dataset.stage = String(getStage(loadState()).number);
 }
 
-// Builds the settings dialog: one switch per setting, saved as soon as it changes.
+// Builds one settings row: its icon, its name and what it does, and an on/off switch that
+// saves as soon as it changes.
+function buildSettingRow(setting) {
+  const row = makeElement("div", "setting");
+  const input = makeElement("input", "setting-switch");
+  input.type = "checkbox";
+  input.setAttribute("role", "switch");
+  input.id = "setting-" + setting.name;
+  input.dataset.setting = setting.name;
+  input.setAttribute("aria-describedby", "setting-help-" + setting.name);
+  input.addEventListener("change", () => {
+    updateSetting(setting.name, input.checked);
+    applySettings();
+  });
+  const words = makeElement("div", "setting-words");
+  const label = makeElement("label", "", setting.label);
+  label.htmlFor = input.id;
+  const help = makeElement("p", "", setting.help);
+  help.id = "setting-help-" + setting.name;
+  words.append(label, help);
+  row.append(makeMenuTile(setting.icon), words, input);
+  return row;
+}
+
+// Builds the settings dialog: a title, then one row per setting in a soft well, then Done.
 function buildSettingsDialog() {
-  const dialog = makeElement("dialog");
+  const dialog = makeElement("dialog", "settings-dialog");
   dialog.id = "settings-dialog";
   dialog.setAttribute("aria-labelledby", "settings-title");
 
   const title = makeElement("h2", "", "Settings");
   title.id = "settings-title";
-  dialog.append(title, makeElement("p", "", "Saved in this browser."));
-
-  SETTINGS_LIST.forEach((setting) => {
-    const row = makeElement("div", "setting");
-    const input = makeElement("input");
-    input.type = "checkbox";
-    input.id = "setting-" + setting.name;
-    input.dataset.setting = setting.name;
-    input.addEventListener("change", () => {
-      updateSetting(setting.name, input.checked);
-      applySettings();
-    });
-    const label = makeElement("label", "", setting.label);
-    label.htmlFor = input.id;
-    row.append(label, makeElement("p", "", setting.help), input);
-    dialog.append(row);
-  });
+  const list = makeElement("div", "settings-list");
+  SETTINGS_LIST.forEach((setting) => list.append(buildSettingRow(setting)));
+  dialog.append(title, makeElement("p", "settings-note", "Saved in this browser."), list);
 
   const actions = makeElement("div", "dialog-actions");
   const doneButton = makeElement("button", "button button-primary", "Done");
@@ -714,8 +721,35 @@ function showStorageMessage() {
   main.prepend(notice);
 }
 
+// Wraps a button's words in .button-label so the hover can slide them aside (styles.css,
+// section 6). Buttons that also hold an icon or another element are left as they are.
+function wrapButtonLabel(button) {
+  if (button.querySelector(".button-label")) return;
+  const words = Array.from(button.childNodes);
+  if (!words.length || words.some((node) => node.nodeType !== Node.TEXT_NODE)) return;
+  const label = makeElement("span", "button-label");
+  label.append(...words);
+  button.append(label);
+}
+
+// Wraps every .button's words now, and again whenever a script adds a button or rewrites its words.
+function setupHoverButtons() {
+  document.querySelectorAll(".button").forEach(wrapButtonLabel);
+  new MutationObserver((changes) => {
+    changes.forEach((change) => {
+      if (change.target.classList && change.target.classList.contains("button")) wrapButtonLabel(change.target);
+      change.addedNodes.forEach((node) => {
+        if (node.nodeType !== Node.ELEMENT_NODE) return;
+        if (node.classList.contains("button")) wrapButtonLabel(node);
+        node.querySelectorAll(".button").forEach(wrapButtonLabel);
+      });
+    });
+  }).observe(document.body, { childList: true, subtree: true });
+}
+
 // Builds everything every page shares, in order.
 function startSharedLayout() {
+  setupHoverButtons();
   applySettings();
   applyStage();
   renderSiteHeader();

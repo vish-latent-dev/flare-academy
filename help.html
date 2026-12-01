@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <script>document.documentElement.classList.add("js");</script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="js/ripple-transition.js"></script>
   <title>Help | Flare Academy</title>
   <meta name="description" content="How lessons, quizzes, XP, saving, Ember's settings, keyboard use and privacy work on Flare Academy.">
   <link rel="icon" href="assets/brand/favicon-64.png" type="image/png">
@@ -10,6 +12,7 @@
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/lesson.css">
   <link rel="stylesheet" href="css/phoenix.css">
+  <link rel="stylesheet" href="css/help.css">
   <script src="js/config.js" defer></script>
   <script src="js/curriculum.js" defer></script>
   <script src="js/sources.js" defer></script>
@@ -25,7 +28,9 @@
   <script src="js/fx.js" defer></script>
   <script src="js/ember-art.js" defer></script>
   <script src="js/phoenix.js" defer></script>
+  <script src="js/icons.js" defer></script>
   <script src="js/app.js" defer></script>
+  <script src="js/scroll-choreography.js" defer></script>
 </head>
 <body data-page="help">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -37,76 +42,136 @@
       <p>How Flare Academy works, in short answers.</p>
     </section>
 
-    <div class="content">
-      <section aria-labelledby="start-title">
+    <div class="content help">
+      <div class="help-layout">
+        <nav class="help-toc" aria-label="On this page">
+          <p class="help-toc-title">On this page</p>
+          <ol>
+            <li><a href="#covers-title">What the course covers</a></li>
+            <li><a href="#start-title">How to start</a></li>
+            <li><a href="#finish-title">How finishing works</a></li>
+            <li><a href="#quiz-title">Quizzes and retries</a></li>
+            <li><a href="#xp-title">XP and Ember’s growth</a></li>
+            <li><a href="#streak-title">Streaks and daily goals</a></li>
+            <li><a href="#saving-title">How saving works</a></li>
+            <li><a href="#reset-title">Starting over</a></li>
+            <li><a href="#settings-title">Ember’s settings</a></li>
+            <li><a href="#keyboard-title">Using a keyboard</a></li>
+            <li><a href="#privacy-title">Privacy</a></li>
+          </ol>
+        </nav>
+        <div class="help-sections">
+      <section class="help-item" aria-labelledby="covers-title">
+        <h2 id="covers-title">What the course covers</h2>
+        <div class="help-answer">
+          <ul>
+            <li><strong>How AI works:</strong> Unit 1, How AI Works.</li>
+            <li><strong>Practical tools and techniques:</strong> Units 2 to 5 (the AI Fluency Framework, Delegation, Description: Prompts and Context, and Discernment: Checking Quality), plus the Toolkit.</li>
+            <li><strong>Using AI ethically and safely:</strong> Unit 6, Diligence: Safety and Ethics.</li>
+            <li><strong>Where AI is going:</strong> Unit 7, Frontier.</li>
+            <li><strong>Progress tracking:</strong> XP, streaks, daily goals, a feather for each unit, and Ember’s five stages.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="help-item" aria-labelledby="start-title">
         <h2 id="start-title">How to start</h2>
-        <p>The first page is a short scroll-through introduction with a phoenix made of sparks. Scroll down and press Enter Flare Academy, or press Skip intro. Then press Start learning, or open <a href="learn.html">Your path</a> and press the glowing circle. The first time you open Your path, Ember asks three quick questions (why you're here, how much you've used AI, and a daily goal) and offers a short tour. All seven units are open, so you can jump ahead, but Units 1 and 2 explain ideas the others build on.</p>
+        <div class="help-answer">
+          <p>The first page is a short welcome: press Enter Flare Academy. Then press Start learning, or open <a href="learn.html">Your path</a>. The first time you open Your path, Ember asks three quick questions (why you’re here, how much you’ve used AI, and a daily goal), shows you around the path in a short tour that everyone takes once, and then suggests two units to start with based on your answers. All seven units are open, so you can jump ahead, but Units 1 and 2 explain ideas the others build on.</p>
+        </div>
       </section>
 
-      <section aria-labelledby="finish-title">
+      <section class="help-item" aria-labelledby="finish-title">
         <h2 id="finish-title">How finishing works</h2>
-        <ul>
-          <li>A lesson fills the screen and shows one card at a time: what you'll learn and a guess, short sections with diagrams, quick checks, a hands-on Try it, the key idea, key takeaways, an exercise and reflection questions. The bar at the top fills as you go, and the X takes you back to Your path. Ember explains each card.</li>
-          <li>On a quick check, pick an answer and press Check. You can try again if it's wrong, but only answers right on the first try earn bonus XP.</li>
-          <li>A lesson is finished when you press Complete lesson on its last card. You can't skip the Try it.</li>
-          <li>Module 1's Training Lab is finished when both of its parts are done.</li>
-          <li>A quiz is passed with 4 of 5 correct.</li>
-          <li>A module is complete when all of its lessons, its activity if it has one, and a passing quiz are done.</li>
-        </ul>
+        <div class="help-answer">
+          <ul>
+            <li>A lesson fills the screen and shows one card at a time: what you’ll learn and a guess, short sections with diagrams, quick checks, a hands-on Try it, the key idea, key takeaways, an exercise and reflection questions. The bar at the top fills as you go, and the X takes you back to Your path. Ember explains each card.</li>
+            <li>On a quick check, pick an answer and press Check. You can try again if it’s wrong, but only answers right on the first try earn bonus XP.</li>
+            <li>A lesson is finished when you press Complete lesson on its last card. You can’t skip the Try it.</li>
+            <li>Unit 1’s Training Lab is finished when both of its parts are done.</li>
+            <li>A quiz is passed with 8 of 10 correct.</li>
+            <li>A unit is complete when all of its lessons, its activity if it has one, and a passing quiz are done.</li>
+          </ul>
+        </div>
       </section>
 
-      <section aria-labelledby="quiz-title">
+      <section class="help-item" aria-labelledby="quiz-title">
         <h2 id="quiz-title">Quizzes and retries</h2>
-        <p>Each try picks 5 questions from that module's bank, so retries are different. Pick an answer, then press Check answer: that locks it in and Ember explains why it's right or what to look at next. There's no timer and no limit on tries. Your best score is kept, and a lower score never replaces it.</p>
+        <div class="help-answer">
+          <p>Each try picks 10 questions from that unit’s bank of 12, so retries are different. Pick an answer, then press Check answer: that locks it in, and a short note explains why it’s right or what to look at next. There’s no timer and no limit on tries. Your best score is kept, and a lower score never replaces it. Scores saved before the quiz grew from 5 questions to 10 were doubled, so a quiz you passed before still counts as passed.</p>
+        </div>
       </section>
 
-      <section aria-labelledby="xp-title">
-        <h2 id="xp-title">XP and Ember's growth</h2>
-        <p>XP is Ember's flame. You earn it for finished work:</p>
-        <ul>
-          <li>Each finished lesson: 10 XP</li>
-          <li>Each quick check you get right on the first try: a 2 XP bonus, counted once, when you first finish the lesson</li>
-          <li>The Training Lab activity: 20 XP</li>
-          <li>The first passing quiz in each module: 50 XP</li>
-        </ul>
-        <p>Ember grows from Spark (0 XP) to Hatchling (120), Fledgling (240), Firebird (410) and Phoenix (590). Finishing something twice never earns XP twice. XP shows finished work, not a grade.</p>
+      <section class="help-item" aria-labelledby="xp-title">
+        <h2 id="xp-title">XP and Ember’s growth</h2>
+        <div class="help-answer">
+          <p>XP is Ember’s flame. You earn it for finished work:</p>
+          <ul class="help-rates">
+            <li><span>Each finished lesson</span><span class="help-rate">10 XP</span></li>
+            <li><span>Each quick check right on the first try (a bonus, counted once, when you first finish the lesson)</span><span class="help-rate">+2 XP</span></li>
+            <li><span>The Training Lab activity</span><span class="help-rate">20 XP</span></li>
+            <li><span>The first passing quiz in each unit</span><span class="help-rate">50 XP</span></li>
+          </ul>
+          <ol class="help-stages" aria-label="Ember’s five stages">
+            <li><strong>Spark</strong><span>0 XP</span></li>
+            <li><strong>Hatchling</strong><span>120 XP</span></li>
+            <li><strong>Fledgling</strong><span>240 XP</span></li>
+            <li><strong>Firebird</strong><span>410 XP</span></li>
+            <li><strong>Phoenix</strong><span>Every unit done</span></li>
+          </ol>
+          <p>Phoenix, the last stage, needs every unit finished: all the lessons, the activity and a passing quiz in each. Bonus XP can get Ember to the earlier stages sooner, but it can’t skip the course. Finishing something twice never earns XP twice. XP shows finished work, not a grade.</p>
+        </div>
       </section>
 
-      <section aria-labelledby="streak-title">
+      <section class="help-item" aria-labelledby="streak-title">
         <h2 id="streak-title">Streaks and daily goals</h2>
-        <p>Your streak counts the days in a row you earned some XP: it's how you keep Ember's fire lit. It still stands in the morning if you learned yesterday. Your daily goal (10, 20, 30 or 50 XP, chosen when you first open Your path) is the fuel: the ring at the top of the page fills as you earn XP today. Change it any time from the Today card on Your path. Daily quests count only what you really finished today.</p>
+        <div class="help-answer">
+          <p>Your streak counts the days in a row you earned some XP: it’s how you keep Ember’s fire lit. It still stands in the morning if you learned yesterday. Your daily goal (10, 20, 30 or 50 XP, chosen when you first open Your path) is the fuel: the ring at the top of the page fills as you earn XP today. Change it any time from the Today card on Your path. Daily quests count only what you really finished today.</p>
+        </div>
       </section>
 
-      <section aria-labelledby="saving-title">
+      <section class="help-item" aria-labelledby="saving-title">
         <h2 id="saving-title">How saving works</h2>
-        <p>Your browser stores a small record of your finished work on this device. There's no account. Progress doesn't move between devices or browsers, some private windows don't save it, and clearing your browser data erases it.</p>
+        <div class="help-answer">
+          <p>Your browser stores a small record of your finished work on this device. There’s no account. Progress doesn’t move between devices or browsers, some private windows don’t save it, and clearing your browser data erases it. If the record ever gets damaged, the site starts you fresh and keeps a copy of the damaged one in this browser, in case a teacher needs to look at it.</p>
+        </div>
       </section>
 
-      <section aria-labelledby="reset-title">
+      <section class="help-item" aria-labelledby="reset-title">
         <h2 id="reset-title">Starting over</h2>
-        <p>Use Reset progress on the <a href="progress.html">Progress page</a>. It lists exactly what will be cleared and asks you to confirm first.</p>
+        <div class="help-answer">
+          <p>Use Reset progress on the <a href="progress.html">Progress page</a>. It lists exactly what will be cleared and asks you to confirm first.</p>
+        </div>
       </section>
 
-      <section aria-labelledby="settings-title">
-        <h2 id="settings-title">Ember's settings</h2>
-        <p>Open Settings from the More menu to turn Ember's tips on or off, turn animations off, or minimize Ember. If your device is set to reduce motion, Flare Academy follows that too.</p>
+      <section class="help-item" aria-labelledby="settings-title">
+        <h2 id="settings-title">Ember’s settings</h2>
+        <div class="help-answer">
+          <p>Open Settings from the More menu to turn Ember’s tips on or off, or to turn animations off. If your device is set to reduce motion, Flare Academy follows that too.</p>
+        </div>
       </section>
 
-      <section aria-labelledby="keyboard-title">
+      <section class="help-item" aria-labelledby="keyboard-title">
         <h2 id="keyboard-title">Using a keyboard</h2>
-        <ul>
-          <li>Tab and Shift+Tab move between links and buttons. The focused one has a visible outline.</li>
-          <li>Enter or Space presses a button.</li>
-          <li>Escape closes dialogs and menus, and skips the walkthrough.</li>
-          <li>In the walkthrough, the Left and Right arrow keys move between stops.</li>
-          <li>In a lesson, Enter presses the big Check or Continue button.</li>
-        </ul>
+        <div class="help-answer">
+          <ul>
+            <li>Tab and Shift+Tab move between links and buttons. The focused one has a visible outline.</li>
+            <li>Enter or Space presses a button.</li>
+            <li>Escape closes dialogs and menus, skips the opening animation, and ends a tour you replay with Take the tour. The first tour of Your path can’t be skipped.</li>
+            <li>In the walkthrough, the Left and Right arrow keys move between stops.</li>
+            <li>In a lesson, Enter presses the big Check or Continue button.</li>
+          </ul>
+        </div>
       </section>
 
-      <section aria-labelledby="privacy-title">
+      <section class="help-item" aria-labelledby="privacy-title">
         <h2 id="privacy-title">Privacy</h2>
-        <p>Nothing you do here leaves this browser. We never ask for your name, email or school account, and the site uses no cookies, trackers or outside fonts. Like any web host, GitHub, which hosts this site, may keep standard server logs such as IP addresses.</p>
+        <div class="help-answer">
+          <p>Nothing you do here leaves this browser. We never ask for your name, email or school account, and the site uses no cookies, trackers or outside fonts. Like any web host, GitHub, which hosts this site, may keep standard server logs such as IP addresses.</p>
+        </div>
       </section>
+        </div>
+      </div>
     </div>
   </main>
 

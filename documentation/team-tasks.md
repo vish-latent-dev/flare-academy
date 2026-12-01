@@ -1,5 +1,28 @@
 # Team tasks
 
+## Before submission: tasks only students can do (added 30 Nov 2026)
+
+Claude Code (AI) listed these after the improvement pass on 30 November. None is done yet. Tick one only when a student has really done it, and add the date and member letter.
+
+| # | Task | Who | Done when |
+|---|---|---|---|
+| S1 | Rewrite the DRAFT text in your own words, unit by unit, then delete each DRAFT marker | Member C, with A and B | `node tools/check-site.cjs` reports 0 DRAFT markers |
+| S2 | Open each of the 45 sources and confirm it says what the lesson claims. Set `checked: true` only after you've done it | Member C | `source-register.md` has a date and member letter for each one |
+| S3 | Review each of the 84 quiz questions (two members each). Set `review: "approved"` only after both agree | Members A, B and C | `question-provenance.md` shows two reviewers per question |
+| S4 | Fill in the official Student Copyright Checklist (1 page) and save it as a PDF | Member C, with the advisor | The PDF is linked from the References page |
+| S5 | Write the Resources and AI Reflection on the official form (4 pages max), from `ai-use-log.md` | Member C | The PDF is linked from the References page |
+| S6 | Fill in the last column of the AI-use log: what we kept, changed and rejected | Whoever reviewed each session | No row says "To fill in after review" |
+| S7 | Confirm which tool made Ember and the logo, and its license | Member A | The rows in `asset-register.md` are complete |
+| S8 | Enter the real team ID in `js/config.js` | Any member | The footer shows the team ID |
+| S9 | Run tests T1–T16 in Chrome, Edge, Firefox, Safari and on a phone | Member B | `test-log.md` has a dated result for each |
+| S10 | Run the user test with 3 to 5 students | Any two members | One observation sheet per participant (`user-test-script.md`) |
+| S11 | Proofread every page | Member A | — |
+| S12 | Practise the interview three times with a timer | Everyone | `interview-practice.md` |
+| S13 | Confirm the intraschool deadline with the advisor. It isn't in any official document we have | Any member | The date is written in `competition-checklist.md` |
+| S14 | Push to GitHub Pages and open the live URL on a phone over cellular data | Member B | The live site matches the local copy |
+
+## The original plan (29 Nov 2026)
+
 Who builds what, so two people never edit the same file at once. The skeleton (all pages, navigation, saving, XP and module addresses) is built; everything below goes deeper. Member letters are mapped to people in the private `planning/team-labels.md`.
 
 ## Member A: how it looks and moves
@@ -18,7 +41,7 @@ You own `css/styles.css`, `css/phoenix.css`, `assets/phoenix.svg` and `assets/di
 
 ## Member B: how it works
 
-You own `js/storage.js`, `js/progress.js`, `js/app.js`, `js/hub.js`, `js/progress-page.js`, `js/lesson-player.js`, `js/tryit.js`, `js/quiz.js`, `js/phoenix.js` and hosting.
+You own `js/storage.js`, `js/progress.js`, `js/app.js`, `js/path.js`, `js/progress-page.js`, `js/lesson-player.js`, `js/tryit.js`, `js/quiz.js`, `js/phoenix.js` and hosting.
 
 | # | Task | Done when | When |
 |---|---|---|---|

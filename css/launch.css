@@ -1,703 +1,200 @@
-/* launch.css: the launch page (index.html). Owner: Member A.
-   A dark molten stage with the 3D phoenix behind everything. Text panels swing in
-   when the camera reaches their chapter: js/launch.js sets --p on each chapter
-   (1 = the camera is here, 0 = halfway to the next chapter).
+/* launch.css: the opening page (index.html). Owner: Member A.
+   One screen on the site's golden-hour sky (the same sky as every page), with Ember's
+   warm glow behind him.
+   On the left, the cream app icon beside the big wordmark, the motto, one sentence,
+   Enter Flare Academy and the course at a glance. On the right, Ember floats big above a
+   soft floor shadow; you can drag, pet or tap him (js/ember-art.js).
+   One entrance, in order: the words rise line by line, then Ember hops in and waves.
+   Then he stays alive (section 5): he floats and breathes, his tail sways, his wings give
+   a flutter now and then, and he leans toward your pointer. This page is the one place
+   Ember moves on his own; everywhere else he stays still until you touch him.
+   Reduced motion (the device setting, or the site's Animations switch read by
+   js/launch.js) shows the finished screen at once, with Ember still. */
 
-   Contents
-   1. Page and layers      5. Chapters and panels
-   2. Top bar and rail     6. Ember's chapter
-   3. Buttons              7. The last screen
-   4. Opening screen       8. Still version, reduced motion and phones */
-
-@view-transition { navigation: auto; }
-
-/* ==========================================================================
-   1. Page and layers (back to front: scene, poster, labels, text, veil)
-   ========================================================================== */
+/* 1. The page: the site's golden-hour sky (styles.css), with Ember's warm glow behind him */
 .launch {
-  --launch-inset: clamp(1.25rem, 4vw, 3.5rem);
-  --launch-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --launch-press: cubic-bezier(0.25, 1, 0.5, 1);
-  display: block;
-  min-height: 100vh;
-  background: var(--stage);
-  color: var(--on-stage);
+  display: grid;
+  min-height: 100dvh;
+  color: var(--ink);
+  background-color: var(--sky-bottom);
+  background-image:
+    radial-gradient(44rem 36rem at 76% 56%, color-mix(in srgb, var(--orange) 30%, transparent), transparent 70%),
+    radial-gradient(30rem 24rem at 82% 88%, color-mix(in srgb, var(--gold) 34%, transparent), transparent 72%),
+    radial-gradient(60% 50% at 74% 100%, var(--sky-sun), transparent 70%),
+    linear-gradient(to top, var(--sky-warmth), transparent 62%),
+    var(--sky-image);
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
 }
+.launch-main { display: grid; align-items: center; padding: var(--space-5) var(--gutter); }
+.launch-main:focus { outline: none; }
 
-html:has(body.launch) { background: var(--stage); scroll-padding-top: 0; }
-
-.launch ::selection { background: rgb(236 176 62 / 0.35); color: var(--on-stage); }
-
-.launch a { color: var(--pale-gold); }
-.launch a:hover { color: var(--spark-core); }
-.launch :focus-visible { outline: 2px solid var(--spark-core); outline-offset: 4px; box-shadow: none; }
-
-.launch-canvas {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  transition: opacity 1.4s ease;
-}
-.launch.is-live .launch-canvas { opacity: 1; }
-
-.launch-poster { display: none; }
-
-.launch-labels {
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.launch-label {
-  position: absolute;
-  top: 0;
-  left: 0;
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.45rem;
-  margin-top: -12px;
-  padding: 0.34rem 0.75rem;
-  border-radius: var(--radius-pill);
-  background: rgb(20 12 10 / 0.55);
-  box-shadow: inset 0 0 0 1px rgb(243 213 156 / 0.28), 0 8px 22px -10px rgb(0 0 0 / 0.7);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  color: var(--on-stage);
-  font-family: var(--font-display);
-  font-size: 0.82rem;
-  font-weight: 600;
-  line-height: 1.2;
-  white-space: nowrap;
-  opacity: 0;
-  will-change: transform, opacity;
-}
-.launch-label::after {                     /* a small glowing dot pointing at the shape */
-  content: "";
-  position: absolute;
-  bottom: -10px;
-  left: 50%;
-  width: 5px;
-  height: 5px;
-  margin-left: -2.5px;
-  border-radius: 50%;
-  background: var(--pale-gold);
-  box-shadow: 0 0 10px 2px rgb(236 176 62 / 0.7);
-}
-.launch-label.is-current { box-shadow: inset 0 0 0 1px rgb(236 176 62 / 0.85), 0 0 26px -6px rgb(236 176 62 / 0.8); }
-.launch-label-detail { color: var(--on-stage-muted); font-weight: 500; }
-
-.launch-main { position: relative; z-index: 2; }
-
-.launch-veil {
-  position: fixed;
-  inset: 0;
-  z-index: 20;
-  background: var(--page);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 420ms ease 260ms;
-}
-.launch.is-leaving .launch-veil { opacity: 1; }
-.launch.is-leaving .launch-main,
-.launch.is-leaving .launch-bar,
-.launch.is-leaving .launch-rail,
-.launch.is-leaving .launch-labels { opacity: 0; transition: opacity 260ms ease; }
-
-.launch-progress {
-  position: fixed;
-  top: 0;
-  right: 0;
-  left: 0;
-  z-index: 7;
-  height: 2px;
-  pointer-events: none;
-}
-.launch-progress-fill {
-  display: block;
-  height: 100%;
-  background: linear-gradient(90deg, var(--orange), var(--gold), var(--spark-core));
-  box-shadow: 0 0 12px rgb(236 176 62 / 0.6);
-  transform: scaleX(0);
-  transform-origin: 0 50%;
-}
-
-
-/* ==========================================================================
-   2. Top bar and chapter rail
-   ========================================================================== */
-.launch-bar {
-  position: fixed;
-  top: 0;
-  right: 0;
-  left: 0;
-  z-index: 6;
-  display: flex;
+/* 2. The hero: words on the left, Ember on the right */
+.launch-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
   align-items: center;
-  justify-content: space-between;
-  padding: 1.25rem var(--launch-inset);
-  pointer-events: none;
-  animation: launch-rise 1.1s var(--launch-ease) 0.2s both;
+  gap: var(--space-5);
+  width: min(100%, 76rem);
+  margin: 0 auto;
 }
-.launch-bar > * { pointer-events: auto; }
-.launch-bar::before {                      /* a soft dark fade so text scrolling under the bar stays out of its way */
-  content: "";
-  position: absolute;
-  inset: 0 0 -1.5rem;
-  z-index: -1;
-  background: linear-gradient(rgb(20 12 10 / 0.72), rgb(20 12 10 / 0));
-  pointer-events: none;
-}
+.launch-hero p { margin: 0; }
+.launch-copy { display: grid; justify-items: start; gap: var(--space-3); }
 
-.launch-brand { display: block; border-radius: 6px; }
-.launch-brand img { width: auto; height: 1.4rem; }
-
-.launch-rail {
-  position: fixed;
-  top: 50%;
-  right: calc(var(--launch-inset) * 0.55);
-  z-index: 6;
-  transform: translateY(-50%);
+/* The brand lockup: the cream app icon beside the wordmark */
+.launch-lockup { display: flex; align-items: center; gap: clamp(var(--space-2), 2vw, var(--space-3)); }
+.launch-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: clamp(4.5rem, 7vw, 6.5rem);
+  aspect-ratio: 1;
+  border-radius: 26%;
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1px var(--c-17110f-a06), 0 18px 36px -18px var(--c-17110f-a30), 0 2px 4px var(--c-17110f-a06);
 }
-.launch-rail ol {
+.launch-icon img { width: 70%; height: auto; }
+.launch-title { margin: 0; line-height: 0; }
+.launch-wordmark { width: clamp(15rem, 34vw, 30rem); height: auto; }
+
+.launch-hero .launch-motto {
+  max-width: 28ch;
+  text-wrap: balance;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--text-h2);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.024em;
+}
+.launch-hero .launch-note { max-width: 40ch; color: var(--ink-on-sky); font-size: var(--text-lead); line-height: 1.5; }
+
+/* 3. The way in: one big button, then the course at a glance as one quiet spec line:
+      the numbers in ink, the words in the sky's navy, thin rules between the three facts */
+.launch-actions { display: grid; justify-items: start; gap: var(--space-3); margin-top: var(--space-2); }
+.launch-enter { min-width: 15rem; }
+.launch-facts {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 0.35rem;
+  flex-wrap: wrap;
+  align-items: baseline;
   margin: 0;
   padding: 0;
   list-style: none;
-}
-.launch-rail a {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  min-height: 32px;
-  padding: 0 0.25rem;
-  border-radius: 8px;
-  color: rgb(223 195 175 / 0.7);
-  font-family: var(--font-display);
-  font-size: 0.78rem;
-  font-weight: 600;
-  text-decoration: none;
-}
-.launch-rail a::after {                    /* a short line that grows on the current chapter */
-  content: "";
-  width: 14px;
-  height: 1px;
-  background: currentColor;
-  transition: width 300ms var(--launch-ease);
-}
-.launch-rail .rail-number { font-variant-numeric: tabular-nums; }
-.launch-rail .rail-name {
-  position: absolute;
-  right: calc(100% + 0.4rem);
-  white-space: nowrap;
-  opacity: 0;
-  transform: translateX(6px);
-  transition: opacity 240ms ease, transform 240ms var(--launch-ease);
-}
-.launch-rail a:hover,
-.launch-rail a:focus-visible,
-.launch-rail a[aria-current] { color: var(--pale-gold); }
-.launch-rail a[aria-current]::after { width: 30px; }
-.launch-rail a:hover .rail-name,
-.launch-rail a:focus-visible .rail-name { opacity: 1; transform: none; }
-
-
-/* ==========================================================================
-   3. Buttons: a gold pill for the one main action, glass for the rest
-   ========================================================================== */
-.launch .button-gold {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 56px;
-  padding: 0 2.1rem;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: linear-gradient(180deg, #FFE7AE 0%, #ECB03E 52%, #D98A22 100%);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.7),
-    inset 0 0 0 1px rgb(146 84 14 / 0.45),
-    inset 0 -2px 0 rgb(146 70 10 / 0.25),
-    0 1px 2px rgb(60 28 4 / 0.45),
-    0 12px 34px -10px rgb(236 176 62 / 0.75);
-  color: #1E120C;
-  font-family: var(--font-display);
-  font-size: 1.06rem;
-  font-weight: 700;
-  letter-spacing: -0.005em;
-  text-decoration: none;
-  isolation: isolate;
-  transition: transform 100ms var(--launch-press), box-shadow 220ms ease, filter 220ms ease;
-}
-.launch .button-gold::before {             /* the glossy light across the top half */
-  content: "";
-  position: absolute;
-  inset: 1px 1px 50% 1px;
-  z-index: -1;
-  border-radius: var(--radius-pill) var(--radius-pill) 40% 40% / var(--radius-pill) var(--radius-pill) 18px 18px;
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0));
-  pointer-events: none;
-}
-.launch .button-gold:hover {
-  color: #1E120C;
-  filter: brightness(1.05);
-  transform: translateY(-1px);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.75),
-    inset 0 0 0 1px rgb(146 84 14 / 0.45),
-    inset 0 -2px 0 rgb(146 70 10 / 0.25),
-    0 1px 2px rgb(60 28 4 / 0.45),
-    0 18px 48px -12px rgb(236 176 62 / 0.95);
-}
-.launch .button-gold:active { transform: translateY(1px) scale(0.98); }
-
-.launch .button-glass {
-  display: inline-flex;
-  align-items: center;
-  min-height: 40px;
-  padding: 0 1.05rem;
-  border-radius: var(--radius-pill);
-  background: rgb(255 255 255 / 0.07);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16), inset 0 1px 0 rgb(255 255 255 / 0.14);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  color: var(--on-stage);
-  font-family: var(--font-display);
-  font-size: 0.92rem;
-  font-weight: 600;
-  text-decoration: none;
-  transition: background-color 200ms ease, transform 100ms var(--launch-press);
-}
-.launch .button-glass:hover { background: rgb(255 255 255 / 0.13); color: var(--on-stage); }
-.launch .button-glass:active { transform: scale(0.97); }
-
-
-/* ==========================================================================
-   4. The opening screen (the page's one load sequence)
-   ========================================================================== */
-.launch-hero {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  min-height: 100vh;
-  min-height: 100svh;
-  padding: 6rem var(--launch-inset) clamp(2rem, 6vh, 4.25rem);
-  opacity: calc(0.2 + var(--p, 1) * 0.8);
-}
-
-.launch-title {
-  margin: 0;
-  color: var(--on-stage);
-  font-family: var(--font-display);
-  font-size: clamp(4.5rem, 11.4vw, 11rem);
-  font-weight: 400;
-  line-height: 0.84;
-  letter-spacing: -0.058em;
-  text-shadow: 0 0 60px rgb(236 176 62 / 0.18);
-}
-.launch-title-line { display: block; animation: launch-rise 1.1s var(--launch-ease) both; }
-.launch-title-line:first-child { animation-delay: 0.35s; }
-.launch-title-line:last-child { animation-delay: 0.5s; padding-left: 0.06em; }
-
-.launch-hero-foot {
-  display: grid;
-  grid-template-columns: minmax(0, 15rem) minmax(0, 17rem) minmax(0, 15rem);
-  gap: clamp(1.5rem, 3vw, 3rem);
-  margin-top: clamp(1.4rem, 3vh, 2.2rem);
-}
-.launch-hero-foot > * { margin: 0; animation: launch-rise 1.1s var(--launch-ease) both; }
-.launch-hero-foot > :nth-child(1) { animation-delay: 0.9s; }
-.launch-hero-foot > :nth-child(2) { animation-delay: 1.05s; }
-.launch-hero-foot > :nth-child(3) { animation-delay: 1.2s; }
-
-.launch-motto {
-  color: var(--pale-gold);
-  font-family: var(--font-display);
-  font-size: 1.02rem;
-  font-weight: 600;
-  line-height: 1.4;
-}
-.launch-hero-note { color: var(--on-stage-muted); font-size: 0.95rem; line-height: 1.55; }
-
-.launch-cue {
-  position: absolute;
-  right: calc(var(--launch-inset) + 3.5rem);
-  bottom: clamp(2rem, 6vh, 4.25rem);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.25rem;
-  color: var(--on-stage-muted);
-  font-family: var(--font-display);
-  font-size: 0.82rem;
-  font-weight: 600;
-  text-decoration: none;
-  animation: launch-rise 1.1s var(--launch-ease) 1.6s both;
-}
-.launch .launch-cue { color: var(--on-stage-muted); }
-.launch-cue-line {
-  position: relative;
-  width: 1px;
-  height: 56px;
-  overflow: hidden;
-  background: rgb(223 195 175 / 0.25);
-}
-.launch-cue-line::after {                  /* a spark sliding down the line */
-  content: "";
-  position: absolute;
-  left: 0;
-  width: 1px;
-  height: 18px;
-  background: linear-gradient(transparent, var(--spark-core));
-  animation: launch-cue 2.2s cubic-bezier(0.65, 0, 0.35, 1) 2.4s infinite;
-  transform: translateY(-20px);
-}
-
-@keyframes launch-rise {
-  from { opacity: 0; transform: translateY(34px); filter: blur(10px); }
-  to { opacity: 1; transform: none; filter: none; }
-}
-@keyframes launch-cue {
-  from { transform: translateY(-20px); }
-  to { transform: translateY(58px); }
-}
-
-
-/* ==========================================================================
-   5. Chapters and their panels
-   ========================================================================== */
-.launch-chapter { position: relative; height: 190vh; }
-
-.launch-pin {
-  position: sticky;
-  top: 0;
-  display: flex;
-  align-items: center;
-  height: 100vh;
-  height: 100svh;
-  padding: 5.5rem var(--launch-inset) 3rem;
-}
-.launch-chapter[data-side="right"] .launch-pin { justify-content: flex-end; padding-right: calc(var(--launch-inset) + 3.5rem); }
-
-.launch-panel {
-  width: min(29rem, 40vw);
-  min-width: 21rem;
-  padding: clamp(1.5rem, 2.4vw, 2.25rem);
-  border-radius: 28px;
-  background: linear-gradient(180deg, rgb(30 17 13 / 0.62), rgb(20 12 10 / 0.42));
-  box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.07),
-    inset 0 1px 0 rgb(255 255 255 / 0.07),
-    0 40px 90px -40px rgb(0 0 0 / 0.8);
-  backdrop-filter: blur(16px) saturate(1.15);
-  -webkit-backdrop-filter: blur(16px) saturate(1.15);
-  opacity: var(--p, 1);
-  will-change: transform, opacity;
-}
-.launch-chapter[data-side="left"] .launch-panel {
-  transform-origin: 0% 50%;
-  transform: perspective(1400px) translateX(calc((1 - var(--p, 1)) * -70px)) rotateY(calc((1 - var(--p, 1)) * 34deg));
-}
-.launch-chapter[data-side="right"] .launch-panel {
-  transform-origin: 100% 50%;
-  transform: perspective(1400px) translateX(calc((1 - var(--p, 1)) * 70px)) rotateY(calc((1 - var(--p, 1)) * -34deg));
-}
-
-.launch-number {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  margin: 0 0 0.9rem;
-  color: var(--on-stage-muted);
-  font-family: var(--font-display);
-  font-size: 0.88rem;
-  font-weight: 600;
-}
-.launch-number span {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.7rem;
-  color: var(--pale-gold);
+  color: var(--ink-on-sky);
+  font-size: var(--text-ui);
+  letter-spacing: 0.005em;
   font-variant-numeric: tabular-nums;
 }
-.launch-number span::after { content: ""; width: 28px; height: 1px; background: rgb(243 213 156 / 0.45); }
+.launch-facts li { max-width: none; padding: 0 var(--space-2); line-height: 1.2; }
+.launch-facts li:first-child { padding-left: 0; }
+.launch-facts li + li { border-left: 1px solid color-mix(in srgb, var(--ink) 16%, transparent); }
+.launch-facts strong { margin-right: 0.2em; color: var(--ink); font-weight: 600; }
 
-.launch h2 {
-  margin: 0 0 1rem;
-  color: var(--on-stage);
-  font-family: var(--font-display);
-  font-size: clamp(2rem, 3.2vw, 3rem);
-  font-weight: 700;
-  line-height: 1.04;
-  letter-spacing: -0.035em;
-}
-.launch-panel > p,
-.launch-finale-inner > p { margin: 0; color: var(--on-stage-muted); font-size: 1.04rem; line-height: 1.6; }
-.launch-small,
-.launch-panel > .launch-small { margin: 1rem 0 0; color: var(--on-stage-muted); font-size: 0.84rem; line-height: 1.5; }
-
-/* Chapter 1: the example odds */
-.launch-odds {
-  margin-top: 1.4rem;
-  padding: 1rem 1.1rem 0.95rem;
-  border-radius: 18px;
-  background: rgb(255 255 255 / 0.04);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
-}
-.launch-odds-prompt { margin: 0 0 0.7rem; color: var(--on-stage); font-family: var(--font-display); font-size: 1.05rem; font-weight: 600; }
-.launch-odds ul { display: grid; gap: 0.55rem; margin: 0; padding: 0; list-style: none; }
-.launch-odds li { display: grid; grid-template-columns: 4.4rem 1fr 2.8rem; gap: 0.7rem; align-items: center; }
-.launch-odds-word { color: var(--on-stage); font-weight: 600; }
-.launch-odds-bar { position: relative; height: 8px; overflow: hidden; border-radius: var(--radius-pill); background: rgb(255 255 255 / 0.08); }
-.launch-odds-bar::before {
+/* 4. Ember: big, above a soft shadow. Only he takes presses, never his box. */
+.launch-buddy { position: relative; justify-self: center; width: min(100%, 34rem); pointer-events: none; }
+.launch-buddy::after {
   content: "";
   position: absolute;
-  inset: 0 auto 0 0;
-  width: calc(var(--odds) * 100%);
-  min-width: 6px;
-  border-radius: inherit;
-  background: linear-gradient(90deg, var(--orange), var(--gold));
-  box-shadow: 0 0 12px rgb(236 176 62 / 0.55);
-}
-.launch-odds-value { color: var(--on-stage-muted); font-size: 0.9rem; font-variant-numeric: tabular-nums; text-align: right; }
-.launch-odds .launch-small { margin-top: 0.75rem; font-size: 0.8rem; }
-
-/* Chapter 2: the four skills */
-.launch-skills { display: grid; gap: 0.85rem; margin: 0.4rem 0 0; }
-.launch-skill { display: grid; grid-template-columns: 12px 1fr; column-gap: 0.85rem; align-items: baseline; }
-.launch-skill::before {
-  content: "";
-  grid-row: span 2;
-  width: 10px;
-  height: 10px;
-  margin-top: 0.42rem;
+  left: 50%;
+  bottom: 3%;
+  width: 56%;
+  height: 7%;
+  translate: -50% 0;
   border-radius: 50%;
-  background: var(--skill);
-  box-shadow: 0 0 12px 1px var(--skill);
+  background: radial-gradient(closest-side, var(--c-17110f-a16), transparent);
 }
-.launch-skill dt { color: var(--on-stage); font-family: var(--font-display); font-size: 1.08rem; font-weight: 700; }
-.launch-skill dd { margin: 0.1rem 0 0; color: var(--on-stage-muted); font-size: 0.98rem; line-height: 1.5; }
+.launch-ember { position: relative; z-index: 1; width: 100%; pointer-events: auto; }
+/* Each part turns around its own joint: the tail at its base */
+.launch-ember .ember-tail .ember-part { transform-origin: 5% 93%; }
 
-/* Chapter 3: Try it, Quick check, Quiz */
-.launch-steps { display: grid; gap: 1rem; margin: 0.4rem 0 0; padding: 0; list-style: none; }
-.launch-steps li { display: grid; grid-template-columns: 2.7rem 1fr; gap: 0.95rem; align-items: start; }
-.launch-steps svg {
-  width: 2.7rem;
-  height: 2.7rem;
-  padding: 0.62rem;
-  border-radius: 50%;
-  background: rgb(236 176 62 / 0.12);
-  box-shadow: inset 0 0 0 1px rgb(243 213 156 / 0.3), 0 0 22px -6px rgb(236 176 62 / 0.6);
-  fill: var(--pale-gold);
-  stroke: var(--pale-gold);
-}
-.launch-steps h3 { margin: 0.1rem 0 0.2rem; color: var(--on-stage); font-family: var(--font-display); font-size: 1.08rem; font-weight: 700; letter-spacing: -0.01em; }
-.launch-steps p { margin: 0; color: var(--on-stage-muted); font-size: 0.98rem; line-height: 1.5; }
-
-
-/* ==========================================================================
-   6. Ember's chapter: the real Ember and its five stages
-   ========================================================================== */
-.launch-ember-demo {
-  display: grid;
-  grid-template-columns: 7.5rem 1fr;
-  grid-template-areas: "ember change" "stages stages";
-  gap: 0.9rem 1.1rem;
-  align-items: center;
-  margin-top: 1.2rem;
-}
-.launch-ember-perch {
-  grid-area: ember;
-  position: relative;
-  width: 7.5rem;
-  aspect-ratio: 1;
-}
-.launch-ember-perch::before {              /* a warm pool of light under Ember */
-  content: "";
-  position: absolute;
-  inset: 18% 6% -4%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(236 176 62 / 0.32), transparent);
-  filter: blur(6px);
-}
-.launch-ember { position: relative; width: 100%; cursor: pointer; }
-
-.launch-stages { grid-area: stages; display: flex; gap: 0.35rem; }
-.launch-stage {
-  display: flex;
-  flex: 1 1 0;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.1rem;
-  min-width: 0;
-  min-height: 52px;
-  padding: 0.4rem 0.25rem;
-  border: 0;
-  border-radius: 14px;
-  background: rgb(255 255 255 / 0.06);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
-  color: var(--on-stage);
-  font-family: var(--font-display);
-  font-size: 0.82rem;
-  font-weight: 600;
-  line-height: 1.15;
-  cursor: pointer;
-  transition: background-color 200ms ease, transform 100ms var(--launch-press), box-shadow 200ms ease;
-}
-.launch-stage:hover { background: rgb(255 255 255 / 0.11); }
-.launch-stage:active { transform: scale(0.97); }
-.launch-stage-xp { color: var(--on-stage-muted); font-size: 0.72rem; font-weight: 500; font-variant-numeric: tabular-nums; }
-.launch-stage[aria-pressed="true"] {
-  background: linear-gradient(180deg, #FFE7AE, #ECB03E);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6), 0 6px 18px -8px rgb(236 176 62 / 0.9);
-  color: #1E120C;
-}
-.launch-stage[aria-pressed="true"] .launch-stage-xp { color: #5A3510; }
-.launch-stage-change { grid-area: change; margin: 0; color: var(--on-stage-muted); font-size: 0.92rem; line-height: 1.5; }
-
-
-/* ==========================================================================
-   7. The last screen: the phoenix returns, and the way in
-   ========================================================================== */
-.launch-finale {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  align-items: center;
-  min-height: 118vh;
-  padding: 0 var(--launch-inset) 1.5rem;
-  text-align: center;
-}
-.launch-finale-inner {
-  max-width: 40rem;
-  margin-bottom: clamp(3rem, 9vh, 6rem);
-  opacity: var(--p, 1);
-  transform: translateY(calc((1 - var(--p, 1)) * 40px));
-}
-.launch-finale .launch-number { justify-content: center; }
-.launch-finale h2 { font-size: clamp(2.6rem, 5.4vw, 4.8rem); line-height: 1; letter-spacing: -0.045em; }
-.launch-finale-inner > p { max-width: 34rem; margin: 0 auto; }
-.launch-finale .button-gold { margin-top: 1.8rem; }
-
-.launch-foot {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.5rem 1.5rem;
-  width: 100%;
-  padding-top: 1.25rem;
-  border-top: 1px solid rgb(255 255 255 / 0.08);
-  color: var(--on-stage-muted);
-  font-size: 0.85rem;
-}
-.launch-foot p { display: flex; gap: 1.25rem; margin: 0; }
-
-
-/* ==========================================================================
-   8. The still version (no 3D), reduced motion and phones
-   ========================================================================== */
-.launch.no-3d .launch-canvas,
-.launch.no-3d .launch-labels,
-.launch.no-3d .launch-progress { display: none; }
-
-.launch.no-3d {
-  background:
-    radial-gradient(48vmax 40vmax at 70% 30%, rgb(227 97 42 / 0.16), transparent 70%),
-    radial-gradient(70vmax 60vmax at 66% 40%, var(--stage-burgundy), transparent 72%),
-    var(--stage);
-  background-attachment: fixed;
-}
-.launch.no-3d .launch-poster {            /* the flame mark belongs to the opening screen and scrolls away with it */
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: 0;
-  z-index: 0;
-  display: block;
-  height: 100vh;
-  pointer-events: none;
-}
-.launch.no-3d .launch-poster img {
-  position: absolute;
-  top: 44%;
-  right: 13vw;
-  width: min(28vw, 380px);
-  transform: translateY(-50%);
-  filter: drop-shadow(0 0 60px rgb(236 176 62 / 0.45));
-}
-.launch.no-3d .launch-chapter { height: auto; }
-.launch.no-3d .launch-pin { position: static; height: auto; padding-top: 14vh; padding-bottom: 14vh; }
-.launch.no-3d .launch-finale { min-height: 90vh; }
-
+/* 5. The entrance, then Ember's idle life. Every loop has its own length, so the
+      movement never lines up into a visible pattern: float 5.2 s, breath 3.4 s,
+      tail 4.6 s, wing flutter every 7.5 s. Presses, petting and dragging (phoenix.css)
+      take over a part while they play, then the idle motion carries on. */
 @media (prefers-reduced-motion: no-preference) {
-  html:has(body.launch) { scroll-behavior: smooth; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .launch *,
-  .launch *::before,
-  .launch *::after { animation: none !important; transition-duration: 1ms !important; }
-}
-
-@media (max-width: 1100px) {
-  .launch-hero-foot { grid-template-columns: minmax(0, 15rem) minmax(0, 17rem); }
-  .launch-hero-foot > :nth-child(3) { display: none; }
-}
-
-@media (max-width: 759px) {
-  .launch-bar { padding: 1rem 1.1rem; }
-  .launch-brand img { height: 1.15rem; }
-  .launch-rail { display: none; }
-
-  .launch-hero { padding: 5rem 1.25rem 2rem; }
-  .launch-title { font-size: clamp(3.5rem, 19vw, 6.5rem); line-height: 0.86; }
-  .launch-hero-foot { grid-template-columns: 1fr; gap: 0.6rem; margin-top: 1.2rem; }
-  .launch-hero-foot > :nth-child(3) { display: none; }
-  .launch-cue { display: none; }
-
-  .launch-chapter { height: 175vh; }
-  .launch-pin,
-  .launch-chapter[data-side="right"] .launch-pin {
-    align-items: flex-end;
-    justify-content: center;
-    padding: 0 0.85rem 0.85rem;
+  html:not([data-motion="off"]) .launch-copy > * { animation: launch-rise 600ms var(--ease-out) backwards; }
+  html:not([data-motion="off"]) .launch-copy > :nth-child(2) { animation-delay: 90ms; }
+  html:not([data-motion="off"]) .launch-copy > :nth-child(3) { animation-delay: 180ms; }
+  html:not([data-motion="off"]) .launch-copy > :nth-child(4) { animation-delay: 270ms; }
+  html:not([data-motion="off"]) .launch-ember {
+    animation:
+      launch-hop 760ms cubic-bezier(0.34, 1.5, 0.64, 1) 360ms backwards,
+      launch-float 5.2s ease-in-out 1.2s infinite;
   }
-  .launch-panel { width: 100%; min-width: 0; padding: 1.25rem 1.2rem; border-radius: 22px; }
-  .launch-chapter[data-side="left"] .launch-panel,
-  .launch-chapter[data-side="right"] .launch-panel {
-    transform-origin: 50% 100%;
-    transform: perspective(1200px) translateY(calc((1 - var(--p, 1)) * 48px)) rotateX(calc((1 - var(--p, 1)) * 24deg));
+  html:not([data-motion="off"]) .launch-buddy::after {
+    animation:
+      launch-shadow 760ms var(--ease-out) 360ms backwards,
+      launch-shadow-breathe 5.2s ease-in-out 1.2s infinite;
   }
-  .launch-number { margin-bottom: 0.6rem; }
-  .launch h2 { font-size: clamp(1.65rem, 7.4vw, 2.2rem); margin-bottom: 0.7rem; }
-  .launch-panel > p { font-size: 0.98rem; }
-  .launch-odds { margin-top: 0.9rem; padding: 0.8rem 0.9rem; }
-  .launch-skills { gap: 0.55rem; }
-  .launch-skill dd { font-size: 0.92rem; }
-  .launch-steps { gap: 0.7rem; }
-  .launch-steps p { font-size: 0.92rem; }
-  .launch-ember-demo { grid-template-columns: 4.6rem 1fr; gap: 0.6rem 0.8rem; margin-top: 0.7rem; }
-  .launch-ember-perch { width: 4.6rem; }
-  .launch-stage { min-height: 46px; font-size: 0.7rem; border-radius: 12px; }
-  .launch-stage-xp { font-size: 0.64rem; }
-  .launch-stage-change { font-size: 0.84rem; }
-  .launch-label { font-size: 0.72rem; padding: 0.26rem 0.6rem; }
+  /* Idle parts rest while a press reaction plays or while he's carried, so those win */
+  html:not([data-motion="off"]) .launch-ember:not([data-react]):not([data-carried="true"]) .ember-body .ember-part { transform-origin: 50% 100%; animation: launch-breathe 3.4s ease-in-out infinite; }
+  html:not([data-motion="off"]) .launch-ember:not([data-react]):not([data-carried="true"]) .ember-head { animation: launch-nod 3.4s ease-in-out infinite; }
+  html:not([data-motion="off"]) .launch-ember:not([data-react]):not([data-carried="true"]) .ember-tail .ember-part { animation: launch-tail 4.6s ease-in-out infinite; }
+  html:not([data-motion="off"]) .launch-ember:not([data-react]):not([data-carried="true"]) .ember-wing-left .ember-part { animation: launch-flutter-left 7.5s ease-in-out 2s infinite; }
+  html:not([data-motion="off"]) .launch-ember:not([data-react]):not([data-carried="true"]) .ember-wing-right .ember-part { animation: launch-flutter-right 7.5s ease-in-out 2s infinite; }
+  /* He leans a little toward your pointer (js/ember-art.js sets --ember-look-x and -y) */
+  html:not([data-motion="off"]) .launch-ember .ember-react {
+    translate: calc(var(--ember-look-x, 0) * 2%) calc(var(--ember-look-y, 0) * 1%);
+    rotate: calc(var(--ember-look-x, 0) * 3deg);
+    transition: translate 700ms var(--ease-out), rotate 700ms var(--ease-out);
+  }
+}
+@keyframes launch-rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes launch-hop { from { opacity: 0; transform: translateY(18%) scale(0.7); } }
+@keyframes launch-shadow { from { opacity: 0; transform: scaleX(0.4); } }
+/* A slow hover: up, a breath at the top, and back down */
+@keyframes launch-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -3.5%; }
+}
+/* The shadow shrinks and fades as he rises, so he reads as off the ground */
+@keyframes launch-shadow-breathe {
+  0%, 100% { scale: 1; opacity: 1; }
+  50% { scale: 0.82; opacity: 0.65; }
+}
+@keyframes launch-breathe {
+  0%, 100% { scale: 1 1; }
+  50% { scale: 1.02 1.025; }
+}
+/* The head rides the breath, a beat behind */
+@keyframes launch-nod {
+  0%, 100% { translate: 0 0; }
+  55% { translate: 0 -0.8%; }
+}
+@keyframes launch-tail {
+  0%, 100% { rotate: 0deg; }
+  30% { rotate: -5deg; }
+  70% { rotate: 3deg; }
+}
+/* Mostly still, then two quick flaps, like stretching his wings */
+@keyframes launch-flutter-left {
+  0%, 74%, 100% { rotate: 0deg; }
+  79% { rotate: 22deg; }
+  83% { rotate: 2deg; }
+  87% { rotate: 18deg; }
+  92% { rotate: 0deg; }
+}
+@keyframes launch-flutter-right {
+  0%, 74%, 100% { rotate: 0deg; }
+  79% { rotate: -22deg; }
+  83% { rotate: -2deg; }
+  87% { rotate: -18deg; }
+  92% { rotate: 0deg; }
+}
 
-  .launch.no-3d .launch-poster img { top: 24%; right: 50%; width: 52vw; transform: translate(50%, -50%); }
-  .launch.no-3d .launch-pin { padding: 10vh 0.85rem; }
-  .launch-foot { justify-content: center; text-align: center; }
+/* 6. Narrow screens: Ember on top, then the words, centred */
+@media (max-width: 860px) {
+  .launch-hero { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); text-align: center; }
+  .launch-buddy { order: -1; width: min(72vw, 22rem); }
+  .launch-copy { justify-items: center; }
+  .launch-actions { justify-items: center; }
+  .launch-facts { justify-content: center; }
+}
+@media (max-width: 560px) {
+  .launch-main { padding-top: var(--space-4); }
+  .launch-icon { width: 3.75rem; }
+  .launch-wordmark { width: min(60vw, 14rem); }
+  .launch-enter { min-width: 0; width: 100%; }
+  .launch-actions { justify-items: stretch; width: 100%; }
 }

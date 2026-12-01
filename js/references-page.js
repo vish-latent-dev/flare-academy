@@ -4,13 +4,14 @@
 // quiz questions. Owner: Member C.
 
 const QUESTION_ORIGINS = [
-  { id: "original-source-aligned", label: "Written by our team and backed by a source we opened" },
+  { id: "original-source-aligned", label: "Drafted with Claude Code (AI) for our team from a cited source, not copied from a question bank" },
   { id: "adapted", label: "Adapted from a licensed source" },
   { id: "imported", label: "Imported from a licensed source" }
 ];
 
 let refsFilter = "all";   // "all", "shared" or a module number as text
 let refsQuery = "";       // what the student typed in the search box
+let refsLesson = null;    // { label, ids } when a lesson's "Sources for this lesson" link opened the page
 
 // Finds the modules whose lessons or quiz questions cite each source.
 function findCitingModules() {
@@ -54,74 +55,73 @@ function getCitationText(source) {
 
 /* ---------- The facts at the top ---------- */
 
-// Fills the short facts row: how many sources, how many quiz questions, and no live AI.
+// Writes the facts as one sentence: how many sources, how many quiz questions, and no live AI.
 function renderFacts(cited) {
-  const list = document.getElementById("refs-facts");
-  if (!list) return;
-  const facts = [
-    [String(cited.length), "sources cited"],
-    [String(QUESTIONS.length), "quiz questions, each with a source"],
-    ["0", "live AI on this site"]
-  ];
-  list.replaceChildren(...facts.map(([number, words]) => {
-    const item = makeElement("li", "refs-fact");
-    item.append(makeElement("span", "refs-fact-number", number), makeElement("span", "refs-fact-words", words));
-    return item;
-  }));
+  const line = document.getElementById("refs-facts");
+  if (!line) return;
+  line.replaceChildren(
+    "Built on ", makeElement("strong", "", String(cited.length) + " cited sources"),
+    ". All ", makeElement("strong", "", String(QUESTIONS.length) + " quiz questions"),
+    " name the source they rest on, and there’s no live AI anywhere on the site."
+  );
 }
 
-// Says once, at the top of the list, how many sources a teammate still has to check.
+// Says once, at the top of the list, how many sources no teammate has checked yet.
 function renderStatus(cited) {
   const status = document.getElementById("refs-status");
   if (!status) return;
   const waiting = cited.filter((entry) => !entry.source.checked).length;
   status.hidden = waiting === 0;
   status.textContent = waiting === cited.length
-    ? "Every source below is still being checked by a teammate against the lessons that cite it."
-    : waiting + " of " + cited.length + " sources are still being checked by a teammate. Checked ones show a tick.";
+    ? "No teammate has checked these sources against our lessons yet. That check happens before we submit."
+    : waiting + " of " + cited.length + " sources haven’t been checked by a teammate yet. Checked ones show a tick.";
 }
 
 /* ---------- One source ---------- */
 
-// Builds one source row: the module colours that cite it, its title, authors, the APA
-// citation in small type, and Open and Copy citation buttons.
+// Writes "modules 1, 3 and 5" for a source used in more than one module.
+function describeModules(modules) {
+  if (modules.length < 2) return "unit " + modules[0];
+  return "units " + modules.slice(0, -1).join(", ") + " and " + modules[modules.length - 1];
+}
+
+// Builds one source row, set like an APA reference list: the full citation with its link,
+// then one small muted line (the website, the modules when it is shared, and "Checked"
+// once a teammate has checked it), and a Copy citation button.
 function buildSourceRow(entry) {
   const source = entry.source;
   const row = makeElement("li", "source-row");
+  row.dataset.source = source.id;
   row.dataset.search = (source.lead + " " + source.title + " " + source.tail + " " + source.url).toLowerCase();
   row.dataset.modules = entry.modules.join(" ");
 
-  const dots = makeElement("span", "source-dots");
-  dots.setAttribute("aria-hidden", "true");
-  entry.modules.forEach((number) => {
-    const dot = makeElement("span", "source-dot");
-    dot.style.setProperty("--dot-color", "var(--module-" + number + ")");
-    dots.append(dot);
-  });
-
+  const tile = makeElement("span", "source-tile", (getSourceSite(source.url) || source.lead || "?").charAt(0).toUpperCase());
+  tile.setAttribute("aria-hidden", "true");   // the website's first letter, so rows from one site are easy to spot
   const words = makeElement("div", "source-words");
-  const title = makeElement("p", "source-title", source.title);
-  if (source.checked) title.append(makeElement("span", "source-checked", " Checked"));
   const apa = makeElement("p", "source-apa");
   apa.append(buildCitation(source));
-  words.append(title, makeElement("p", "source-by", source.lead.replace(/\.$/, "")), apa,
-    makeElement("p", "visually-hidden", "Cited in module " + entry.modules.join(", ") + "."));
+  const meta = makeElement("p", "source-meta");
+  const site = getSourceSite(source.url);
+  if (site) meta.append(makeElement("span", "", site));
+  const used = "Used in " + describeModules(entry.modules);
+  meta.append(makeElement("span", entry.modules.length > 1 ? "" : "visually-hidden", used));
+  if (source.checked) meta.append(buildCheckedMark());
+  words.append(apa, meta);
 
-  row.append(dots, words, buildSourceActions(source));
+  row.append(tile, words, buildSourceActions(source));
   return row;
 }
 
-// Builds a source's two buttons: Open (to the website) and Copy citation.
+// Makes the small "Checked" mark, with a tick, for a source a teammate has checked.
+function buildCheckedMark() {
+  const mark = makeElement("span", "source-checked", "Checked");
+  if (typeof makeIcon === "function") mark.prepend(makeIcon("tick", "tag-icon"));
+  return mark;
+}
+
+// Builds a source's one button, Copy citation. (The citation itself links to the website.)
 function buildSourceActions(source) {
   const actions = makeElement("div", "source-actions");
-  if (/^https?:\/\//.test(source.url)) {
-    const open = makeElement("a", "source-open", "Open");
-    open.href = source.url;
-    open.rel = "noopener";
-    open.target = "_blank";
-    open.append(makeElement("span", "source-site", getSourceSite(source.url)), makeElement("span", "visually-hidden", " (opens in a new tab)"));
-    actions.append(open);
-  }
   const copy = makeElement("button", "source-copy", "Copy citation");
   copy.type = "button";
   copy.addEventListener("click", () => copyCitation(source, copy));
@@ -145,13 +145,19 @@ function copyCitation(source, button) {
 
 /* ---------- Groups, filters and search ---------- */
 
-// Builds one group: a heading in the module's colour and its source rows.
-function buildSourceGroup(key, heading, color, entries) {
+// Builds one group: the unit's tile (for a unit's own sources), a heading with how many sources
+// it holds, then its source rows.
+function buildSourceGroup(key, heading, entries) {
   const group = makeElement("section", "source-group");
   group.dataset.group = key;
-  group.style.setProperty("--group-color", color);
-  const head = makeElement("h3", "source-group-title", heading);
-  head.append(makeElement("span", "source-group-count", String(entries.length)));
+  const head = makeElement("h3", "source-group-title");
+  const module = MODULES.find((item) => String(item.number) === key);
+  if (module && typeof makeUnitIcon === "function") {
+    const icon = makeUnitIcon(module);
+    icon.setAttribute("aria-hidden", "true");
+    head.append(icon);
+  }
+  head.append(makeElement("span", "", heading), makeElement("span", "source-group-count", String(entries.length)));
   const list = makeElement("ul", "source-rows");
   list.append(...entries.map(buildSourceRow));
   group.append(head, list);
@@ -164,10 +170,10 @@ function renderSourceGroups(cited) {
   if (!container) return;
   const groups = [];
   const shared = cited.filter((entry) => entry.modules.length >= 2);
-  if (shared.length) groups.push(buildSourceGroup("shared", "Used in more than one module", "var(--ink)", shared));
+  if (shared.length) groups.push(buildSourceGroup("shared", "Used in more than one unit", shared));
   MODULES.forEach((module) => {
     const own = cited.filter((entry) => entry.modules.length < 2 && entry.modules[0] === module.number);
-    if (own.length) groups.push(buildSourceGroup(String(module.number), "Module " + module.number + ": " + module.title, "var(--module-" + module.number + ")", own));
+    if (own.length) groups.push(buildSourceGroup(String(module.number), "Unit " + module.number + ": " + module.title, own));
   });
   container.replaceChildren(...groups);
 }
@@ -180,13 +186,12 @@ function renderFilters() {
   const choices = [["all", "All"]];
   container.querySelectorAll(".source-group").forEach((group) => {
     const key = group.dataset.group;
-    choices.push([key, key === "shared" ? "Shared" : "Module " + key]);
+    choices.push([key, key === "shared" ? "Shared" : "Unit " + key]);
   });
   box.replaceChildren(...choices.map(([key, label]) => {
     const button = makeElement("button", "refs-filter", label);
     button.type = "button";
     button.dataset.filter = key;
-    if (key !== "all" && key !== "shared") button.style.setProperty("--dot-color", "var(--module-" + key + ")");
     button.setAttribute("aria-pressed", String(key === refsFilter));
     button.addEventListener("click", () => {
       refsFilter = key;
@@ -204,7 +209,8 @@ function applySourceView() {
     const groupMatches = refsFilter === "all" || group.dataset.group === refsFilter;
     let rowsShown = 0;
     group.querySelectorAll(".source-row").forEach((row) => {
-      const visible = groupMatches && (!refsQuery || row.dataset.search.includes(refsQuery));
+      const inLesson = !refsLesson || refsLesson.ids.includes(row.dataset.source);
+      const visible = groupMatches && inLesson && (!refsQuery || row.dataset.search.includes(refsQuery));
       row.hidden = !visible;
       if (visible) rowsShown += 1;
     });
@@ -225,6 +231,35 @@ function setupSearch() {
     refsQuery = input.value.trim().toLowerCase();
     applySourceView();
   });
+}
+
+/* ---------- Opened from a lesson ---------- */
+
+// Reads ?module= and &lesson= from the address and finds that lesson's sources, or null.
+function readLessonFilter() {
+  const params = new URLSearchParams(window.location.search);
+  const module = MODULES.find((item) => item.id === params.get("module"));
+  if (!module) return null;
+  const index = module.lessons.findIndex((item) => item.id === params.get("lesson"));
+  const lesson = module.lessons[index];
+  if (!lesson || !(lesson.sources || []).length) return null;
+  return { label: "Lesson " + module.number + "." + (index + 1) + ", " + lesson.title, ids: lesson.sources };
+}
+
+// Shows one line above the list, "Showing the 4 sources for Lesson 1.1, …", with a button that shows them all again.
+function renderLessonNote() {
+  const status = document.getElementById("refs-status");
+  if (!refsLesson || !status) return;
+  const note = makeElement("p", "refs-lesson-note");
+  const count = refsLesson.ids.length;
+  note.append((count === 1 ? "Showing the source for " : "Showing the " + count + " sources for ") + refsLesson.label + ". ");
+  const all = makeButton("text-button", "Show all sources", () => {
+    refsLesson = null;
+    note.remove();
+    applySourceView();
+  });
+  note.append(all);
+  status.after(note);
 }
 
 /* ---------- How the quiz questions were made ---------- */
@@ -264,6 +299,8 @@ function startReferences() {
   renderSourceGroups(cited);
   renderFilters();
   setupSearch();
+  refsLesson = readLessonFilter();
+  renderLessonNote();
   applySourceView();
   renderQuestionOrigins();
 }

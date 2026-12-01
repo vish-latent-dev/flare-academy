@@ -4,3 +4,6 @@ planning/
 # System files
 .DS_Store
 Thumbs.db
+
+# Local Claude Code tool settings (dev-server config), not part of the site
+.claude/

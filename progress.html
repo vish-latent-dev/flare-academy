@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <script>document.documentElement.classList.add("js");</script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="js/ripple-transition.js"></script>
   <title>Progress | Flare Academy</title>
   <meta name="description" content="How grown Ember is, your streak this week, the feathers in Ember's tail and the key ideas you have collected.">
   <link rel="icon" href="assets/brand/favicon-64.png" type="image/png">
@@ -27,7 +29,9 @@
   <script src="js/fx.js" defer></script>
   <script src="js/ember-art.js" defer></script>
   <script src="js/phoenix.js" defer></script>
+  <script src="js/icons.js" defer></script>
   <script src="js/app.js" defer></script>
+  <script src="js/scroll-choreography.js" defer></script>
   <script src="js/rewards.js" defer></script>
   <script src="js/progress-page.js" defer></script>
 </head>
@@ -41,12 +45,26 @@
         <div class="profile-ember" id="profile-ember"></div>
         <div class="profile-copy">
           <h1 class="profile-title" id="page-title">Ember is a Spark</h1>
-          <p class="profile-lead" id="profile-lead">Every lesson you finish feeds Ember's fire.</p>
-          <ul class="profile-stats" id="profile-stats" aria-label="Your numbers"></ul>
+          <p class="profile-lead" id="profile-lead">Every lesson you finish helps Ember grow.</p>
           <div class="profile-next" id="profile-next"></div>
         </div>
       </div>
-      <ol class="stage-track" id="stage-track" aria-label="Ember's five stages"></ol>
+      <ul class="profile-stats" id="profile-stats" aria-label="Your numbers"></ul>
+    </section>
+
+    <section class="profile-band growth" aria-labelledby="growth-title">
+      <div class="band-head">
+        <h2 id="growth-title">Ember's growth</h2>
+        <p class="band-note" id="growth-note"></p>
+      </div>
+      <div class="growth-card">
+        <div class="growth-head" id="growth-head"></div>
+        <ol class="stage-track" id="stage-track" aria-label="Ember's five stages"></ol>
+        <div class="xp-band">
+          <h3 class="xp-ways-title" id="xp-ways-title">How you earn XP</h3>
+          <ul class="xp-ways" id="xp-ways" aria-labelledby="xp-ways-title"></ul>
+        </div>
+      </div>
     </section>
 
     <section class="profile-band week" aria-labelledby="week-title">
@@ -57,9 +75,17 @@
       <div class="week-body" id="week-body"></div>
     </section>
 
+    <section class="profile-band badges" aria-labelledby="badges-title">
+      <div class="band-head">
+        <h2 id="badges-title">Achievements</h2>
+        <p class="band-note" id="badges-note"></p>
+      </div>
+      <ul class="badge-list" id="badge-list"></ul>
+    </section>
+
     <section class="profile-band tail" aria-labelledby="tail-title">
       <div class="band-head">
-        <h2 id="tail-title">Ember's tail</h2>
+        <h2 id="tail-title">Feathers</h2>
         <p class="band-note" id="tail-note"></p>
       </div>
       <div class="tail-body" id="tail-body"></div>
@@ -79,15 +105,20 @@
       <button class="button button-quiet button-small" id="reset-button" type="button">Reset progress</button>
     </section>
 
-    <dialog id="reset-dialog" aria-labelledby="reset-dialog-title">
-      <h2 id="reset-dialog-title">Reset all progress?</h2>
-      <p>This clears the following from this browser only. It can't be undone.</p>
-      <ul>
-        <li>Finished lessons and activities</li>
-        <li>Quiz scores</li>
-        <li>Your place in the course</li>
-        <li>Ember's growth, feathers and key idea cards</li>
-        <li>Your settings</li>
+    <!-- Reset: a warning mark, the question, what goes (each with its icon, added by
+         js/progress-page.js), then Cancel (focused first) and the red Reset button -->
+    <dialog class="reset-dialog" id="reset-dialog" aria-labelledby="reset-dialog-title" aria-describedby="reset-dialog-note">
+      <div class="reset-head">
+        <span class="reset-mark" id="reset-mark" aria-hidden="true"></span>
+        <h2 id="reset-dialog-title">Reset all progress?</h2>
+        <p id="reset-dialog-note">Everything below is cleared from this browser. It can’t be undone.</p>
+      </div>
+      <ul class="reset-list">
+        <li data-icon="lesson">Finished lessons and activities</li>
+        <li data-icon="quiz">Quiz scores</li>
+        <li data-icon="path">Your place in the course</li>
+        <li data-icon="sparkle">Ember’s growth, feathers and key ideas</li>
+        <li data-icon="settings">Your settings</li>
       </ul>
       <div class="dialog-actions">
         <button class="button button-quiet" id="reset-cancel" type="button" autofocus>Cancel</button>

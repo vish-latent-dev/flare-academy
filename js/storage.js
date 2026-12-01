@@ -5,6 +5,7 @@
 const STORAGE_KEY = "phoenixAI.v1";   // the one record we save
 const STORAGE_VERSION = 1;            // raise this if the record's shape ever changes
 const SESSION_PREFIX = "phoenixAI.";  // quiz attempts and lesson cards use session storage
+const QUIZ_OUT_OF = 10;               // quizBest scores count out of 10, the same as QUIZ_LENGTH in quiz.js
 
 let fallbackState = null;  // holds progress in memory when the browser blocks saving
 let storageMessage = "";   // a warning for app.js to show once
@@ -15,7 +16,8 @@ function createEmptyState() {
     version: STORAGE_VERSION,
     completedLessons: [],     // like "foundations/lesson-1"
     completedActivities: [],  // like "foundations/training-lab"
-    quizBest: {},             // like { foundations: 4 }
+    quizBest: {},             // like { foundations: 8 }, out of quizOutOf
+    quizOutOf: QUIZ_OUT_OF,   // records saved before this field existed scored quizzes out of 5
     lastLocation: "",         // like "module.html?id=foundations&step=lesson-2"
     seen: { badges: [], stage: 1 },
     settings: { tips: true, motion: true, emberMinimized: false, saveReflections: false },
@@ -27,14 +29,10 @@ function createEmptyState() {
   };
 }
 
-// Checks that a loaded record has the shape we expect, so a damaged one can't crash a page.
+// Checks that a loaded record is one of ours (an object with our version number).
+// Its fields are repaired one by one in fillMissingFields, so one bad field can't wipe the rest.
 function isValidState(record) {
-  return Boolean(record)
-    && record.version === STORAGE_VERSION
-    && Array.isArray(record.completedLessons)
-    && Array.isArray(record.completedActivities)
-    && typeof record.quizBest === "object"
-    && record.quizBest !== null;
+  return isPlainRecord(record) && record.version === STORAGE_VERSION;
 }
 
 // True for a plain { key: value } object (not null and not a list).
@@ -42,18 +40,76 @@ function isPlainRecord(value) {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
 }
 
-// Fills in any settings or fields an older record is missing, using the defaults.
+// Keeps only the text items of a saved list, so a stray number or null can't break a page.
+function keepTextItems(list) {
+  return Array.isArray(list) ? list.filter((item) => typeof item === "string") : [];
+}
+
+// Keeps only the entries of a { key: number } record whose number is 0 or more.
+function keepCounts(record) {
+  const kept = {};
+  if (!isPlainRecord(record)) return kept;
+  Object.keys(record).forEach((key) => {
+    const count = Number(record[key]);
+    if (Number.isFinite(count) && count >= 0) kept[key] = count;
+  });
+  return kept;
+}
+
+// True when a record's quiz scores already count out of 10, so they need no upgrade.
+function hasCurrentQuizScale(record) {
+  return Number(record.quizOutOf) === QUIZ_OUT_OF;
+}
+
+// Doubles quiz scores saved out of 5 (capped at 10) so a 4 of 5 pass stays a pass as 8 of 10.
+// Scores already out of 10 come back unchanged, so running it again never doubles twice.
+function upgradeQuizScores(quizBest, record) {
+  if (hasCurrentQuizScale(record)) return quizBest;
+  const upgraded = {};
+  Object.keys(quizBest).forEach((moduleId) => {
+    upgraded[moduleId] = Math.min(quizBest[moduleId] * 2, QUIZ_OUT_OF);
+  });
+  return upgraded;
+}
+
+// Repairs a saved record field by field: valid progress is kept, and only the damaged
+// parts go back to their defaults. Older records get any fields they're missing.
 function fillMissingFields(record) {
   const empty = createEmptyState();
+  const seen = isPlainRecord(record.seen) ? record.seen : {};
   return {
     ...empty,
     ...record,
-    seen: { ...empty.seen, ...record.seen },
-    settings: { ...empty.settings, ...record.settings },
-    profile: { ...empty.profile, ...record.profile },
+    completedLessons: keepTextItems(record.completedLessons),
+    completedActivities: keepTextItems(record.completedActivities),
+    quizBest: upgradeQuizScores(keepCounts(record.quizBest), record),
+    quizOutOf: QUIZ_OUT_OF,
+    lastLocation: typeof record.lastLocation === "string" ? record.lastLocation : "",
+    seen: { badges: keepTextItems(seen.badges), stage: Number(seen.stage) >= 1 ? Number(seen.stage) : 1 },
+    settings: { ...empty.settings, ...(isPlainRecord(record.settings) ? record.settings : {}) },
+    profile: { ...empty.profile, ...(isPlainRecord(record.profile) ? record.profile : {}) },
+    reflections: isPlainRecord(record.reflections) ? record.reflections : {},
     days: isPlainRecord(record.days) ? record.days : {},
-    bonus: isPlainRecord(record.bonus) ? record.bonus : {}
+    bonus: keepCounts(record.bonus)
   };
+}
+
+// Keeps a copy of a record we couldn't read, in one backup slot, before starting fresh,
+// so a teacher could still recover it. A later damaged record replaces the older copy.
+function keepDamagedCopy(text) {
+  try {
+    localStorage.setItem(STORAGE_KEY + ".damaged", text);
+  } catch (error) {
+    // No room or saving is blocked: we still start fresh.
+  }
+}
+
+// Repairs a loaded record. If its quiz scores were just upgraded to count out of 10,
+// saves it right away, so the one-time upgrade is stored and never runs again.
+function repairRecord(record) {
+  const state = fillMissingFields(record);
+  if (!hasCurrentQuizScale(record)) saveState(state);
+  return state;
 }
 
 // Reads the saved record, or starts fresh if it's missing, outdated or damaged.
@@ -64,7 +120,7 @@ function loadState() {
   try {
     saved = localStorage.getItem(STORAGE_KEY);
   } catch (error) {
-    storageMessage = "Progress won't be saved in this browser.";
+    storageMessage = "Progress won’t be saved in this browser.";
     fallbackState = createEmptyState();
     return fallbackState;
   }
@@ -73,12 +129,13 @@ function loadState() {
 
   try {
     const record = JSON.parse(saved);
-    if (isValidState(record)) return fillMissingFields(record);
+    if (isValidState(record)) return repairRecord(record);
   } catch (error) {
     // The record isn't valid JSON; we start fresh below.
   }
 
-  storageMessage = "We couldn't read your saved progress, so you're starting fresh.";
+  storageMessage = "We couldn’t read your saved progress, so you’re starting fresh.";
+  keepDamagedCopy(saved);
   const freshState = createEmptyState();
   saveState(freshState);
   return freshState;
@@ -89,7 +146,7 @@ function saveState(state) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch (error) {
-    storageMessage = "Progress won't be saved in this browser.";
+    storageMessage = "Progress won’t be saved in this browser.";
     fallbackState = state;
   }
 }
@@ -176,7 +233,7 @@ function recordQuizScore(moduleId, score) {
   const state = loadState();
   const best = state.quizBest[moduleId] || 0;
   if (score > best) {
-    const passMark = typeof PASSING_SCORE === "number" ? PASSING_SCORE : 4;
+    const passMark = typeof PASSING_SCORE === "number" ? PASSING_SCORE : 8;   // 8 of 10
     const firstPass = score >= passMark && best < passMark;
     state.quizBest[moduleId] = score;
     logToday(state, "quizzes", firstPass ? (typeof XP_PER_QUIZ_PASS === "number" ? XP_PER_QUIZ_PASS : 50) : 0);
@@ -213,11 +270,12 @@ function updateSetting(name, value) {
   saveState(state);
 }
 
-// Clears this site's saved data and nothing else on the device.
+// Clears this site's saved data (and any damaged copy) and nothing else on the device.
 function resetProgress() {
   fallbackState = null;
   try {
     localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(STORAGE_KEY + ".damaged");
   } catch (error) {
     // Saving is blocked, so there is nothing stored to clear.
   }

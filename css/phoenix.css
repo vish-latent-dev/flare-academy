@@ -3,20 +3,25 @@
 
    js/phoenix.js wraps each Ember from js/ember-art.js in
    <div class="ember" data-stage="1" data-feathers="0" data-pose="idle">:
-     data-stage     1 to 5: how grown Ember is (size, glow, tail flames)
+     data-stage     1 to 5: how grown Ember is (its size and tail)
      data-pose      which pose to play (idle, welcome, correct ...)
      data-react     set by js/ember-art.js while a press reaction plays
      data-fixed     a still gallery copy (it never gets a pose)
 
-   Rules for this file:
-   - Only transform and opacity change, so Ember stays smooth on older phones.
-     (The individual translate, rotate and scale properties are transforms too.)
-   - Idle loops. Thinking and resting are held looks. Every other pose plays once
-     in 1.5 s or less and ends where it started, so phoenix.js can hand back to idle.
+   Rules for this file (see documentation/look-and-motion.md):
+   - Ember is calm. No glow and no halo: at rest Ember stands still, with only its eyes
+     following the pointer and an occasional blink. Only two things repeat: his wings
+     while you hold him up, and the soft z's while he dozes (section 6b). The one
+     exception is the big Ember on the opening page: css/launch.css gives him a slow
+     idle life (a float, a breath, a tail sway and a wing flutter now and then).
+   - A pose or a press reaction is one gentle movement that plays once (900 ms or
+     less), eases out and ends where it started, so phoenix.js can hand back to idle.
+   - Only transform and opacity change (the translate, rotate and scale properties
+     are transforms too), so Ember stays smooth on older phones.
    - Every selector starts with .ember and every keyframe name with ember-, so
      nothing here can change the rest of the site.
    - Reduced motion (the device setting or the site's Animations switch) turns all
-     movement off; the poses then show only as still mood faces (section 9). */
+     movement off; the poses then show only as still mood faces (section 7). */
 
 
 /* ==========================================================================
@@ -55,8 +60,7 @@
 .ember .ember-tail,
 .ember .ember-wing,
 .ember .ember-body,
-.ember .ember-head,
-.ember .ember-aura {
+.ember .ember-head {
   position: absolute;
 }
 
@@ -90,7 +94,7 @@
   width: 9%;
   top: 66%;
   translate: calc(var(--ember-look-x, 0) * 28%) calc(var(--ember-look-y, 0) * 22%);
-  transition: translate 0.16s ease-out;
+  transition: translate var(--duration-quick) var(--ease-out);
 }
 .ember .ember-eye-left  { left: 30.2%; }
 .ember .ember-eye-right { left: 62.2%; top: 65.8%; }
@@ -99,36 +103,18 @@
 .ember .ember-head-look {
   translate: calc(var(--ember-look-x, 0) * 1.8%) calc(var(--ember-look-y, 0) * 1.2%);
   rotate: calc(var(--ember-look-x, 0) * 4deg);
-  transition: translate 0.35s ease-out, rotate 0.35s ease-out;
-}
-
-/* The warm glow behind Ember: its size and brightness grow with each stage */
-.ember .ember-aura {
-  left: -4%;
-  top: 8%;
-  width: 108%;
-  height: 100%;
-  opacity: var(--ember-glow, 0.5);
-  scale: var(--ember-glow-size, 1);
-}
-.ember .ember-aura::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(255 194 75 / 0.55), rgb(255 122 26 / 0.3) 45%, rgb(229 72 43 / 0.12) 70%, rgb(229 72 43 / 0) 100%);
+  transition: translate var(--duration-base) var(--ease-out), rotate var(--duration-base) var(--ease-out);
 }
 
 
 /* ==========================================================================
-   2. Growth stages: small and dim at 1, full size with a bright glow and
-      big tail flames at 5
+   2. Growth stages: small at 1, full size with a bigger tail at 5
    ========================================================================== */
-.ember[data-stage="1"] { --ember-size: 0.78; --ember-glow: 0.35; --ember-glow-size: 0.8;  --ember-tail-size: 0.7; }
-.ember[data-stage="2"] { --ember-size: 0.84; --ember-glow: 0.5;  --ember-glow-size: 0.88; --ember-tail-size: 0.8; }
-.ember[data-stage="3"] { --ember-size: 0.9;  --ember-glow: 0.65; --ember-glow-size: 0.95; --ember-tail-size: 0.9; }
-.ember[data-stage="4"] { --ember-size: 0.95; --ember-glow: 0.8;  --ember-glow-size: 1.02; --ember-tail-size: 1.02; }
-.ember[data-stage="5"] { --ember-size: 1;    --ember-glow: 1;    --ember-glow-size: 1.12; --ember-tail-size: 1.18; }
+.ember[data-stage="1"] { --ember-size: 0.78; --ember-tail-size: 0.7; }
+.ember[data-stage="2"] { --ember-size: 0.84; --ember-tail-size: 0.8; }
+.ember[data-stage="3"] { --ember-size: 0.9;  --ember-tail-size: 0.9; }
+.ember[data-stage="4"] { --ember-size: 0.95; --ember-tail-size: 1.02; }
+.ember[data-stage="5"] { --ember-size: 1;    --ember-tail-size: 1.18; }
 
 .ember .ember-tail { scale: var(--ember-tail-size, 1); }
 
@@ -149,25 +135,27 @@
 }
 
 /* A press reaction wins over the pose's mood (and wakes a resting Ember) */
-.ember[data-react] .ember-mood { opacity: 0; animation: none; }
+.ember[data-react] .ember-mood { opacity: 0; }
 .ember[data-react="happy"] .ember-mood.ember-mood-happy,
-.ember[data-react="amazed"] .ember-mood.ember-mood-amazed {
+.ember[data-react="amazed"] .ember-mood.ember-mood-amazed,
+.ember[data-react="wave"] .ember-mood.ember-mood-happy {
   opacity: 1;
 }
 
-/* Thinking: the head tilts to one side (also the still, reduced-motion look) */
+/* Held looks: thinking tilts the head; resting sinks a little with wings tucked in */
 .ember[data-pose="thinking"] .ember-head { rotate: -9deg; }
-
-/* Resting: wings tucked in */
+.ember[data-pose="resting"] .ember-pose { translate: 0 2%; }
 .ember[data-pose="resting"] .ember-wing-left  { rotate: -5deg; }
 .ember[data-pose="resting"] .ember-wing-right { rotate: 5deg; }
 
 .ember .ember-head,
-.ember .ember-wing { transition: rotate 0.4s ease-in-out; }
+.ember .ember-wing,
+.ember .ember-pose { transition: rotate var(--duration-base) var(--ease-out), translate var(--duration-base) var(--ease-out); }
 
 
 /* ==========================================================================
-   4. Interactive Ember (js/ember-art.js attachEmberInteractions)
+   4. Interactive Ember (js/ember-art.js attachEmberInteractions):
+      it sinks to 97% the instant it is pressed, like every button
    ========================================================================== */
 .ember[data-interactive="true"] {
   cursor: pointer;
@@ -175,363 +163,261 @@
 }
 .ember[data-interactive="true"]:focus { outline: none; }
 .ember[data-interactive="true"]:focus-visible {
-  outline: 3px solid #FFC24B;
+  outline: 3px solid var(--ink);
   outline-offset: 4px;
 }
-.ember[data-interactive="true"] .ember-react { transition: scale 0.25s cubic-bezier(0.34, 1.56, 0.64, 1); }
-.ember[data-interactive="true"]:hover .ember-react { scale: 1.045; }
-.ember[data-interactive="true"]:active .ember-react { scale: 0.95; }
+.ember[data-interactive="true"] .ember-react { transition: scale var(--duration-quick) var(--ease-out); }
+.ember[data-interactive="true"]:active .ember-react { scale: 0.97; transition-duration: var(--duration-press); }
 
 
 /* ==========================================================================
-   5. Idle: breathing, wing flutter, tail sway, a glow pulse and a blink.
-      These run under every pose; a pose below replaces the parts it moves.
-   ========================================================================== */
-.ember .ember-body       { animation: ember-breathe 3.4s ease-in-out infinite; }
-.ember .ember-head       { animation: ember-head-bob 3.4s ease-in-out infinite; }
-.ember .ember-wing-left  { animation: ember-flutter-left 3.4s ease-in-out infinite; }
-.ember .ember-wing-right { animation: ember-flutter-right 3.4s ease-in-out infinite; }
-.ember .ember-tail       { animation: ember-tail-sway 4.2s ease-in-out infinite; }
-.ember .ember-aura::before { animation: ember-glow-pulse 3.4s ease-in-out infinite; }
-
-/* Blink: the sleepy face shows for a moment every few seconds */
-.ember:not([data-react])[data-pose="idle"] .ember-mood-sleepy,
-.ember:not([data-react])[data-pose="guide"] .ember-mood-sleepy,
-.ember:not([data-react])[data-pose="welcome"] .ember-mood-sleepy,
-.ember:not([data-react])[data-pose="returning"] .ember-mood-sleepy {
-  animation: ember-blink 6.2s linear 1.2s infinite;
-}
-
-/* Gallery copies move their wings and tail more slowly, so a row of them looks calm */
-.ember[data-fixed] .ember-wing,
-.ember[data-fixed] .ember-tail { animation-duration: 5s; }
-
-@keyframes ember-breathe {
-  0%, 100% { transform: scale(1, 1); }
-  50%      { transform: scale(1.012, 1.03); }
-}
-@keyframes ember-head-bob {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  50%      { transform: translateY(-1.6%) rotate(-1.2deg); }
-}
-@keyframes ember-flutter-left {
-  0%, 100% { transform: rotate(0deg); }
-  45%      { transform: rotate(6deg); }
-  58%      { transform: rotate(10deg); }
-  64%      { transform: rotate(4deg); }
-  70%      { transform: rotate(9deg); }
-  80%      { transform: rotate(3deg); }
-}
-@keyframes ember-flutter-right {
-  0%, 100% { transform: rotate(0deg); }
-  45%      { transform: rotate(-6deg); }
-  58%      { transform: rotate(-10deg); }
-  64%      { transform: rotate(-4deg); }
-  70%      { transform: rotate(-9deg); }
-  80%      { transform: rotate(-3deg); }
-}
-@keyframes ember-tail-sway {
-  0%, 100% { transform: rotate(0deg) scale(1); }
-  30%      { transform: rotate(-5deg) scale(1.03, 0.98); }
-  65%      { transform: rotate(4deg) scale(0.98, 1.04); }
-}
-@keyframes ember-glow-pulse {
-  0%, 100% { opacity: 0.75; transform: scale(0.97); }
-  50%      { opacity: 1;    transform: scale(1.03); }
-}
-@keyframes ember-blink {
-  0%, 46%    { opacity: 0; }
-  47%, 48.5% { opacity: 1; }
-  49.5%, 91% { opacity: 0; }
-  92%, 93.5% { opacity: 1; }
-  94.5%      { opacity: 0; }
-  95.5%, 97% { opacity: 1; }
-  98%, 100%  { opacity: 0; }
-}
-
-/* Stage 5: the tail flames flicker brighter and faster */
-.ember[data-stage="5"] .ember-tail { animation: ember-tail-flicker 1.6s ease-in-out infinite; }
-@keyframes ember-tail-flicker {
-  0%, 100% { transform: rotate(0deg) scale(1); }
-  25%      { transform: rotate(-4deg) scale(1.04, 0.97); }
-  50%      { transform: rotate(2deg) scale(0.97, 1.06); }
-  75%      { transform: rotate(-2deg) scale(1.03, 1); }
-}
-
-
-/* ==========================================================================
-   6. Poses. Each one is 1.5 s or less and ends where it started.
+   5. Poses. Each one is a single gentle movement that plays once.
    ========================================================================== */
 
-/* welcome (1.4 s): a little hop and a wave with the right wing */
-.ember[data-pose="welcome"] .ember-pose       { animation: ember-hop-small 1.4s cubic-bezier(0.3, 0.7, 0.4, 1) both; }
-.ember[data-pose="welcome"] .ember-wing-right { animation: ember-wave-right 1.4s ease-in-out both; }
-.ember[data-pose="welcome"] .ember-wing-left  { animation: ember-wing-lift-left 1.4s ease-in-out both; }
+/* welcome: a small lift and one wave of the right wing */
+.ember[data-pose="welcome"] .ember-pose       { animation: ember-lift 800ms var(--ease-out) both; }
+.ember[data-pose="welcome"] .ember-wing-right { animation: ember-wave-right 900ms var(--ease-out) both; }
 
-/* returning (1.5 s): two happy bounces with both wings flapping */
-.ember[data-pose="returning"] .ember-pose       { animation: ember-double-bounce 1.5s ease-in-out both; }
-.ember[data-pose="returning"] .ember-wing-left  { animation: ember-flap-left 0.5s ease-in-out 3 both; }
-.ember[data-pose="returning"] .ember-wing-right { animation: ember-flap-right 0.5s ease-in-out 3 both; }
+/* returning: a small lift */
+.ember[data-pose="returning"] .ember-pose { animation: ember-lift 800ms var(--ease-out) both; }
 
-/* guide (1.2 s): leans toward the lesson and points with a wing */
-.ember[data-pose="guide"] .ember-pose      { animation: ember-lean 1.2s ease-in-out both; }
-.ember[data-pose="guide"] .ember-wing-left { animation: ember-point-left 1.2s ease-in-out both; }
+/* guide: leans toward the lesson */
+.ember[data-pose="guide"] .ember-pose { animation: ember-lean 900ms var(--ease-out) both; }
 
-/* thinking (held): calm face, head tilted (section 3), slower breathing */
-.ember[data-pose="thinking"] .ember-body { animation-duration: 4.6s; }
-.ember[data-pose="thinking"] .ember-head { animation: ember-ponder 4.6s ease-in-out infinite; }
+/* correct: a small lift with one flap */
+.ember[data-pose="correct"] .ember-pose       { animation: ember-lift 700ms var(--ease-out) both; }
+.ember[data-pose="correct"] .ember-wing-left  { animation: ember-flap-left 700ms var(--ease-out) both; }
+.ember[data-pose="correct"] .ember-wing-right { animation: ember-flap-right 700ms var(--ease-out) both; }
 
-/* correct (1.2 s): a happy jump with a squash on landing and quick wing flaps */
-.ember[data-pose="correct"] .ember-pose       { animation: ember-jump 1.2s ease-in-out both; }
-.ember[data-pose="correct"] .ember-wing-left  { animation: ember-flap-left 0.4s ease-in-out 3 both; }
-.ember[data-pose="correct"] .ember-wing-right { animation: ember-flap-right 0.4s ease-in-out 3 both; }
-.ember[data-pose="correct"] .ember-aura::before { animation: ember-glow-flash 1.2s ease-out both; }
+/* retry: one encouraging nod */
+.ember[data-pose="retry"] .ember-head { animation: ember-nod 800ms var(--ease-out) both; }
 
-/* retry (1.2 s): an encouraging nod, wings open like "you've got this" */
-.ember[data-pose="retry"] .ember-head       { animation: ember-nod 1.2s ease-in-out both; }
-.ember[data-pose="retry"] .ember-pose       { animation: ember-lean-in 1.2s ease-in-out both; }
-.ember[data-pose="retry"] .ember-wing-left  { animation: ember-wing-lift-left 1.2s ease-in-out both; }
-.ember[data-pose="retry"] .ember-wing-right { animation: ember-wing-lift-right 1.2s ease-in-out both; }
+/* lessonComplete and badgeEarned: a lift with both wings raised once */
+.ember[data-pose="lessonComplete"] .ember-pose,
+.ember[data-pose="badgeEarned"] .ember-pose       { animation: ember-lift 900ms var(--ease-out) both; }
+.ember[data-pose="lessonComplete"] .ember-wing-left,
+.ember[data-pose="badgeEarned"] .ember-wing-left  { animation: ember-flap-left 900ms var(--ease-out) both; }
+.ember[data-pose="lessonComplete"] .ember-wing-right,
+.ember[data-pose="badgeEarned"] .ember-wing-right { animation: ember-flap-right 900ms var(--ease-out) both; }
+.ember[data-pose="badgeEarned"] .ember-tail       { animation: ember-tail-lift 900ms var(--ease-out) both; }
 
-/* lessonComplete (1.4 s): a double hop with wide flaps and a warm flash */
-.ember[data-pose="lessonComplete"] .ember-pose       { animation: ember-double-hop 1.4s ease-in-out both; }
-.ember[data-pose="lessonComplete"] .ember-wing-left  { animation: ember-flap-wide-left 0.35s ease-in-out 4 both; }
-.ember[data-pose="lessonComplete"] .ember-wing-right { animation: ember-flap-wide-right 0.35s ease-in-out 4 both; }
-.ember[data-pose="lessonComplete"] .ember-tail       { animation: ember-tail-flare 1.4s ease-in-out both; }
-.ember[data-pose="lessonComplete"] .ember-aura::before { animation: ember-glow-flash 1.4s ease-out both; }
+/* evolve: settles into its new size with its wings opening once */
+.ember[data-pose="evolve"] .ember-pose       { animation: ember-grow 900ms var(--ease-out) both; }
+.ember[data-pose="evolve"] .ember-wing-left  { animation: ember-flap-left 900ms var(--ease-out) both; }
+.ember[data-pose="evolve"] .ember-wing-right { animation: ember-flap-right 900ms var(--ease-out) both; }
 
-/* badgeEarned (1.5 s): rises and hovers on fast wingbeats, then lands */
-.ember[data-pose="badgeEarned"] .ember-pose       { animation: ember-hover 1.5s ease-in-out both; }
-.ember[data-pose="badgeEarned"] .ember-wing-left  { animation: ember-flap-wide-left 0.25s ease-in-out 6 both; }
-.ember[data-pose="badgeEarned"] .ember-wing-right { animation: ember-flap-wide-right 0.25s ease-in-out 6 both; }
-.ember[data-pose="badgeEarned"] .ember-tail       { animation: ember-tail-flare 1.5s ease-in-out both; }
-.ember[data-pose="badgeEarned"] .ember-aura::before { animation: ember-glow-burst 1.5s ease-out both; }
-
-/* evolve (1.5 s): amazed, crouches, bursts bigger with wings spread, settles */
-.ember[data-pose="evolve"] .ember-pose       { animation: ember-evolve 1.5s cubic-bezier(0.3, 0.6, 0.3, 1) both; }
-.ember[data-pose="evolve"] .ember-wing-left  { animation: ember-spread-left 1.5s ease-in-out both; }
-.ember[data-pose="evolve"] .ember-wing-right { animation: ember-spread-right 1.5s ease-in-out both; }
-.ember[data-pose="evolve"] .ember-tail       { animation: ember-tail-flare 1.5s ease-in-out both; }
-.ember[data-pose="evolve"] .ember-aura::before { animation: ember-glow-burst 1.5s ease-out both; }
-
-/* resting (held): sleepy face, sinks down a little, slow breathing */
-.ember[data-pose="resting"] .ember-pose { animation: ember-settle 1.2s ease-in-out both; }
-.ember[data-pose="resting"] .ember-body { animation-duration: 5s; }
-.ember[data-pose="resting"] .ember-head { animation: ember-doze 5s ease-in-out infinite; }
-.ember[data-pose="resting"] .ember-wing { animation: none; }
-.ember[data-pose="resting"] .ember-aura::before { animation-duration: 5s; }
-
-@keyframes ember-hop-small {
-  0%, 100% { transform: translateY(0) scale(1, 1); }
-  14%      { transform: translateY(1.5%) scale(1.05, 0.94); }
-  34%      { transform: translateY(-9%) scale(0.97, 1.04); }
-  54%      { transform: translateY(0) scale(1.04, 0.96); }
-  68%      { transform: translateY(-1.5%) scale(1, 1); }
-}
-@keyframes ember-double-bounce {
-  0%, 100% { transform: translateY(0) scale(1, 1); }
-  12%      { transform: translateY(1%) scale(1.05, 0.95); }
-  28%      { transform: translateY(-7%) scale(0.97, 1.04) rotate(-3deg); }
-  44%      { transform: translateY(0) scale(1.05, 0.95); }
-  60%      { transform: translateY(-7%) scale(0.97, 1.04) rotate(3deg); }
-  76%      { transform: translateY(0) scale(1.04, 0.96); }
-  88%      { transform: translateY(-1%) scale(1, 1); }
+@keyframes ember-lift {
+  0%, 100% { transform: translateY(0); }
+  40%      { transform: translateY(-5%); }
 }
 @keyframes ember-lean {
-  0%, 100% { transform: rotate(0deg) translateX(0); }
-  30%, 70% { transform: rotate(-6deg) translateX(-3%); }
-}
-@keyframes ember-lean-in {
-  0%, 100% { transform: rotate(0deg) translateY(0); }
-  30%, 70% { transform: rotate(3deg) translateY(1%); }
-}
-@keyframes ember-jump {
-  0%, 100% { transform: translateY(0) scale(1, 1); }
-  12%      { transform: translateY(2%) scale(1.08, 0.9); }
-  36%      { transform: translateY(-15%) scale(0.95, 1.07); }
-  52%      { transform: translateY(-16%) scale(1, 1); }
-  70%      { transform: translateY(0) scale(1.08, 0.92); }
-  84%      { transform: translateY(-2%) scale(0.99, 1.02); }
-}
-@keyframes ember-double-hop {
-  0%, 100% { transform: translateY(0) scale(1, 1); }
-  10%      { transform: translateY(1.5%) scale(1.07, 0.92); }
-  26%      { transform: translateY(-12%) scale(0.96, 1.05); }
-  42%      { transform: translateY(0) scale(1.07, 0.93); }
-  60%      { transform: translateY(-14%) scale(0.96, 1.05) rotate(-4deg); }
-  78%      { transform: translateY(0) scale(1.06, 0.94); }
-  90%      { transform: translateY(-1.5%) scale(1, 1); }
-}
-@keyframes ember-hover {
-  0%, 100% { transform: translateY(0) scale(1, 1); }
-  10%      { transform: translateY(1.5%) scale(1.06, 0.93); }
-  30%      { transform: translateY(-14%) scale(0.98, 1.03); }
-  45%      { transform: translateY(-11%); }
-  60%      { transform: translateY(-14%); }
-  75%      { transform: translateY(-11%); }
-  90%      { transform: translateY(0) scale(1.05, 0.95); }
-}
-@keyframes ember-evolve {
-  0%, 100% { transform: translateY(0) scale(1); }
-  18%      { transform: translateY(2%) scale(1.06, 0.88); }
-  42%      { transform: translateY(-10%) scale(1.14); }
-  62%      { transform: translateY(-8%) scale(1.1); }
-  84%      { transform: translateY(0) scale(0.98, 1.02); }
-}
-@keyframes ember-settle {
-  0%   { transform: translateY(0) scale(1, 1); }
-  45%  { transform: translateY(2.5%) scale(1.03, 0.96); }
-  100% { transform: translateY(2%) scale(1.02, 0.98); }
-}
-@keyframes ember-ponder {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  50%      { transform: translateY(-1%) rotate(-2.5deg); }
-}
-@keyframes ember-doze {
-  0%, 100% { transform: translateY(1%) rotate(2deg); }
-  50%      { transform: translateY(2.5%) rotate(3.5deg); }
+  0%, 100% { transform: rotate(0deg); }
+  40%, 70% { transform: rotate(-5deg); }
 }
 @keyframes ember-nod {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  20%      { transform: translateY(2.5%) rotate(4deg); }
-  40%      { transform: translateY(-0.5%) rotate(-1deg); }
-  60%      { transform: translateY(2.5%) rotate(4deg); }
-  80%      { transform: translateY(0) rotate(0deg); }
+  0%, 100% { transform: rotate(0deg); }
+  40%      { transform: translateY(2%) rotate(4deg); }
 }
-/* Wings: positive turns lift the left wing out; negative turns lift the right */
+@keyframes ember-grow {
+  from { opacity: 0.4; transform: scale(0.92); }
+  to   { opacity: 1;   transform: scale(1); }
+}
+/* Wings: positive turns lift the left wing out; negative turns lift the right.
+   css/quiz.css uses ember-flap-left and ember-flap-right too. */
 @keyframes ember-flap-left {
   0%, 100% { transform: rotate(0deg); }
-  50%      { transform: rotate(32deg); }
+  40%      { transform: rotate(24deg); }
 }
 @keyframes ember-flap-right {
   0%, 100% { transform: rotate(0deg); }
-  50%      { transform: rotate(-32deg); }
-}
-@keyframes ember-flap-wide-left {
-  0%, 100% { transform: rotate(-4deg); }
-  45%      { transform: rotate(48deg); }
-}
-@keyframes ember-flap-wide-right {
-  0%, 100% { transform: rotate(4deg); }
-  45%      { transform: rotate(-48deg); }
+  40%      { transform: rotate(-24deg); }
 }
 @keyframes ember-wave-right {
   0%, 100% { transform: rotate(0deg); }
-  18%      { transform: rotate(-62deg); }
-  34%      { transform: rotate(-40deg); }
-  50%      { transform: rotate(-64deg); }
-  66%      { transform: rotate(-40deg); }
-  82%      { transform: rotate(-50deg); }
+  35%      { transform: rotate(-44deg); }
+  65%      { transform: rotate(-30deg); }
 }
-@keyframes ember-wing-lift-left {
+@keyframes ember-tail-lift {
   0%, 100% { transform: rotate(0deg); }
-  35%, 70% { transform: rotate(16deg); }
-}
-@keyframes ember-wing-lift-right {
-  0%, 100% { transform: rotate(0deg); }
-  35%, 70% { transform: rotate(-16deg); }
-}
-@keyframes ember-point-left {
-  0%, 100% { transform: rotate(0deg); }
-  30%, 75% { transform: rotate(42deg); }
-}
-@keyframes ember-spread-left {
-  0%, 100% { transform: rotate(0deg); }
-  18%      { transform: rotate(-8deg); }
-  42%, 70% { transform: rotate(55deg); }
-}
-@keyframes ember-spread-right {
-  0%, 100% { transform: rotate(0deg); }
-  18%      { transform: rotate(8deg); }
-  42%, 70% { transform: rotate(-55deg); }
-}
-@keyframes ember-tail-flare {
-  0%, 100% { transform: rotate(0deg) scale(1); }
-  35%      { transform: rotate(-8deg) scale(1.2); }
-  65%      { transform: rotate(5deg) scale(1.12); }
-}
-@keyframes ember-glow-flash {
-  0%, 100% { opacity: 0.8; transform: scale(1); }
-  35%      { opacity: 1;   transform: scale(1.2); }
-}
-@keyframes ember-glow-burst {
-  0%, 100% { opacity: 0.8; transform: scale(1); }
-  40%      { opacity: 1;   transform: scale(1.45); }
-  70%      { opacity: 1;   transform: scale(1.3); }
+  40%      { transform: rotate(-6deg); }
 }
 
 
 /* ==========================================================================
-   7. Press reactions (data-react, set for about a second by js/ember-art.js).
+   6. Press reactions (data-react, set for under a second by js/ember-art.js).
       They move the ember-react box and the wing pictures, so they mix with
       whatever pose is playing.
    ========================================================================== */
 
-/* happy: a bouncy jump and a big wing flap */
-.ember[data-react="happy"] .ember-react { animation: ember-react-bounce 1s ease-in-out both; }
-.ember[data-react="happy"] .ember-wing-left .ember-part  { animation: ember-flap-wide-left 0.33s ease-in-out 3 both; }
-.ember[data-react="happy"] .ember-wing-right .ember-part { animation: ember-flap-wide-right 0.33s ease-in-out 3 both; }
+/* happy: a small lift with both wings raised once */
+.ember[data-react="happy"] .ember-react { animation: ember-lift 700ms var(--ease-out) both; }
+.ember[data-react="happy"] .ember-wing-left .ember-part  { animation: ember-flap-left 700ms var(--ease-out) both; }
+.ember[data-react="happy"] .ember-wing-right .ember-part { animation: ember-flap-right 700ms var(--ease-out) both; }
 
-/* amazed: jumps back in surprise, wings flare (js/fx.js adds the sparkles) */
-.ember[data-react="amazed"] .ember-react { animation: ember-react-startle 1s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
-.ember[data-react="amazed"] .ember-wing-left .ember-part  { animation: ember-spread-left 1s ease-out both; }
-.ember[data-react="amazed"] .ember-wing-right .ember-part { animation: ember-spread-right 1s ease-out both; }
+/* amazed: leans back a little in surprise */
+.ember[data-react="amazed"] .ember-react { animation: ember-startle 700ms var(--ease-out) both; }
 
-/* spin: hops and turns all the way around, then looks back at you */
-.ember[data-react="spin"] .ember-react { animation: ember-react-spin 1s cubic-bezier(0.45, 0, 0.25, 1) both; }
-.ember[data-react="spin"] .ember-wing-left .ember-part  { animation: ember-flap-left 0.5s ease-in-out 2 both; }
-.ember[data-react="spin"] .ember-wing-right .ember-part { animation: ember-flap-right 0.5s ease-in-out 2 both; }
+/* wave: one wave of the right wing */
+.ember[data-react="wave"] .ember-wing-right .ember-part { animation: ember-wave-right 900ms var(--ease-out) both; }
 
-/* wave: leans in and waves the right wing, eyes on you */
-.ember[data-react="wave"] .ember-react { animation: ember-react-lean 1.1s ease-in-out both; }
-.ember[data-react="wave"] .ember-wing-right .ember-part { animation: ember-wave-right 1.1s ease-in-out both; }
-
-@keyframes ember-react-bounce {
-  0%, 100% { transform: translateY(0) scale(1, 1); }
-  12%      { transform: translateY(2%) scale(1.1, 0.88); }
-  34%      { transform: translateY(-16%) scale(0.94, 1.08); }
-  56%      { transform: translateY(0) scale(1.1, 0.9); }
-  72%      { transform: translateY(-5%) scale(0.98, 1.03); }
-  86%      { transform: translateY(0) scale(1.03, 0.97); }
-}
-@keyframes ember-react-startle {
-  0%, 100% { transform: translateY(0) scale(1) rotate(0deg); }
-  16%      { transform: translateY(-10%) scale(1.1) rotate(4deg); }
-  40%      { transform: translateY(-6%) scale(1.06) rotate(-2deg); }
-  70%      { transform: translateY(0) scale(0.98, 1.02) rotate(0deg); }
-}
-@keyframes ember-react-spin {
-  0%   { transform: perspective(600px) translateY(0) rotateY(0deg) scale(1, 1); }
-  16%  { transform: perspective(600px) translateY(2%) rotateY(0deg) scale(1.08, 0.9); }
-  56%  { transform: perspective(600px) translateY(-18%) rotateY(300deg) scale(0.96, 1.05); }
-  76%  { transform: perspective(600px) translateY(0) rotateY(360deg) scale(1.07, 0.93); }
-  90%  { transform: perspective(600px) translateY(-2%) rotateY(360deg) scale(1, 1); }
-  100% { transform: perspective(600px) translateY(0) rotateY(360deg) scale(1, 1); }
-}
-@keyframes ember-react-lean {
-  0%, 100% { transform: rotate(0deg) translateX(0); }
-  20%, 80% { transform: rotate(5deg) translateX(2%); }
+@keyframes ember-startle {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  35%      { transform: translateY(-3%) rotate(3deg); }
 }
 
 
 /* ==========================================================================
-   8. Small Embers (header, progress display, lesson bar) skip the glow,
-      which would look like a smudge at that size
+   6b. Playing with Ember (js/ember-art.js, "Playing with Ember").
+       Drag moves the ember-art box with translate and rotate (set by the script),
+       so it never fights the pose and reaction animations on the boxes inside.
    ========================================================================== */
-.ember.brand-mark .ember-aura,
-.ember.hud-ember .ember-aura,
-.ember.lesson-rider .ember-aura {
-  display: none;
+.ember[data-interactive="true"] { touch-action: none; }
+.ember .ember-fx { position: absolute; inset: 0; z-index: 3; pointer-events: none; line-height: 1.3; }
+
+/* Picked up: he lifts off the page, looks amazed and flaps */
+.ember[data-carried="true"] { z-index: 20; cursor: grabbing; }
+.ember[data-carried="true"] .ember-art { filter: drop-shadow(0 18px 16px var(--c-17110f-a16)); }
+.ember[data-carried="true"] .ember-react { scale: 1.06; }
+.ember[data-carried="true"] .ember-mood { opacity: 0; }
+.ember[data-carried="true"] .ember-mood.ember-mood-amazed { opacity: 1; }
+.ember[data-carried="true"] .ember-wing-left .ember-part  { animation: ember-flap-left 420ms ease-in-out infinite; }
+.ember[data-carried="true"] .ember-wing-right .ember-part { animation: ember-flap-right 420ms ease-in-out infinite; }
+
+/* A blink: the eyes close for a moment */
+.ember .ember-eye { transition: translate var(--duration-quick) var(--ease-out), scale 70ms ease-out; }
+.ember[data-blink="true"] .ember-eye { scale: 1 0.12; }
+
+/* Dozing: the sleepy face, a small droop and two soft z's */
+.ember[data-dozing="true"]:not([data-react]) .ember-mood { opacity: 0; }
+.ember[data-dozing="true"]:not([data-react]) .ember-mood.ember-mood-sleepy { opacity: 1; }
+.ember[data-dozing="true"] .ember-pose { translate: 0 2%; }
+.ember[data-dozing="true"] .ember-fx::before {
+  content: "z  z";
+  position: absolute;
+  top: 4%;
+  right: 4%;
+  color: var(--ink-muted);
+  font-size: var(--text-small);
+  font-weight: 600;
+  white-space: pre;
+  animation: ember-doze 2.4s ease-in-out infinite;
+}
+
+/* Petted: the happy face and a soft squish */
+.ember[data-react="petted"] .ember-mood.ember-mood-happy { opacity: 1; }
+.ember[data-react="petted"] .ember-react { animation: ember-squish 800ms var(--ease-out) both; }
+
+/* Hop: a jump with a squash on landing */
+.ember[data-react="hop"] .ember-mood.ember-mood-happy { opacity: 1; }
+.ember[data-react="hop"] .ember-react { animation: ember-hop 700ms var(--ease-out) both; }
+.ember[data-react="hop"] .ember-wing-left .ember-part  { animation: ember-flap-left 700ms var(--ease-out) both; }
+.ember[data-react="hop"] .ember-wing-right .ember-part { animation: ember-flap-right 700ms var(--ease-out) both; }
+
+/* Sparks and hearts fly out from his middle */
+.ember .ember-spark,
+.ember .ember-heart {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  opacity: 0;
+  animation: ember-fly 900ms cubic-bezier(0.2, 0.8, 0.3, 1) var(--fx-delay, 0ms) forwards;
+}
+.ember .ember-spark { width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: var(--gold); }
+.ember .ember-spark:nth-child(even) { width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; background: var(--orange); }
+.ember .ember-heart { margin: -9px 0 0 -9px; color: var(--orange); animation-name: ember-float; animation-duration: 1300ms; }
+.ember .ember-heart-icon { display: block; width: 18px; height: 18px; fill: currentColor; }
+
+/* His line: a speech bubble above his head. It springs out of the point just over his
+   head with a little tilt, the words arrive one after another (js/ember-art.js wraps each
+   word), and it shrinks back into that point when he's done. A warm ring, from his gold to
+   his orange, makes it his voice rather than a system message. */
+.ember .ember-say {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  width: max-content;
+  max-width: 16rem;
+  padding: 0.75rem var(--space-2);
+  border: 1.5px solid transparent;
+  border-radius: 1.25rem;
+  background:
+    linear-gradient(var(--raised), var(--raised)) padding-box,
+    linear-gradient(135deg, var(--gold), var(--orange)) border-box;
+  color: var(--ink);
+  box-shadow: 0 16px 32px -16px var(--c-17110f-a30), 0 2px 6px -2px var(--c-17110f-a08);
+  font-size: var(--text-ui);
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.005em;
+  text-align: center;
+  white-space: normal;
+  translate: -50% 0;
+  transform-origin: 50% calc(100% + 12px);
+  animation:
+    ember-say-in 560ms cubic-bezier(0.34, 1.56, 0.64, 1) both,
+    ember-say-out 260ms var(--ease-out) 2140ms forwards;
+}
+/* The tail: a small turned square of the same paper, its two lower edges in the ring's colour */
+.ember .ember-say::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  margin: calc(var(--space-1) * -1) 0 0 calc(var(--space-1) * -1);
+  border-right: 1.5px solid color-mix(in srgb, var(--gold) 45%, var(--orange));
+  border-bottom: 1.5px solid color-mix(in srgb, var(--gold) 45%, var(--orange));
+  border-bottom-right-radius: 4px;
+  background: var(--raised);
+  transform: rotate(45deg);
+}
+.ember .ember-say-word { display: inline-block; animation: ember-say-word 380ms var(--ease-out) calc(160ms + var(--word, 0) * 55ms) backwards; }
+
+@keyframes ember-hop {
+  0%   { transform: none; }
+  18%  { transform: scale(1.06, 0.9); }
+  45%  { transform: translateY(-16%) scale(0.96, 1.05); }
+  75%  { transform: scale(1.05, 0.93); }
+  100% { transform: none; }
+}
+@keyframes ember-squish {
+  0%, 100% { transform: none; }
+  35% { transform: scale(1.07, 0.92); }
+  65% { transform: scale(0.97, 1.03); }
+}
+@keyframes ember-fly {
+  0%   { opacity: 1; transform: rotate(var(--fx-turn)) translateY(0) scale(1); }
+  100% { opacity: 0; transform: rotate(var(--fx-turn)) translateY(-70px) scale(0.3); }
+}
+@keyframes ember-float {
+  0%   { opacity: 0; transform: translate(0, 0) rotate(0deg) scale(0.6); }
+  20%  { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--fx-x, 0px), -90px) rotate(var(--fx-tilt, 0deg)) scale(1.1); }
+}
+@keyframes ember-say-in {
+  0%   { opacity: 0; transform: translateY(8px) scale(0.4) rotate(-6deg); }
+  60%  { opacity: 1; transform: translateY(-2px) scale(1.04) rotate(1.5deg); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes ember-say-out {
+  to { opacity: 0; transform: translateY(4px) scale(0.86); }
+}
+@keyframes ember-say-word {
+  from { opacity: 0; transform: translateY(5px); }
+}
+@keyframes ember-doze {
+  0%, 100% { opacity: 0.25; transform: translateY(0); }
+  50% { opacity: 0.9; transform: translateY(-4px); }
 }
 
 
 /* ==========================================================================
-   9. Reduced motion: no movement at all. Poses still show as mood faces.
+   7. Reduced motion: no movement at all. Poses still show as mood faces.
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
   .ember,
-  .ember *,
-  .ember *::before {
+  .ember * {
     animation: none !important;
     transition: none !important;
   }
@@ -544,8 +430,7 @@
   }
 }
 html[data-motion="off"] .ember,
-html[data-motion="off"] .ember *,
-html[data-motion="off"] .ember *::before {
+html[data-motion="off"] .ember * {
   animation: none !important;
   transition: none !important;
 }

@@ -31,7 +31,7 @@ A lesson is a short stack of cards with one idea per screen. It borrows three pr
 | 5 | **Explain 2** | Same shape as Explain 1 | 1 tap |
 | 6 | **Takeaways** | Three bullets, plus a Myth vs. Fact card that flips | Flip |
 | 7 | **Use it today** | One thing to try in your next class; an optional reflection that is not saved unless the student turns saving on | Optional |
-| 8 | **Finish** | The lesson's 1 to 3 sources, then Complete Lesson | 1 tap |
+| 8 | **Finish** | Complete Lesson. Under the next step, one quiet line, "Sources for this lesson (4)", opens the References page showing only this lesson's sources in APA, with Show all sources to see the rest. (The full sources card at the end of the lesson was replaced by this link at the team's request on 30 Nov 2026; the unit's Overview lists the sources too.) | 1 tap |
 
 The lesson-complete screen follows card 8.
 

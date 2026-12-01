@@ -1,783 +1,1218 @@
-/* home.css: the landing page (home.html). One theme from top to bottom: Ember's fire.
-   Six scenes, each with one thing that moves: the fire stage (sparks and a prompt card
-   that types), the pinned lesson walkthrough, the layers a message falls through, four
-   skills to try, Ember growing as you scroll, and a wordmark rising out of the fire.
-   Light sections stay plain ivory and white; highlights get a gold ring, not a wash. */
+/* Hallmark · v2.3.0 · page: home (home.html) · modern-minimal in one painted world: the dusk paint behind the hero, the four-skills scene and the closing, soft painted bands between them; a big live Ember anchors the hero, the demo and the closing, and a still one sits in the tall start card; paper cards and windows float on the paint; one giant soft numeral behind the skills; one accent, no ledges, only Ember's blink repeats */
+/* home.css: the home page (home.html). One light theme, painted from top to bottom.
+   Seven parts, each with one idea: the hero (Ember beside the promise, the live demo in a
+   floating window), what happens when you press send (the layer stack, styled in
+   layers.css), the four skills, five ways in, the path, and a last invitation.
+   Every section uses the same frame: one container, a large h2 with one lead line, then
+   the content. Headings are left-aligned. The accent marks only the picked or current
+   item and links. Ember always has a space of its own, or stands in front of a card's
+   empty edge, so it never covers a control or text. Owner: Member B. */
 
-/* The walkthrough's soft spotlight moves smoothly because these are typed properties */
-@property --spot-x { syntax: "<length>"; inherits: true; initial-value: 400px; }
-@property --spot-y { syntax: "<length>"; inherits: true; initial-value: 300px; }
-@property --spot-w { syntax: "<length>"; inherits: true; initial-value: 2000px; }
-@property --spot-h { syntax: "<length>"; inherits: true; initial-value: 2000px; }
-
-.on-stage { color: var(--on-stage); }
-.on-stage p { color: var(--on-stage-muted); }
-.on-stage :focus-visible { outline-color: var(--pale-gold); box-shadow: 0 0 0 5px rgb(20 12 10 / 0.8); }
-
-/* The canvas of sparks behind the hero and the closing scene */
-.spark-field { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+/* The page's own tokens */
+:root {
+  --home-gap: calc(var(--space-5) + var(--space-4));   /* 80 px between sections on computers */
+  --hero-paint-cut: 15rem;                        /* how far above the window's bottom the hero paint ends */
+  --hero-ember: clamp(15rem, 30vw, 23.75rem);     /* the hero Ember: 380 px on a laptop */
+  --demo-ember: 7.5rem;                           /* the Ember at the demo window's edge: 120 px */
+  --closing-ember: 16rem;                         /* the Ember in front of the closing card: 256 px */
+  --home-contact: rgb(28 25 23 / 0.16);           /* the soft shadow under Ember's feet */
+  --home-hero-size: clamp(2.5rem, 3.6vw + 0.9rem, 4.25rem);   /* each half of the split headline */
+  --home-cloud: rgb(255 254 252 / 0.85);          /* the soft white of a cloud */
+  --home-mist: rgb(255 254 252 / 0.9);            /* the mist that drifts past Ember */
+  --home-horizon: rgb(255 250 242 / 0.92);        /* the horizon's bright edge of evening light */
+  --home-horizon-fill: rgb(255 246 234 / 0.5);    /* the pale light just under it, fading to clear */
+  --home-horizon-rim: rgb(255 253 248 / 0.95);    /* the crisp rim along the curve */
+  --home-horizon-glow: rgb(255 196 140 / 0.55);   /* the warm glow rising above the curve */
+  --home-aura-1: rgb(242 196 126 / 0.9);          /* Ember's aura: sand gold, */
+  --home-aura-2: rgb(236 150 110 / 0.75);         /* peach, */
+  --home-aura-3: rgb(217 120 96 / 0.6);           /* a little burnt rose */
+  --home-aura-4: rgb(250 226 190 / 0.85);         /* and warm cream */
+  --home-bar: rgb(250 246 240 / 0.6);             /* the demo window's frosted top bar */
+  --home-badge-ring: rgb(156 74 36 / 0.14);       /* the edge of the lesson badge */
+  --home-track: rgb(28 25 23 / 0.05);             /* the step tracker's sunken track */
+  --home-step-shadow: rgb(120 70 40 / 0.35);      /* the lift under the current step */
+  --unit-lift: rgb(120 70 40 / 0.35);             /* the soft shadow under a unit tile */
+  --home-numeral: rgb(255 255 255 / 0.42);        /* the giant numeral behind the skills: frosted white on the sky */
+  --unit-tone-1: #8E3B24;                         /* the seven unit tiles, warm from ember to cocoa; */
+  --unit-tone-2: #B3542F;                         /* white numbers on each are at least 4.9:1 */
+  --unit-tone-3: #A0592E;
+  --unit-tone-4: #8A5536;
+  --unit-tone-5: #94583C;
+  --unit-tone-6: #8A5640;
+  --unit-tone-7: #6E4636;
+  --unit-tile-light: rgb(255 255 255 / 0.28);    /* the light along a tile's top edge */
+  --unit-trail: var(--control-line);              /* the line joining one unit marker to the next */
+  --home-tick: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='6.5 6.9 11 11' fill='none' stroke='%232E6A4F' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='m8.5 12.513 2.341 2.338A15 15 0 0 1 15.4 9.915l.101-.069'/></svg>");
+}
+@media (max-width: 899px) {
+  :root { --hero-ember: 13.75rem; }               /* 220 px on tablets */
+}
+@media (max-width: 639px) {
+  :root {
+    --home-gap: calc(var(--space-5) + var(--space-1));   /* 56 px on phones */
+    --hero-paint-cut: 22rem;
+    --hero-ember: 12.5rem;
+    --demo-ember: 4.5rem;
+    --closing-ember: 10rem;
+  }
+}
 
 /* ==========================================================================
-   1. The fire stage
+   Shared frame: one container, one head pattern, and the painted band
+   ========================================================================== */
+.home-section { padding-top: var(--home-gap); }
+.home-inner,
+.hero-demo {
+  width: 100%;
+  max-width: var(--page-width);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.home-head { max-width: 52rem; margin-bottom: var(--space-4); }
+.home-head h2 { margin-bottom: var(--space-1); font-size: var(--text-h1); line-height: 1.08; letter-spacing: -0.03em; text-wrap: balance; }
+.home-lead { margin: 0; color: var(--ink-on-sky); font-size: var(--text-lead); line-height: 1.5; }
+
+/* Sections carry no paint of their own: the page's cloudy sky (css/styles.css) runs behind
+   the whole page, and the content floats over it on glass. */
+.home-band { background: none; }
+
+/* ==========================================================================
+   1. The hero, after the "floating object in the sky" scene the team liked: a dusk sky
+      with soft clouds at three depths, the glowing curve of the horizon, and the headline split around
+      Ember in the middle. A warm aura turns slowly behind him (his living glow), and a
+      thin mist drifts past in front of him now and then. Moving the pointer shifts every
+      layer a little by its depth, smoothed by a spring (js/home.js), so the scene has
+      real depth. With reduced motion it is one still picture.
    ========================================================================== */
 .hero {
+  --px: 0;                                        /* the pointer, -1 to 1 across the hero (js/home.js) */
+  --py: 0;
   position: relative;
   isolation: isolate;
   overflow: clip;
-  margin-top: calc(var(--header-height) * -1);   /* the stage runs up under the floating header */
-  padding-top: var(--header-height);
-  background:
-    radial-gradient(56rem 38rem at 74% 42%, rgb(227 97 42 / 0.3), transparent 62%),
-    radial-gradient(46rem 26rem at 6% 104%, rgb(201 48 38 / 0.28), transparent 70%),
-    linear-gradient(180deg, #1C0F0B 0%, var(--stage) 42%, var(--stage-burgundy) 100%);
-  color: var(--on-stage);
+  margin-top: calc(-1 * var(--header-height));
+  padding-top: calc(var(--header-height) + var(--space-4));
+  background: none;
 }
-.hero-glow {
+
+/* The sky layer: clouds and the horizon sit behind everything */
+.hero-sky { position: absolute; inset: 0 0 var(--hero-paint-cut); z-index: -1; pointer-events: none; }
+.sky-cloud {
+  --depth: 1;
   position: absolute;
-  right: 4%;
-  top: 14%;
-  z-index: -1;
-  width: min(44rem, 70vw);
-  aspect-ratio: 1;
+  height: 7rem;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(255 190 100 / 0.3), rgb(227 97 42 / 0.12) 55%, transparent);
-  pointer-events: none;
+  background: radial-gradient(closest-side, var(--home-cloud), transparent);
+  filter: blur(14px);
+  translate: calc(var(--px) * var(--depth) * -18px) calc(var(--py) * var(--depth) * -8px + var(--sy, 0) * var(--depth) * -90px);
 }
-.hero-inner {
+.sky-cloud-far { --depth: 0.4; opacity: 0.7; }
+.sky-cloud-mid { --depth: 1; opacity: 0.85; }
+.sky-cloud-near { --depth: 1.8; }
+.sky-cloud-1 { top: 10%; left: -6%; width: 34rem; }
+.sky-cloud-2 { top: 4%; left: 56%; width: 28rem; height: 5rem; }
+.sky-cloud-3 { top: 30%; left: 70%; width: 26rem; }
+.sky-cloud-4 { top: 46%; left: 4%; width: 30rem; height: 6rem; }
+.sky-cloud-5 { top: 62%; left: 38%; width: 38rem; height: 8rem; opacity: 0.6; }
+/* The horizon: the curve of the world at golden hour, rising behind Ember's feet. A huge arc
+   with a crisp rim of evening light, a warm glow above it, and a pale light under the rim
+   that fades to clear, so the sky shows through and the curve never ends in an edge. */
+.sky-horizon {
+  position: absolute;
+  left: -30%;
+  right: -30%;
+  top: 58%;
+  height: 120vw;
+  border-radius: 50%;
+  background: linear-gradient(to bottom, var(--home-horizon) 0, var(--home-horizon-fill) 5%, transparent 18%);
+  box-shadow: inset 0 2px 0 var(--home-horizon-rim), 0 -22px 70px -20px var(--home-horizon-glow);
+  translate: calc(var(--px) * -6px) 0;
+}
+
+/* The scene: the two halves of the headline with Ember standing between them */
+.hero-scene {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  grid-template-columns: minmax(0, 1fr) var(--hero-ember) minmax(0, 1fr);
   align-items: center;
-  gap: clamp(1.5rem, 4vw, 4rem);
-  max-width: var(--page-width);
-  min-height: calc(100vh - var(--header-height));
-  min-height: calc(100svh - var(--header-height));
-  margin: 0 auto;
-  padding: clamp(1.5rem, 3vw, 3rem) var(--gutter) clamp(3.5rem, 7vw, 6rem);
+  width: 100%;
+  max-width: calc(var(--page-width) + 6rem);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
 }
-.hero-copy { display: grid; justify-items: start; }
-.hero-title {
+.hero-title {                                   /* spans the scene; its two lines sit in the outer columns */
+  grid-column: 1 / -1;
+  grid-row: 1;
   display: grid;
+  grid-template-columns: subgrid;
+  align-items: center;
   margin: 0;
-  color: var(--on-stage);
-  font-size: clamp(2.7rem, 4.7vw + 0.2rem, 5.2rem);
-  font-weight: 800;
-  letter-spacing: -0.04em;
-  line-height: 0.98;
+}
+.hero-line {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--home-hero-size);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
   text-wrap: balance;
 }
-.hero-line { display: block; }
-.hero-support { max-width: 32rem; margin: 1.2rem 0 0; font-size: clamp(1.08rem, 0.5vw + 1rem, 1.25rem); line-height: 1.5; }
+.hero-line-left { grid-column: 1; grid-row: 1; justify-self: end; text-align: right; }
+.hero-line-right { grid-column: 3; grid-row: 1; justify-self: start; text-align: left; }
+.hero-line-quiet { color: var(--ink-on-sky); }   /* a whole second sentence, in the sky's deep navy */
 
-/* The prompt card: dark glass that types real questions until you type your own */
-.ask-card {
-  display: grid;
-  gap: 0.35rem;
-  width: min(100%, 36rem);
-  margin-top: 1.6rem;
-  padding: 1.05rem 1.05rem 0.9rem 1.3rem;
-  border-radius: 26px;
-  background: rgb(255 248 240 / 0.06);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  box-shadow: inset 0 0 0 1px rgb(255 240 225 / 0.14), inset 0 1px 0 rgb(255 255 255 / 0.1), 0 30px 60px -30px rgb(0 0 0 / 0.75);
-}
-.ask-card:focus-within { outline: 2px solid var(--pale-gold); outline-offset: 3px; }
-.ask-label { color: var(--on-stage-muted); font-size: 0.88rem; font-weight: 650; }
-.ask-input {
-  width: 100%;
-  min-height: 2.7rem;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--on-stage);
-  caret-color: var(--gold);
-  font: inherit;
-  font-family: var(--font-display);
-  font-size: 1.22rem;
-  font-weight: 500;
-  line-height: 1.4;
-  resize: none;
-}
-.ask-input:focus-visible { outline: none; box-shadow: none; }
-.ask-input::placeholder { color: rgb(223 195 175 / 0.78); }
-.ask-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-.on-stage .ask-note { margin: 0; color: rgb(223 195 175 / 0.9); font-size: 0.8rem; line-height: 1.35; }
-.ask-send {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border: 0;
-  border-radius: 50%;
-  background: linear-gradient(180deg, #FFE9B5 0%, #F2C25C 45%, #E09A2C 100%);
-  color: var(--ink);
-  box-shadow: inset 0 0 0 1px rgb(150 90 20 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.7), 0 10px 22px -10px rgb(236 176 62 / 0.8);
-  cursor: pointer;
-  transition: transform 100ms cubic-bezier(0.25, 1, 0.5, 1), filter 200ms;
-}
-.ask-send:hover { filter: brightness(1.06); transform: translateY(-1px); }
-.ask-send:active { transform: scale(0.94); }
-/* Ember's reply. Its space is always kept, so a reply never pushes the page down. */
-.ask-reply {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: start;
-  gap: 0.85rem;
-  min-height: 7.4rem;
-  margin-top: 0.6rem;
-  padding-top: 0.85rem;
-  border-top: 1px solid rgb(255 240 225 / 0.12);
-}
-.ask-reply[data-open="true"] .ask-reply-words { animation: reply-in 420ms var(--ease-out); }
-.on-stage .ask-reply[data-open="false"] .ask-reply-text { margin: 0.6rem 0 0; color: rgb(223 195 175 / 0.9); font-weight: 500; }
-.ask-reply[data-open="false"] .ask-reply-ember { opacity: 0.75; }
-.ask-reply-ember { width: 44px; }
-.ask-reply-ember .ember { width: 100%; }
-.ask-reply-words { display: grid; justify-items: start; gap: 0.65rem; }
-.on-stage .ask-reply-text { margin: 0; color: var(--on-stage); font-weight: 550; line-height: 1.45; }
-@keyframes reply-in { from { opacity: 0; transform: translateY(-6px); } }
-
-.ask-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0 0; padding: 0; list-style: none; }
-.ask-chip {
-  min-height: 38px;
-  padding: 0.35rem 0.95rem;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: rgb(255 248 240 / 0.07);
-  color: var(--on-stage);
-  font: inherit;
-  font-size: 0.88rem;
-  font-weight: 600;
-  box-shadow: inset 0 0 0 1px rgb(255 240 225 / 0.16);
-  cursor: pointer;
-  transition: background-color 160ms var(--ease-out), transform 100ms cubic-bezier(0.25, 1, 0.5, 1);
-}
-.ask-chip:hover { background: rgb(255 248 240 / 0.13); }
-.ask-chip:active { transform: scale(0.97); }
-
-.hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
-.on-stage .hero-note { margin: 1rem 0 0; color: rgb(223 195 175 / 0.9); font-size: var(--text-small); }
-
-/* Ember, big, leaning toward the pointer; its head turns further than usual */
-.hero-ember { position: relative; display: grid; justify-items: center; align-self: center; --lean-x: 0; --lean-y: 0; }
-.hero-ember .ember-perch {
+/* Ember's stage in the middle column: the bubble, the aura, Ember and the mist */
+.hero-stage {
   position: relative;
-  width: clamp(240px, 30vw, 450px);
-  transform: translate(calc(var(--lean-x) * 16px), calc(var(--lean-y) * 10px)) rotate(calc(var(--lean-x) * 3.5deg));
-}
-.hero .ember .ember-head-look { rotate: calc(var(--ember-look-x, 0) * 11deg); translate: calc(var(--ember-look-x, 0) * 4%) calc(var(--ember-look-y, 0) * 3%); }
-.hero-ember .ember-perch::before {
-  content: "";
-  position: absolute;
-  inset: 4% -22% -2%;
-  z-index: -1;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(255 200 120 / 0.42), rgb(227 97 42 / 0.2) 55%, transparent);
-  filter: blur(6px);
-}
-.hero-ember .ember-perch::after {
-  content: "";
-  position: absolute;
-  left: 12%;
-  right: 12%;
-  bottom: -3%;
-  z-index: -1;
-  height: 12%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(255 214 150 / 0.55), rgb(227 97 42 / 0.25) 55%, transparent);
-  filter: blur(5px);
+  grid-column: 2;
+  grid-row: 1;
+  display: grid;
+  justify-items: center;
+  translate: calc(var(--px) * 10px) calc(var(--py) * 6px + var(--sy, 0) * 40px);   /* scrolling: Ember drifts down a little slower than the page */
 }
 .hero-bubble {
-  position: absolute;
-  top: 2%;
-  left: -2%;
-  z-index: 3;
-  width: max-content;
-  max-width: 15rem;
-  padding: 0.7rem 0.95rem;
-  border-radius: 18px 18px 6px 18px;
-  background: var(--raised);
-  box-shadow: 0 18px 40px -14px rgb(0 0 0 / 0.7);
-  text-align: left;
-  animation: bubble-in var(--duration-base) var(--ease-out);
-}
-.hero-bubble[data-open="false"] { display: none; }
-.on-stage .hero-bubble p, .hero-bubble .ember-bubble-text { margin: 0 0 0.3rem; color: var(--ink); font-size: 0.95rem; font-weight: 600; line-height: 1.4; }
-@keyframes bubble-in { from { opacity: 0; transform: translateY(6px) scale(0.98); } }
-
-/* The one load sequence on this page: each line rises out of a soft blur, in turn */
-@media (prefers-reduced-motion: no-preference) {
-  html:not([data-motion="off"]) .hero-ember,
-  html:not([data-motion="off"]) .hero-line,
-  html:not([data-motion="off"]) .hero-rise { animation: hero-rise 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
-  html:not([data-motion="off"]) .hero-line:nth-child(1) { animation-delay: 0.12s; }
-  html:not([data-motion="off"]) .hero-line:nth-child(2) { animation-delay: 0.24s; }
-  html:not([data-motion="off"]) .hero-support { animation-delay: 0.38s; }
-  html:not([data-motion="off"]) .ask-card { animation-delay: 0.5s; }
-  html:not([data-motion="off"]) .ask-chips { animation-delay: 0.62s; }
-  html:not([data-motion="off"]) .hero-actions { animation-delay: 0.74s; }
-  html:not([data-motion="off"]) .hero-note { animation-delay: 0.86s; }
-  html:not([data-motion="off"]) .hero-ember { animation-delay: 0.3s; animation-duration: 1.4s; }
-}
-@keyframes hero-rise { from { opacity: 0; transform: translateY(34px); filter: blur(10px); } }
-
-/* ==========================================================================
-   2. The pinned walkthrough: one lesson, four steps, a camera that zooms in
-   ========================================================================== */
-.tour { position: relative; height: 440vh; background: var(--page); }
-.tour-pin {
-  position: sticky;
-  top: 0;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  gap: 1rem;
-  height: 100vh;
-  height: 100svh;
-  max-width: calc(var(--page-width) + 2 * var(--gutter));
-  margin: 0 auto;
-  padding: calc(var(--header-height) + 0.9rem) var(--gutter) 1.1rem;
-}
-.tour-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.5rem 2rem; }
-.tour-title, .inside-title, .skills-title {
-  margin: 0;
-  font-size: clamp(1.9rem, 3.2vw, 3.1rem);
-  font-weight: 800;
-  letter-spacing: -0.042em;
-  line-height: 1.04;
-  text-wrap: balance;
-}
-.tour-title { max-width: 15ch; }
-.tour-lead, .inside-lead { max-width: 28rem; margin: 0; color: var(--ink-muted); font-size: 1.05rem; line-height: 1.5; }
-
-.tour-stage { position: relative; display: grid; min-height: 0; }
-.tour-window {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  min-height: 0;
-  overflow: hidden;
-  border-radius: 26px;
-  background: #FFFFFF;
-  box-shadow: 0 0 0 1px var(--hairline), 0 2px 4px rgb(60 32 20 / 0.05), 0 60px 110px -50px rgb(90 40 20 / 0.55);
-}
-.tour-chrome {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 1rem;
-  min-height: 50px;
-  padding: 0 1.1rem;
-  border-bottom: 1px solid var(--hairline);
-  background: #FFFFFF;
-}
-.tour-dots { display: flex; gap: 7px; }
-.tour-dots i { width: 11px; height: 11px; border-radius: 50%; background: #E9B3A6; }
-.tour-dots i:nth-child(2) { background: #F0D28F; }
-.tour-dots i:nth-child(3) { background: #BCD2A6; }
-.tour-address {
-  max-width: 28rem;
-  margin: 0;
-  overflow: hidden;
-  padding: 0.3rem 1rem;
-  border-radius: var(--radius-pill);
-  background: var(--page);
-  box-shadow: inset 0 0 0 1px var(--hairline);
-  color: var(--ink-muted);
-  font-size: 0.86rem;
-  font-weight: 650;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.tour-open { justify-self: end; display: inline-flex; align-items: center; min-height: 44px; font-size: 0.9rem; font-weight: 700; }
-
-/* The camera: the lesson is laid out at a fixed size, then moved and scaled to frame one part */
-.tour-viewport {
   position: relative;
-  min-height: 0;
-  overflow: hidden;
-  background: var(--page);
-  transition: --spot-x 760ms cubic-bezier(0.65, 0, 0.35, 1), --spot-y 760ms cubic-bezier(0.65, 0, 0.35, 1), --spot-w 760ms cubic-bezier(0.65, 0, 0.35, 1), --spot-h 760ms cubic-bezier(0.65, 0, 0.35, 1);
+  z-index: 2;                                     /* the words always sit in front of Ember */
+  max-width: 17rem;
+  margin-bottom: calc(var(--hero-ember) * -0.05);
+  padding: 14px 20px;
+  border-radius: 20px;
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-glass);
+  text-align: center;
 }
-.tour-canvas {
-  position: absolute;
-  left: 0;
-  top: 0;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 22px;
-  width: 1120px;
-  padding: 34px;
-  transform-origin: 0 0;
-  transition: transform 760ms cubic-bezier(0.65, 0, 0.35, 1);
-  will-change: transform;
-}
-.tour-dim {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(var(--spot-w) var(--spot-h) at var(--spot-x) var(--spot-y), rgb(28 14 8 / 0) 62%, rgb(28 14 8 / 0.48) 100%);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 520ms var(--ease-out);
-}
-.tour-viewport[data-dim="on"] .tour-dim { opacity: 1; }
-
-/* The lesson mock inside the window (sizes are at the canvas's own scale) */
-.tc-head { grid-column: 1 / -1; display: grid; gap: 6px; padding: 4px 4px 8px; }
-.tc-crumbs { margin: 0; color: var(--ink-muted); font-size: 16px; font-weight: 650; }
-.tc-title { margin: 0; color: var(--ink); font-family: var(--font-display); font-size: 40px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.05; }
-.tc-progress { display: block; height: 10px; margin-top: 10px; overflow: hidden; border-radius: 999px; background: var(--tint-strong); }
-.tc-progress i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--orange), var(--gold)); transform: scaleX(var(--lesson-done, 0)); transform-origin: 0 50%; transition: transform 760ms var(--ease-out); }
-.tc-region {
-  display: grid;
-  align-self: start;
-  align-content: start;
-  gap: 14px;
-  padding: 26px 28px;
-  border-radius: 24px;
-  background: #FFFFFF;
-  box-shadow: 0 0 0 1px var(--hairline), 0 18px 40px -28px rgb(90 50 30 / 0.4);
-  transition: opacity 520ms var(--ease-out), filter 520ms var(--ease-out), box-shadow 520ms var(--ease-out);
-}
-.tc-region p { margin: 0; max-width: none; }
-.tour-canvas:not([data-step="overview"]) .tc-region[data-active="false"] { opacity: 0.42; filter: saturate(0.4); }
-.tc-region[data-active="true"] { box-shadow: inset 0 0 0 2px var(--gold), 0 30px 60px -30px rgb(120 50 20 / 0.5); }
-.tc-kicker { color: var(--action); font-size: 16px; font-weight: 800; }
-.tc-question { color: var(--ink); font-family: var(--font-display); font-size: 26px; font-weight: 750; letter-spacing: -0.02em; line-height: 1.25; }
-.tc-foot { color: var(--ink-muted); font-size: 15px; line-height: 1.4; }
-.tc-chips { display: flex; flex-wrap: wrap; gap: 10px; }
-.tc-chip { padding: 10px 22px; border-radius: 999px; background: #FFFFFF; color: var(--ink); font-size: 19px; font-weight: 700; box-shadow: inset 0 0 0 1.5px var(--control-line), 0 3px 0 rgb(148 118 105 / 0.45); transition: box-shadow 300ms, transform 400ms cubic-bezier(0.22, 1, 0.36, 1); }
-.tc-region[data-active="true"] .tc-chip[data-pick="true"] { box-shadow: inset 0 0 0 2.5px var(--gold), 0 3px 0 #B8862A; transform: scale(1.06); transition-delay: 0.5s; }
-.tc-bars { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
-.tc-bar { display: grid; grid-template-columns: 110px minmax(0, 1fr) 56px; align-items: center; gap: 14px; max-width: none; }
-.tc-bar-word { color: var(--ink); font-size: 19px; font-weight: 700; }
-.tc-bar-track { position: relative; height: 16px; overflow: hidden; border-radius: 999px; background: var(--tint); }
-.tc-bar-track::after {
+/* A bubble's tail: a small rounded point of the same frosted glass, just below the bubble */
+.hero-bubble::after {
   content: "";
   position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(90deg, var(--orange), var(--gold));
-  transform: scaleX(0.02);
-  transform-origin: 0 50%;
-  transition: transform 1s var(--ease-out) calc(0.4s + var(--i) * 0.14s);
+  width: 22px;
+  height: 11px;
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  clip-path: path("M0 0 H22 C16 0 13 4 11 11 C9 4 6 0 0 0 Z");
 }
-.tc-bar:first-child .tc-bar-track::after { background: linear-gradient(90deg, var(--red), var(--orange)); }
-.tc-region[data-active="true"] .tc-bar-track::after { transform: scaleX(calc(var(--odds) / 100)); }
-.tc-bar-odds { color: var(--ink-muted); font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
-.tc-belief { color: var(--ink-muted); font-size: 19px; }
-.tc-belief s { text-decoration-color: var(--red); text-decoration-thickness: 3px; }
-.tc-compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.tc-box { padding: 14px 16px; border-radius: 16px; background: #FFFFFF; box-shadow: inset 0 0 0 1.5px var(--hairline); }
-.tc-box-real { box-shadow: inset 0 0 0 1.5px var(--good); }
-.tc-box-label { color: var(--ink-muted); font-size: 14px; font-weight: 750; }
-.tc-box-real .tc-box-label { color: var(--good); }
-.tc-box-text { margin-top: 4px !important; color: var(--ink); font-size: 17px; font-weight: 600; line-height: 1.4; }
-.tc-idea { padding: 14px 16px; border-radius: 16px; background: #FFFFFF; box-shadow: inset 0 0 0 1.5px var(--gold); color: var(--ink); font-family: var(--font-display); font-size: 21px; font-weight: 750; line-height: 1.3; }
-.tc-xp { color: var(--action); font-family: var(--font-display); font-size: 68px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
-.tc-bonus { color: var(--ink); font-size: 16px; font-weight: 650; }
-.tc-meter { position: relative; display: block; height: 14px; overflow: hidden; border-radius: 999px; background: var(--tint); }
-.tc-meter i { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, var(--red), var(--orange) 45%, var(--gold)); transform: scaleX(0.03); transform-origin: 0 50%; transition: transform 1.2s var(--ease-out) 0.6s; }
-.tc-region[data-active="true"] .tc-meter i { transform: scaleX(0.1); }
-.tc-meter-label { color: var(--ink-muted); font-size: 15px; font-weight: 650; }
-.tc-streak { display: flex; align-items: center; gap: 10px; color: var(--ink); font-size: 17px; font-weight: 750; }
-.tc-flame { width: 22px; height: 26px; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: radial-gradient(circle at 50% 70%, #FFF2CF 0 18%, var(--gold) 40%, var(--orange) 70%, var(--red)); }
-
-/* The caption card, with Ember sitting on its edge */
-.tour-caption {
+.hero-bubble::after { left: calc(50% - 11px); bottom: -10px; }
+.hero-bubble[data-open="false"] { opacity: 0; }
+.hero-bubble-text { margin: 0; color: var(--ink); font-size: var(--text-body); font-weight: 500; line-height: 1.4; letter-spacing: -0.005em; text-wrap: balance; }
+.hero-ember { position: relative; z-index: 1; width: var(--hero-ember); }
+/* His living glow: warm colours turning slowly behind him, like light inside a lantern */
+.hero-aura {
   position: absolute;
-  top: 50%;
-  right: clamp(1rem, 2.5vw, 2.25rem);
-  z-index: 2;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: start;
-  gap: 0.9rem;
-  width: min(330px, 32%);
-  padding: 1.15rem 1.2rem 1.2rem;
-  border-radius: 22px;
-  background: #FFFFFF;
-  box-shadow: 0 0 0 1px var(--hairline), 0 34px 70px -28px rgb(60 30 15 / 0.6);
+  left: 50%;
+  top: 56%;
+  z-index: 0;
+  width: calc(var(--hero-ember) * 1.05);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  translate: -50% -50%;
+  background: conic-gradient(from 0deg, var(--home-aura-1), var(--home-aura-2), var(--home-aura-3), var(--home-aura-4), var(--home-aura-1));
+  filter: blur(36px);
+  opacity: 0.75;
+}
+/* A thin mist that drifts past in front of Ember's body, never over the headline */
+.sky-mist {
+  position: absolute;
+  left: -40%;
+  right: -40%;
+  bottom: 18%;
+  z-index: 3;
+  height: 22%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--home-mist), transparent);
+  filter: blur(10px);
   opacity: 0;
-  translate: 0 -46%;
-  scale: 0.97;
   pointer-events: none;
-  transition: opacity 360ms var(--ease-out), translate 520ms var(--ease-out), scale 520ms var(--ease-out);
 }
-.tour-caption[data-open="true"] { opacity: 1; translate: 0 -50%; scale: 1; pointer-events: auto; }
-.tour-caption-ember { width: 66px; margin-top: -2.8rem; }
-.tour-caption-ember .ember { width: 100%; }
-.tour-caption-words { display: grid; gap: 0.3rem; animation: caption-in 460ms var(--ease-out); }
-.tour-caption-words p { margin: 0; }
-.tour-caption-number { color: var(--action); font-size: 0.88rem; font-weight: 800; font-variant-numeric: tabular-nums; }
-.tour-caption-title { color: var(--ink); font-family: var(--font-display); font-size: 1.35rem; font-weight: 800; letter-spacing: -0.025em; line-height: 1.15; }
-.tour-caption-text { color: var(--ink-muted); font-size: 0.98rem; line-height: 1.5; }
-@keyframes caption-in { from { opacity: 0; transform: translateY(8px); } }
 
-/* The stage bar: one tab per step, a filling line on each, then Skip */
-.tour-bar {
-  justify-self: center;
-  display: flex;
-  align-items: center;
-  gap: 0.2rem;
-  max-width: 100%;
-  padding: 0.35rem;
-  border-radius: 999px;
-  background: rgb(20 12 10 / 0.92);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  box-shadow: 0 18px 40px -16px rgb(0 0 0 / 0.6), inset 0 0 0 1px rgb(255 255 255 / 0.08);
+/* Under the scene: one sentence and the two actions, centred */
+.hero-copy { display: grid; justify-items: center; margin-top: var(--space-3); padding-inline: var(--gutter); text-align: center; }
+.hero-support { max-width: 32rem; margin: 0 0 var(--space-3); color: var(--ink); font-size: var(--text-lead); line-height: 1.5; text-wrap: balance; }
+.hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+
+/* Every Ember on this page fills its holder and stands on a soft contact shadow */
+.hero-ember .ember,
+.demo-ember .ember,
+.next-feature-ember .ember,
+.closing-ember .ember { width: 100%; }
+.demo-ember,
+.next-feature-ember,
+.closing-ember { position: relative; }
+.hero-ember::before,
+.demo-ember::before,
+.next-feature-ember::before,
+.closing-ember::before {
+  content: "";
+  position: absolute;
+  left: 30%;
+  right: 30%;
+  bottom: 1%;
+  height: 6%;
+  border-radius: 50%;
+  background: var(--home-contact);
+  filter: blur(6px);
 }
-.tour-bar:empty { display: none; }
-.tour-tabs { display: flex; gap: 0.15rem; margin: 0; padding: 0; list-style: none; }
-.tour-tabs li { max-width: none; }
-.tour-tab {
+
+/* The entrance, once on load: the sky fades in, Ember rises, and the two halves of the
+   headline slide in toward him from either side; then his bubble appears. */
+@keyframes home-rise { from { opacity: 0; transform: translateY(var(--rise, 24px)); } }
+@keyframes home-fade { from { opacity: 0; } }
+@keyframes home-from-left { from { opacity: 0; transform: translateX(-40px); } }
+@keyframes home-from-right { from { opacity: 0; transform: translateX(40px); } }
+.hero-sky { animation: home-fade 900ms var(--ease-out) both; }
+.hero-ember > .ember { animation: home-rise 700ms var(--ease-out) 120ms both; }
+.hero-ember::before, .hero-aura { animation: home-fade 900ms var(--ease-out) 120ms both; }
+.hero-line-left { animation: home-from-left 700ms var(--ease-out) 260ms both; }
+.hero-line-right { animation: home-from-right 700ms var(--ease-out) 340ms both; }
+.hero-copy { animation: home-fade 600ms var(--ease-out) 520ms both; }
+.hero-bubble { animation: home-fade var(--duration-base) var(--ease-out) 760ms both; }
+
+/* The slow life of the scene (motion on only): clouds drift, the aura turns, the mist
+   passes. They are very slow, so they read as weather, not as movement. */
+@keyframes sky-drift { from { transform: translateX(-6vw); } to { transform: translateX(6vw); } }
+@keyframes aura-turn { to { rotate: 1turn; } }
+@keyframes mist-pass {
+  0%, 100% { opacity: 0; transform: translateX(-18%); }
+  45% { opacity: 0.55; }
+  60% { opacity: 0.55; transform: translateX(18%); }
+  70% { opacity: 0; transform: translateX(24%); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .sky-cloud { animation: sky-drift 70s var(--ease-in-out) infinite alternate; }
+  html:not([data-motion="off"]) .sky-cloud-far { animation-duration: 110s; }
+  html:not([data-motion="off"]) .sky-cloud-near { animation-duration: 50s; animation-direction: alternate-reverse; }
+  html:not([data-motion="off"]) .hero-aura { animation: home-fade 900ms var(--ease-out) 120ms both, aura-turn 40s linear infinite; }
+  html:not([data-motion="off"]) .sky-mist { animation: mist-pass 18s var(--ease-in-out) 3s infinite; }
+}
+
+/* Ember's blink every five seconds, paused while you point at or focus him */
+@keyframes home-blink {
+  0%, 96%, 100% { scale: 1 1; }
+  98% { scale: 1 0.12; }
+}
+.hero-ember .ember-eye { transform-origin: 50% 55%; animation: home-blink 5s var(--ease-in-out) 2s infinite; }
+.hero-ember .ember:hover .ember-eye,
+.hero-ember .ember:focus-visible .ember-eye { animation-play-state: paused; }
+
+/* ==========================================================================
+   2. The demo window: paper, a hairline and a floating shadow, like a real app window
+   ========================================================================== */
+.hero-demo { margin-top: var(--space-4); }
+.demo-window {
   position: relative;
+  border-radius: 24px;
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-glass);
+}
+
+/* Its bar, like a real app window: the lesson badge and name on the left, the step
+   tracker on the right, on a slightly frosted strip with a hairline below */
+.demo-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px var(--space-2);
+  padding: 14px var(--space-3) 14px 18px;
+  border-bottom: 1px solid var(--glass-ring);
+  border-radius: 24px 24px 0 0;
+  background: var(--home-bar);
+}
+.demo-badge {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 12px;
+  background: var(--accent-wash);
+  box-shadow: inset 0 0 0 1px var(--home-badge-ring);
+  color: var(--action);
+  font-size: var(--text-small);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.demo-heading { flex: 1; min-width: 0; }
+.demo-title { margin: 0; font-size: var(--text-ui); font-weight: 600; line-height: 1.3; letter-spacing: 0; }
+.demo-sub { margin: 0; color: var(--ink-muted); font-size: var(--text-small); line-height: 1.4; }
+
+/* The step tracker: a segmented control. Each step has a small numbered circle that
+   becomes a tick once it's done; the current step is a raised paper pill. The state
+   comes from js/home.js (data-state: done, current or todo). */
+.demo-steps {
+  display: flex;
+  gap: 2px;
+  margin: 0;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--home-track);
+  box-shadow: inset 0 1px 2px var(--glass-ring);
+  list-style: none;
+  counter-reset: demo-step;
+}
+.demo-step-item {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  min-height: 42px;
-  padding: 0 1rem;
-  border: 0;
-  border-radius: 999px;
-  background: none;
-  color: rgb(249 244 240 / 0.72);
-  font: inherit;
-  font-size: 0.9rem;
-  font-weight: 650;
-  cursor: pointer;
-  transition: background-color 200ms, color 200ms;
-}
-.tour-tab:hover { color: #FFFFFF; }
-.tour-tab-number { color: var(--gold); font-size: 0.78rem; font-weight: 800; font-variant-numeric: tabular-nums; }
-.tour-tab-line { position: absolute; left: 1rem; right: 1rem; bottom: 6px; height: 2px; overflow: hidden; border-radius: 2px; background: rgb(255 255 255 / 0.14); }
-.tour-tab-line::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--orange), var(--gold)); transform: scaleX(var(--fill, 0)); transform-origin: 0 50%; }
-.tour-tab[aria-current] { background: rgb(255 255 255 / 0.1); color: #FFFFFF; }
-.tour-skip {
-  min-height: 42px;
-  padding: 0 1.05rem;
-  border: 0;
-  border-left: 1px solid rgb(255 255 255 / 0.14);
-  border-radius: 0 999px 999px 0;
-  background: none;
-  color: var(--pale-gold);
-  font: inherit;
-  font-size: 0.9rem;
-  font-weight: 700;
+  gap: var(--space-1);
+  max-width: none;
+  padding: 6px 14px 6px 6px;
+  border-radius: var(--radius-pill);
+  color: var(--ink-muted);
+  font-size: var(--text-small);
+  font-weight: 500;
+  line-height: 1.2;
   white-space: nowrap;
-  cursor: pointer;
+  counter-increment: demo-step;
+  transition-property: background-color, box-shadow, color;
+  transition-duration: var(--duration-base);
+  transition-timing-function: var(--ease-out);
 }
-.tour-skip:hover { color: #FFFFFF; }
-.tour-bar :focus-visible { outline-color: var(--pale-gold); box-shadow: 0 0 0 4px rgb(20 12 10 / 0.9); }
-
-/* With motion off: no pinning and no zoom; the lesson shows whole and the steps are listed */
-.tour[data-mode="static"] { height: auto; padding-bottom: var(--space-6); }
-.tour[data-mode="static"] .tour-pin { position: static; height: auto; }
-.tour[data-mode="static"] .tour-viewport { overflow: visible; }
-.tour[data-mode="static"] .tour-canvas { position: static; width: auto; transform: none !important; }
-.tour[data-mode="static"] .tour-caption { display: none; }
-.tour-step-text { display: grid; gap: 0.2rem; padding: 1rem 1.2rem; border-radius: 18px; background: #FFFFFF; box-shadow: inset 0 0 0 1px var(--hairline); max-width: none; }
-.tour-step-number { color: var(--action); font-size: 0.88rem; font-weight: 800; }
-#tour-steps-text:not(.visually-hidden) { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.75rem; max-width: var(--page-width); margin: 1.5rem auto 0; padding: 0 var(--gutter); list-style: none; }
-
-/* ==========================================================================
-   3. What happens when you press send: pinned while a message falls through
-   ========================================================================== */
-.inside { position: relative; height: 300vh; background: var(--page); }
-.inside-pin {
-  position: sticky;
-  top: 0;
+.demo-step-item::before {                         /* the step's number in a small circle */
+  content: counter(demo-step);
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  gap: 0.75rem;
-  height: 100vh;
-  height: 100svh;
-  max-width: calc(var(--page-width) + 2 * var(--gutter));
-  margin: 0 auto;
-  padding: calc(var(--header-height) + 0.9rem) var(--gutter) 1rem;
-}
-.inside-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.5rem 2rem; }
-.inside-title { max-width: 14ch; }
-.inside-layers { align-self: center; min-width: 0; }
-
-/* ==========================================================================
-   4. Four skills, each one a small thing to try
-   ========================================================================== */
-.skills { padding: clamp(5rem, 9vw, 8rem) 0; background: var(--page); }
-.skills-inner { max-width: var(--page-width); margin: 0 auto; padding: 0 var(--gutter); }
-.skills-top { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); align-items: end; gap: 1rem 3rem; margin-bottom: 2.5rem; }
-.skills-title { max-width: 13ch; font-size: clamp(2.2rem, 4.2vw, 4rem); }
-.skills-lead { margin: 0; color: var(--ink-muted); font-size: 1.1rem; line-height: 1.55; }
-.skill-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
-.skill-card {
-  --tone: var(--tone-delegation);
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-  gap: 1.2rem;
-  padding: 1.6rem;
-  border-radius: 28px;
-  background: #FFFFFF;
-  box-shadow: inset 0 0 0 1px var(--hairline), 0 24px 48px -36px rgb(90 50 30 / 0.45);
-}
-.skill-card[data-tone="description"] { --tone: var(--tone-description); }
-.skill-card[data-tone="discernment"] { --tone: var(--tone-discernment); }
-.skill-card[data-tone="diligence"] { --tone: var(--tone-diligence); }
-.skill-head { display: grid; gap: 0.25rem; }
-.skill-name { display: inline-flex; align-items: center; gap: 0.6rem; margin: 0; color: var(--tone); font-size: 1.6rem; font-weight: 800; letter-spacing: -0.03em; }
-.skill-name::before { content: ""; width: 0.8rem; height: 0.8rem; border-radius: 50%; background: var(--tone); }
-.skill-question { margin: 0; color: var(--ink); font-size: 1.08rem; font-weight: 600; }
-.skill-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 1rem; }
-.skill-label { margin: 0; color: var(--ink-muted); font-size: 0.8rem; }
-.skill-link { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.95rem; font-weight: 700; }
-
-.demo { display: grid; align-content: start; gap: 0.65rem; }
-.demo p { max-width: none; }
-.demo-ask { margin: 0; color: var(--ink-muted); font-size: 0.95rem; font-weight: 650; }
-
-/* Delegation: Me, AI or Together for each task */
-.sort-task { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.45rem 0.75rem; padding: 0.65rem 0.7rem 0.65rem 0.95rem; border-radius: 16px; background: var(--page); box-shadow: inset 0 0 0 1px var(--hairline); }
-.sort-text { margin: 0; color: var(--ink); font-weight: 650; line-height: 1.35; }
-.sort-choices { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--tint-strong); }
-.sort-choice { min-height: 34px; padding: 0 0.75rem; border: 0; border-radius: 999px; background: none; color: var(--ink-muted); font: inherit; font-size: 0.84rem; font-weight: 750; cursor: pointer; transition: background-color 160ms, color 160ms, box-shadow 160ms; }
-.sort-choice:hover { color: var(--ink); }
-.sort-choice[aria-pressed="true"] { background: #FFFFFF; color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), inset 0 0 0 1.5px var(--tone); }
-.sort-why { grid-column: 1 / -1; margin: 0; color: var(--ink-muted); font-size: 0.9rem; line-height: 1.45; }
-.sort-why:empty { display: none; }
-.sort-task[data-result="right"] .sort-why { color: var(--good); }
-.sort-task[data-result="other"] .sort-why { color: var(--bad); }
-
-/* Description: the prompt sharpens as details are added */
-.prompt-text { min-height: 5.4rem; margin: 0; padding: 0.9rem 1rem; border-radius: 16px; background: var(--page); box-shadow: inset 0 0 0 1px var(--hairline); color: var(--ink); font-family: var(--font-display); font-size: 1.15rem; font-weight: 600; line-height: 1.5; }
-.prompt-part { padding: 0 0.2em; border-radius: 6px; background: none; color: var(--ink); box-shadow: inset 0 -0.45em 0 color-mix(in srgb, var(--tone) 28%, transparent); animation: part-in 460ms var(--ease-out); }
-@keyframes part-in { from { box-shadow: inset 0 -1.2em 0 color-mix(in srgb, var(--tone) 40%, transparent); } }
-.prompt-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-.prompt-chip { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 36px; padding: 0 0.85rem; border: 0; border-radius: 999px; background: #FFFFFF; color: var(--ink); font: inherit; font-size: 0.88rem; font-weight: 700; box-shadow: inset 0 0 0 1.5px var(--hairline); cursor: pointer; transition: background-color 160ms, color 160ms, transform 100ms cubic-bezier(0.25, 1, 0.5, 1); }
-.prompt-chip::before { content: "+"; font-weight: 800; }
-.prompt-chip[aria-pressed="true"] { background: var(--tone); color: #FFFFFF; box-shadow: none; }
-.prompt-chip[aria-pressed="true"]::before { content: "✓"; }
-.prompt-chip:active { transform: scale(0.96); }
-.prompt-meter { position: relative; display: block; height: 10px; overflow: hidden; border-radius: 999px; background: var(--tint-strong); }
-.prompt-meter i { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, var(--orange), var(--gold)); transform: scaleX(var(--clarity, 0.25)); transform-origin: 0 50%; transition: transform 520ms var(--ease-out); }
-.prompt-level { margin: 0; color: var(--ink); font-size: 0.9rem; font-weight: 700; }
-
-/* Discernment: tap the made-up claim */
-.claim-list { display: grid; gap: 0.45rem; }
-.claim { width: 100%; padding: 0.8rem 1rem; border: 0; border-radius: 16px; background: #FFFFFF; color: var(--ink); font: inherit; font-weight: 600; line-height: 1.4; text-align: left; box-shadow: inset 0 0 0 1.5px var(--hairline), 0 3px 0 rgb(148 118 105 / 0.35); cursor: pointer; transition: box-shadow 200ms, transform 100ms cubic-bezier(0.25, 1, 0.5, 1); }
-.claim:hover { box-shadow: inset 0 0 0 1.5px var(--control-line), 0 3px 0 rgb(148 118 105 / 0.45); }
-.claim:active { transform: translateY(2px); }
-.claim[data-result="found"] { box-shadow: inset 0 0 0 2px var(--tone), 0 3px 0 color-mix(in srgb, var(--tone) 60%, #000000); }
-.claim[data-result="found"]::after { content: "Made up"; display: inline-block; margin-left: 0.5rem; padding: 0.05rem 0.5rem; border-radius: 999px; background: var(--tone); color: #FFFFFF; font-size: 0.75rem; font-weight: 800; }
-.claim[data-result="true"] { box-shadow: inset 0 0 0 2px var(--good), 0 3px 0 rgb(34 86 61 / 0.5); }
-.claim[data-result="true"]::after { content: "True"; display: inline-block; margin-left: 0.5rem; padding: 0.05rem 0.5rem; border-radius: 999px; background: var(--good); color: #FFFFFF; font-size: 0.75rem; font-weight: 800; }
-.claim-why { min-height: 2.8em; margin: 0; color: var(--ink-muted); font-size: 0.92rem; line-height: 1.45; }
-.claim-why[data-kind="found"] { color: var(--tone); font-weight: 600; }
-.claim-why[data-kind="true"] { color: var(--good); }
-
-/* Diligence: what goes into the chat */
-.share-bubble { margin: 0; padding: 0.85rem 1rem; border-radius: 18px 18px 18px 6px; background: var(--page); color: var(--ink); font-weight: 600; line-height: 1.45; box-shadow: inset 0 0 0 1px var(--hairline); }
-.share-private { padding: 0 0.2em; border-radius: 6px; background: none; color: var(--bad); box-shadow: inset 0 0 0 1.5px var(--bad); }
-.share-switch { display: flex; align-items: center; gap: 0.75rem; width: 100%; min-height: 48px; padding: 0.4rem 0.1rem; border: 0; background: none; color: var(--ink); font: inherit; font-weight: 650; text-align: left; cursor: pointer; }
-.share-track { position: relative; flex: none; width: 48px; height: 28px; border-radius: 999px; background: #A08A7C; transition: background-color 200ms; }
-.share-track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 3px rgb(0 0 0 / 0.25); transition: transform 220ms cubic-bezier(0.25, 1, 0.5, 1); }
-.share-switch[aria-checked="true"] .share-track { background: var(--tone); }
-.share-switch[aria-checked="true"] .share-track::after { transform: translateX(20px); }
-.share-warning { margin: 0; padding: 0.7rem 0.9rem; border-radius: 14px; background: #FFFFFF; color: var(--good); font-size: 0.92rem; font-weight: 650; line-height: 1.45; box-shadow: inset 0 0 0 1.5px var(--good); }
-.demo-share[data-shared="true"] .share-warning { color: var(--bad); box-shadow: inset 0 0 0 1.5px var(--bad); animation: warn-in 360ms ease-in-out; }
-@keyframes warn-in { 30% { transform: translateX(-4px); } 70% { transform: translateX(4px); } }
-
-/* ==========================================================================
-   5. Ember's growth: pinned, five stages as you scroll
-   ========================================================================== */
-.growth {
-  position: relative;
-  height: 420vh;
-  background:
-    radial-gradient(44rem 34rem at 66% 44%, rgb(227 97 42 / 0.16), transparent 66%),
-    linear-gradient(180deg, var(--stage) 0%, #1E0E0A 50%, var(--stage) 100%);
-}
-.growth-pin {
-  position: sticky;
-  top: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-  grid-template-rows: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 1rem clamp(2rem, 4vw, 4rem);
-  height: 100vh;
-  height: 100svh;
-  max-width: calc(var(--page-width) + 2 * var(--gutter));
-  margin: 0 auto;
-  padding: calc(var(--header-height) + 1.25rem) var(--gutter) 2rem;
-}
-.growth-copy { display: grid; gap: 1rem; }
-.growth-title { margin: 0; color: var(--on-stage); font-size: clamp(2.3rem, 4.4vw, 4.4rem); font-weight: 800; letter-spacing: -0.045em; line-height: 1.1; text-wrap: balance; }
-.growth-lead { margin: 0; max-width: 30rem; font-size: 1.1rem; line-height: 1.55; }
-.growth-ways { display: grid; width: min(100%, 24rem); margin: 0.5rem 0 0; padding: 0; list-style: none; }
-.growth-ways li { display: flex; justify-content: space-between; gap: 1rem; max-width: none; padding: 0.6rem 0; border-top: 1px solid rgb(249 244 240 / 0.1); color: var(--on-stage-muted); }
-.growth-ways strong { color: var(--pale-gold); white-space: nowrap; }
-
-.growth-scene { --stage: 0; position: relative; display: grid; justify-items: center; align-content: center; gap: 0.4rem; min-height: 0; text-align: center; }
-/* The only light here: a soft glow behind Ember that grows with each stage */
-.growth-scene::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 42%;
-  z-index: 0;
-  width: 18rem;
-  aspect-ratio: 1;
+  place-items: center;
+  width: 1.375rem;
+  height: 1.375rem;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(255 205 120 / calc(0.24 + var(--stage) * 0.06)), rgb(227 97 42 / 0.12) 60%, transparent);
-  transform: translate(-50%, -50%) scale(calc(1 + var(--stage) * 0.25));
-  transition: transform 900ms var(--ease-out);
-  pointer-events: none;
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+  color: var(--ink-muted);
+  font-size: var(--text-micro);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition-property: background-color, color, box-shadow;
+  transition-duration: var(--duration-base);
 }
-/* A ring of light that bursts outward when Ember reaches a new stage */
-.growth-scene::after {
-  content: "";
+.demo-step-bar { display: none; }               /* the old bars; the circles say it now */
+.demo-step-item[data-state="current"] { background: var(--raised); box-shadow: 0 1px 2px var(--glass-ring), 0 4px 12px -6px var(--home-step-shadow); color: var(--ink); font-weight: 600; }
+.demo-step-item[data-state="current"]::before { background: var(--action); box-shadow: none; color: var(--on-action); }
+.demo-step-item[data-state="done"] { color: var(--ink); }
+.demo-step-item[data-state="done"]::before { content: ""; background: var(--home-tick) center / 78% no-repeat, var(--good-wash); box-shadow: none; }
+
+/* The Ember on the window: he perches on its top edge at the right, looking down at the demo,
+   clear of the step tracker and of every choice, and reacts to each pick */
+.demo-ember {
   position: absolute;
-  left: 50%;
-  top: 42%;
-  width: 16rem;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 2px rgb(243 213 156 / 0.7), 0 0 40px rgb(236 176 62 / 0.4);
+  z-index: 2;
+  right: var(--space-5);
+  bottom: calc(100% - var(--demo-ember) * 0.1);
+  width: var(--demo-ember);
+}
+
+/* The stage fits the step you're on: hidden steps leave the flow, so no empty space is held
+   for them; the window grows smoothly when the next step is taller */
+.demo-stage { position: relative; display: grid; padding: var(--space-4); }
+.demo-fallback { margin: 0; color: var(--ink-muted); }
+.demo-view {
+  grid-area: 1 / 1;
+  min-width: 0;
+  transition: opacity var(--duration-base) var(--ease-out), transform var(--duration-base) var(--ease-out);
+}
+.js .demo-view:not([data-active="true"]) {        /* hidden only while the script runs the steps */
+  position: absolute;
+  inset: var(--space-4) var(--space-4) auto;
   opacity: 0;
-  transform: translate(-50%, -50%) scale(0.6);
-  pointer-events: none;
+  visibility: hidden;
+  transform: translateY(8px);
+  transition: opacity var(--duration-exit) var(--ease-out), transform var(--duration-exit) var(--ease-out), visibility 0s linear var(--duration-exit);
 }
-.growth-scene[data-burst="true"]::after { animation: stage-burst 900ms var(--ease-out); }
-@keyframes stage-burst { 0% { opacity: 0.9; transform: translate(-50%, -50%) scale(0.6); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.6); } }
-.growth-ember { position: relative; z-index: 1; width: clamp(190px, 24vw, 330px); transform: scale(calc(0.8 + var(--stage) * 0.07)); transition: transform 800ms cubic-bezier(0.22, 1, 0.36, 1); }
-.growth-ember .ember { width: 100%; }
-.growth-scene p { position: relative; z-index: 1; margin: 0; }
-.growth-name { margin-top: 0.6rem !important; color: var(--on-stage) !important; font-family: var(--font-display); font-size: clamp(2rem, 3.4vw, 3rem); font-weight: 800; letter-spacing: -0.035em; line-height: 1; }
-.growth-change { max-width: 26rem; font-size: 1rem; }
+.demo-question { width: fit-content; max-width: 100%; margin: 0 0 4px; font-size: var(--text-title); font-weight: 600; line-height: 1.25; letter-spacing: -0.016em; }
+.demo-question:focus-visible { outline-offset: 6px; }
+.demo-hint,
+.demo-label { margin: 0 0 var(--space-3); color: var(--ink-muted); font-size: var(--text-small); line-height: 1.45; }
 
-.growth-track { --fill: 0; position: relative; grid-column: 1 / -1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
-.growth-track::before,
-.growth-track::after { content: ""; position: absolute; top: 9px; left: 10%; right: 10%; height: 3px; border-radius: 3px; }
-.growth-track::before { background: rgb(255 240 225 / 0.14); }
-.growth-track::after { background: linear-gradient(90deg, var(--red), var(--orange) 40%, var(--gold)); transform: scaleX(var(--fill)); transform-origin: 0 50%; }
-.growth-node { position: relative; z-index: 1; display: grid; justify-items: center; gap: 0.3rem; max-width: none; text-align: center; }
-.growth-dot { width: 21px; height: 21px; border-radius: 50%; background: #3A2018; box-shadow: inset 0 0 0 2px rgb(255 240 225 / 0.22); transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1), background 300ms; }
-.growth-node[data-reached="true"] .growth-dot { background: radial-gradient(circle, #FFF2CF, var(--gold) 50%, var(--orange)); }
-.growth-node[aria-current] .growth-dot { transform: scale(1.4); }
-.growth-node-name { color: var(--on-stage-muted); font-weight: 750; transition: color 300ms; }
-.growth-node[data-reached="true"] .growth-node-name { color: var(--pale-gold); }
-.growth-node[aria-current] .growth-node-name { color: #FFFFFF; }
-.growth-node-xp { color: rgb(223 195 175 / 0.85); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+/* Answer tiles: paper with a hairline ring; picked, an accent ring on the accent wash */
+.demo-guess,
+.demo-word {
+  width: 100%;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1px var(--hairline), var(--shadow-hair);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--duration-quick) var(--ease-out), background-color var(--duration-quick) var(--ease-out), box-shadow var(--duration-quick) var(--ease-out);
+}
+.demo-guess:active,
+.demo-word:active { transform: scale(0.97); transition-duration: var(--duration-press); }
+.demo-guess[aria-checked="true"],
+.demo-word[aria-checked="true"] { background: var(--accent-wash); box-shadow: inset 0 0 0 1.5px var(--action); }
 
-.growth[data-mode="static"] { height: auto; }
-.growth[data-mode="static"] .growth-pin { position: static; height: auto; padding-bottom: var(--space-6); }
+.demo-guesses { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.demo-guess { min-height: 3.5rem; padding: 12px 20px; font-size: var(--text-body); font-weight: 500; }
+
+/* Next-word choices: the word, its odds bar, the odds, and "Your pick" */
+.demo-words { display: grid; gap: var(--space-1); }
+.demo-word {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr) 3rem 5rem;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 3.25rem;
+  padding: 12px 20px;
+}
+.demo-word-text { font-size: var(--text-body); font-weight: 500; overflow-wrap: anywhere; }
+.demo-bar { display: block; height: 8px; overflow: hidden; border-radius: 4px; background: var(--tint); }
+.demo-bar i {
+  display: block;
+  height: 100%;
+  background: var(--control-line);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 640ms var(--ease-out) calc(var(--i, 0) * 60ms);
+}
+.demo-view[data-revealed="true"] .demo-bar i { transform: scaleX(var(--odds, 0)); }
+.demo-word[aria-checked="true"] .demo-bar i { background: var(--action); }
+.demo-odds { color: var(--ink-muted); font-size: var(--text-small); font-variant-numeric: tabular-nums; text-align: right; }
+.demo-pick { color: var(--action); font-size: var(--text-small); font-weight: 600; text-align: right; }
+.js .demo-view[data-revealed="false"] .demo-odds,
+.js .demo-word[aria-checked="false"] .demo-pick { visibility: hidden; }
+
+/* What appears once you pick: one line on a quiet panel, and the button to move on. It takes
+   no space until then, and rises in when it appears. */
+.demo-reveal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  margin-top: var(--space-3);
+  padding: var(--space-2) 20px;
+  border-radius: var(--radius-control);
+  background: var(--tint);
+  transition: opacity var(--duration-base) var(--ease-out), transform var(--duration-base) var(--ease-out);
+}
+.js .demo-view[data-revealed="false"] .demo-reveal { display: none; }
+@starting-style { .demo-view[data-revealed="true"] .demo-reveal { opacity: 0; transform: translateY(6px); } }
+.demo-result { flex: 1 1 22rem; margin: 0; color: var(--ink); font-size: var(--text-ui); line-height: 1.5; }
+.demo-idea { flex: 1 1 22rem; margin: 0; color: var(--ink); font-size: var(--text-lead); font-weight: 600; line-height: 1.4; letter-spacing: -0.008em; }
+.demo-next { flex: none; }
+
+/* The reward */
+.demo-view[data-view="xp"] { align-self: center; }   /* the shortest view sits in the middle of the window */
+.demo-xp { margin-bottom: var(--space-1); font-size: var(--text-h1); line-height: 1.08; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.demo-view[data-view="xp"] .demo-result { max-width: 34rem; color: var(--ink-muted); }
+.demo-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-3); }
+.demo-again {
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: var(--text-ui);
+  font-weight: 500;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--duration-quick) var(--ease-out), background-color var(--duration-quick) var(--ease-out), color var(--duration-quick) var(--ease-out);
+}
+.demo-again:active { transform: scale(0.97); transition-duration: var(--duration-press); }
+
+@media (hover: hover) and (pointer: fine) {
+  .demo-guess:hover, .demo-word:hover { background: var(--tint); }
+  .demo-guess[aria-checked="true"]:hover, .demo-word[aria-checked="true"]:hover { background: var(--accent-wash); }
+  .demo-again:hover { background: var(--tint); color: var(--ink); }
+}
 
 /* ==========================================================================
-   6. Closing: the wordmark rises out of the fire
+   4. The four skills. By default: a 2 by 2 grid on a painted band, the panel below it.
+      With the gather scene running (wide screens, motion on): a pinned, fully painted
+      stage, with a giant soft "4" behind the cards.
+   ========================================================================== */
+.skills .choreo-stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  width: 100%;
+  max-width: var(--page-width);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+  counter-reset: skill;
+}
+.skills-head { position: relative; z-index: 1; grid-column: 1 / -1; }   /* in front of the numeral */
+.skills-numeral {                                 /* the page's one big type moment; decoration only */
+  position: absolute;
+  top: calc(-1 * var(--space-4));
+  right: var(--gutter);
+  margin: 0;
+  color: var(--home-numeral);
+  font-size: calc(var(--text-hero) * 4);
+  font-weight: 700;
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  user-select: none;
+}
+.skill-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  align-items: center;
+  gap: 12px 12px;
+  padding: var(--space-3);
+  border-radius: 20px;
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-glass);
+  counter-increment: skill;
+}
+.skill-card::after {                              /* each card's number, "01" to "04" */
+  content: counter(skill, decimal-leading-zero) / "";
+  position: absolute;
+  top: calc(var(--space-3) + 10px);               /* level with the name */
+  right: var(--space-3);
+  color: var(--ink-muted);
+  font-size: var(--text-small);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+/* Each skill wears its unit's app-style icon (js/home.js swaps the holder for makeUnitIcon) */
+.skill-card .unit-icon { --icon-size: 2.75rem; }
+.skills-hero-skill .unit-icon { --icon-size: 3rem; }
+.skill-name { margin: 0; padding-right: var(--space-4); font-size: var(--text-h3); }   /* clear of the card's number */
+.skill-text { grid-column: 1 / -1; margin: 0; color: var(--ink-muted); font-size: var(--text-ui); line-height: 1.5; }
+.skill-card { border: 1px solid var(--white-70); }
+
+/* The panel: the words on the left, the four skills small on the right */
+.skills-hero {
+  position: relative;
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-4);
+  margin-top: var(--space-2);
+  padding: var(--space-5);
+  border: 1px solid var(--white-70);
+  border-radius: var(--radius-stage);
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-glass);
+}
+.skills-hero-words { max-width: 32rem; }
+.skills-hero-title { margin: 0 0 var(--space-2); font-size: var(--text-h1); line-height: 1.08; letter-spacing: -0.03em; }
+.skills-hero-text { margin: 0 0 var(--space-4); color: var(--ink-muted); font-size: var(--text-lead); line-height: 1.5; }
+.skills-hero-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.skills-hero-skill {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  max-width: none;
+  padding: 20px;
+  border: 1px solid var(--white-70);
+  border-radius: var(--radius-surface);
+  background: var(--white-60);
+  box-shadow: var(--shadow-lift);
+  color: var(--ink);
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* Pinned: the stage is painted edge to edge; the heading stays at the top left while the
+   cards gather in the middle, in front of the giant numeral */
+.skills[data-choreo-ready] { padding-top: 0; background: none; }
+.skills[data-choreo-ready] .choreo-stage {
+  display: block;
+  max-width: none;
+  padding: 0;
+  background: none;
+}
+.skills[data-choreo-ready] .skills-numeral {
+  top: 52%;
+  right: auto;
+  left: 50%;
+  font-size: calc(var(--text-hero) * 8);
+  /* --choreo (0 to 1, set by js/scroll-choreography.js) eases the numeral back as the cards gather */
+  opacity: calc(1 - var(--choreo, 0) * 0.55);
+  transform: translate(-50%, -50%) scale(calc(1 + var(--choreo, 0) * 0.1));
+}
+.skills[data-choreo-ready] .skills-head {
+  position: absolute;
+  left: var(--page-inset);
+  top: calc(var(--header-height) + var(--space-1));
+  margin: 0;
+}
+.skills[data-choreo-ready] .skill-card { width: min(18.75rem, 40vw); padding: 20px var(--space-3); box-shadow: var(--shadow-float); }
+/* The grown panel fills the frame below the heading, never over it */
+.skills[data-choreo-ready] .skills-hero {
+  --skills-top: calc(var(--header-height) + 9rem);
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--skills-top) + (100% - var(--skills-top) - var(--space-3)) / 2);
+  width: min(calc(var(--page-width) - var(--gutter)), 96vw);
+  height: calc(100% - var(--skills-top) - var(--space-3));
+  margin: 0;
+  padding: var(--space-6);
+  box-shadow: var(--shadow-float);
+}
+/* A keyboard student who tabs to the panel's link sees the whole panel at once */
+.skills[data-choreo-ready] .skills-hero:focus-within { opacity: 1 !important; transform: translate(-50%, -50%) !important; }
+
+/* ==========================================================================
+   5. What's next: five ways in. On the left, a warm panel for students who aren't sure,
+      with a big still Ember beside a real "Find my start" button. On the right, one glass
+      list of four places to start: each row has its unit's coloured tile, what you'll learn,
+      and the lesson it opens with and how long it takes. Both sides are the same height.
+   ========================================================================== */
+.next-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--space-3);
+  align-items: stretch;
+}
+
+/* The panel: the words at the top, the button and Ember sharing the bottom row */
+.next-feature {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr;
+  column-gap: var(--space-2);
+  padding: var(--space-4);
+  overflow: hidden;
+  border-radius: 24px;
+  background:
+    radial-gradient(80% 70% at 85% 100%, color-mix(in srgb, var(--gold) 40%, transparent), transparent 70%),
+    var(--glass-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-glass);
+  color: var(--ink);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--duration-base) var(--ease-out), box-shadow var(--duration-base) var(--ease-out);
+}
+.next-feature:hover { color: var(--ink); }
+.next-feature:active { transform: scale(0.99); transition-duration: var(--duration-press); }
+.next-feature:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.next-feature-words { grid-column: 1 / -1; display: grid; gap: var(--space-1); max-width: 26rem; }
+.next-feature-title { font-family: var(--font-display); font-size: var(--text-h2); font-weight: 600; line-height: 1.1; letter-spacing: -0.024em; text-wrap: balance; }
+.next-feature-text { color: var(--ink); font-size: var(--text-body); line-height: 1.5; text-wrap: pretty; }
+/* The three questions Ember asks, in order: a small numbered column, so you know what's coming */
+.next-feature-steps { display: grid; gap: 6px; margin-top: var(--space-2); }
+.next-feature-step { display: flex; align-items: center; gap: 0.625rem; color: var(--ink); font-size: var(--text-ui); font-weight: 500; }
+.next-feature-step-number {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.625rem;
+  height: 1.625rem;
+  border-radius: 50%;
+  background: var(--raised);
+  box-shadow: 0 1px 2px var(--c-17110f-a08);
+  color: var(--action);
+  font-size: var(--text-small);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+/* The call to action looks like the site's dark button; the whole panel is the link */
+.next-feature-action {
+  align-self: end;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 48px;
+  margin-top: var(--space-3);
+  padding: 0 1.25rem;
+  border-radius: var(--radius-pill);
+  background: var(--button-fill);
+  color: var(--on-button);
+  font-size: var(--text-ui);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.next-feature-action::after {
+  content: "";
+  width: 1rem;
+  height: 1rem;
+  background: currentColor;
+  -webkit-mask: var(--icon-arrow) center / contain no-repeat;
+  mask: var(--icon-arrow) center / contain no-repeat;
+  transition: transform var(--duration-base) var(--ease-out);
+}
+.next-feature-ember { align-self: end; width: 11.5rem; margin: 0 calc(var(--space-2) * -1) calc(var(--space-3) * -1) 0; }
+
+/* Find my start, pressed (js/home.js launchFindMyStart): the button stays pressed and its
+   arrow slides away, Ember crouches and takes off, and the evening sky blooms out of the
+   press over the whole screen, with a ring of light riding its edge. Your path opens next. */
+.next-feature[data-launching], .next-feature[data-launching]:hover { transform: scale(0.99); }
+.next-feature[data-launching] .next-feature-action { transform: scale(0.97); transition: transform var(--duration-press) var(--ease-out); }
+.next-feature[data-launching] .next-feature-action::after { transform: translateX(8px); opacity: 0; transition: transform 240ms var(--ease-out), opacity 240ms var(--ease-out); }
+.next-feature[data-launching] .next-feature-ember { animation: ember-takeoff 620ms var(--ease-in-out) both; }
+@keyframes ember-takeoff {
+  25% { transform: translateY(6px) scale(1.02, 0.96); }
+  to { transform: translateY(-32px) scale(1.06); }
+}
+.start-bloom {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  pointer-events: none;
+  background-color: var(--sky-bottom);   /* the page's own sky (styles.css body), so the next page opens onto the same sky */
+  background-image:
+    radial-gradient(60% 50% at 74% 100%, var(--sky-sun), transparent 70%),
+    linear-gradient(to top, var(--sky-warmth), transparent 62%),
+    var(--sky-image);
+  background-size: cover;
+  background-position: center;
+  clip-path: circle(0 at 50% 50%);
+}
+.start-bloom-ring {
+  position: fixed;
+  z-index: 301;
+  border-radius: 50%;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 1px var(--ripple-edge),
+    inset 0 0 28px 2px var(--ripple-glow),
+    0 0 36px 4px var(--ripple-halo);
+}
+
+/* The list: one glass panel, four rows with soft rules between */
+.next-list {
+  display: grid;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border-radius: 24px;
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-glass);
+}
+.next-row-item { max-width: none; }
+.next-row-item + .next-row-item { border-top: 1px solid color-mix(in srgb, var(--ink) 8%, transparent); }
+.next-row {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr) 20px;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) 18px;
+  border-radius: 18px;
+  color: var(--ink);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--duration-quick) var(--ease-out), transform var(--duration-quick) var(--ease-out);
+}
+.next-row:hover { color: var(--ink); }
+.next-row:active { transform: scale(0.99); transition-duration: var(--duration-press); }
+.next-row:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
+.next-row-tile {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1.5px var(--control-line);
+  color: var(--action);
+}
+.next-row-icon { width: 22px; height: 22px; }
+.next-row-words { display: grid; gap: 2px; min-width: 0; }
+.next-row-title { font-size: var(--text-lead); font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; }
+.next-row-text { color: var(--ink-muted); font-size: var(--text-ui); line-height: 1.45; text-wrap: pretty; }
+.next-row-start { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--space-1); margin-top: 4px; color: var(--action); font-size: var(--text-small); font-weight: 600; }
+.next-row-time { color: var(--ink-muted); font-weight: 500; font-variant-numeric: tabular-nums; }
+.next-row-chevron { width: 20px; height: 20px; color: var(--ink-muted); transition: transform var(--duration-quick) var(--ease-out); }
+
+@media (hover: hover) and (pointer: fine) {
+  .next-feature:hover { transform: translateY(-2px); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--action) 55%, transparent), var(--shadow-float); }
+  .next-feature:hover .next-feature-action::after { transform: translateX(3px); }
+  .next-row:hover { background: color-mix(in srgb, var(--tint) 80%, transparent); }
+  .next-row:hover .next-row-chevron { transform: translateX(2px); }
+  .unit-link:hover { background: var(--tint); }
+  .unit-link:hover .unit-number { transform: scale(1.05); }
+}
+
+/* ==========================================================================
+   6. The path: every unit as one row of a list card, overlapping the band's lower edge
+   ========================================================================== */
+.unit-list {
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  border-radius: 24px;
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-glass);
+}
+.unit-row { position: relative; max-width: none; }
+/* The trail: a thin line from each unit's tile down to the next one's, like stops on a route.
+   It runs from tile centre to tile centre, so it stays joined however tall a row is. */
+.unit-row:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: calc(20px + 1.5rem - 1px);
+  top: calc(var(--space-2) + 1.5rem);
+  bottom: calc((var(--space-2) + 1.5rem) * -1);
+  border-left: 2px solid var(--unit-trail);
+  pointer-events: none;
+}
+.unit-link {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr) auto 20px;
+  align-items: start;
+  gap: var(--space-3);
+  padding: var(--space-2) 20px;
+  border-radius: var(--radius-control);
+  color: var(--ink);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--duration-quick) var(--ease-out), background-color var(--duration-quick) var(--ease-out);
+}
+.unit-link:hover { color: var(--ink); }
+.unit-link:active { transform: scale(0.99); transition-duration: var(--duration-press); }
+/* The unit's marker: its number in a paper circle with a hairline ring, like a stop on the
+   line that joins them. The first unit, where you start, wears the accent. */
+.unit-number {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1.5px var(--control-line);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--text-lead);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition: transform var(--duration-base) var(--ease-out);
+}
+.unit-row:first-child .unit-number { box-shadow: inset 0 0 0 2px var(--action); color: var(--action); }
+.unit-link > .unit-icon { --icon-size: 3rem; position: relative; z-index: 1; }
+.unit-row:first-child .unit-link > .unit-icon { box-shadow: var(--glow-ember); }   /* where to start: Ember's glow */
+.unit-words { display: grid; gap: 4px; min-width: 0; }
+.unit-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--space-1); }
+.unit-title { font-size: var(--text-lead); font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; }
+.unit-start {                                     /* "Start here" on the first unit: the next thing to do */
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-wash);
+  box-shadow: inset 0 0 0 1px var(--action);
+  color: var(--action);
+  font-size: var(--text-small);
+  font-weight: 600;
+  line-height: 1.4;
+}
+.unit-tagline { color: var(--ink-muted); font-size: var(--text-body); line-height: 1.45; text-wrap: pretty; }
+/* What the unit covers: its lessons as plain lines, number first, like a table of contents */
+.unit-lessons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: 4px var(--space-3);
+  margin-top: var(--space-1);
+}
+.unit-lesson { display: flex; gap: var(--space-1); color: var(--ink); font-size: var(--text-small); line-height: 1.45; }
+.unit-lesson-number { flex: none; min-width: 1.75rem; color: var(--ink-muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+.unit-meta { margin-top: 0.25rem; color: var(--ink-muted); font-size: var(--text-ui); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.unit-chevron { width: 20px; height: 20px; margin-top: 0.25rem; color: var(--ink-muted); transition: transform var(--duration-quick) var(--ease-out); }
+
+@media (hover: hover) and (pointer: fine) {
+  .unit-link:hover { background: var(--tint); }
+  .unit-link:hover .unit-chevron { transform: translateX(2px); }
+}
+
+/* ==========================================================================
+   7. The last invitation: the dusk paint edge to edge, a large Ember standing in front
+      of the card's empty left edge, one line and one button
    ========================================================================== */
 .closing {
   position: relative;
   isolation: isolate;
-  display: grid;
-  align-content: start;
-  min-height: 100vh;
-  min-height: 100svh;
   overflow: clip;
-  padding: clamp(6rem, 13vw, 11rem) var(--gutter) 0;
+  padding-bottom: var(--home-gap);
+  background: none;
+}
+.band-sky { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.band-cloud-1 { top: 12%; left: -8%; width: 30rem; }
+.band-cloud-2 { top: 48%; left: 62%; width: 34rem; }
+.band-cloud-3 { top: 76%; left: 18%; width: 28rem; height: 6rem; opacity: 0.55; }
+.closing-inner {
+  display: grid;
+  grid-template-columns: calc(var(--closing-ember) * 0.7) minmax(0, 1fr);   /* the card starts under Ember's right side */
+  align-items: end;
+}
+.closing-ember {
+  z-index: 2;
+  grid-column: 1;
+  grid-row: 1;
+  width: var(--closing-ember);
+  margin-bottom: calc(var(--closing-ember) * -0.04);
+}
+.closing-card { grid-column: 2; grid-row: 1; }
+.closing-card {
+  padding: var(--space-5) var(--space-5) var(--space-5) calc(var(--closing-ember) * 0.3 + var(--space-4));   /* room on the left for Ember */
+  border-radius: 28px;
   background:
-    radial-gradient(56rem 32rem at 50% 108%, rgb(227 97 42 / 0.5), transparent 70%),
-    linear-gradient(180deg, var(--stage) 0%, #22100B 60%, #2E120B 100%);
-  text-align: center;
+    radial-gradient(80% 120% at 100% 0%, color-mix(in srgb, var(--unit-1-a) 20%, transparent), transparent 60%),
+    var(--glass-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-glass);
 }
-.closing-inner { position: relative; z-index: 2; display: grid; justify-items: center; gap: 1rem; max-width: 46rem; margin: 0 auto; }
-.closing-title { margin: 0; color: var(--on-stage); font-size: clamp(2.4rem, 5vw, 4.8rem); font-weight: 800; letter-spacing: -0.045em; line-height: 1; text-wrap: balance; }
-.closing-lead { margin: 0 0 0.75rem; font-size: 1.15rem; }
-.closing .closing-word {
-  --rise: 1;
-  padding: 0 0.1em;                              /* room for the last letter, which reaches past its box */
-  position: absolute;
-  left: 50%;
-  bottom: -0.1em;
-  z-index: 1;
-  margin: 0;
-  max-width: none;
-  color: #E8782E;                                 /* one fire colour, fading into the floor below */
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 34%, rgb(0 0 0 / 0.35) 70%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000 0%, #000 34%, rgb(0 0 0 / 0.35) 70%, transparent 100%);
-  font-family: var(--font-display);
-  font-size: clamp(9rem, 36vw, 34rem);
-  font-weight: 800;
-  letter-spacing: -0.06em;
-  line-height: 0.8;
-  white-space: nowrap;
-  transform: translate(-50%, calc((1 - var(--rise)) * 48%));
-  pointer-events: none;
-}
+.closing-title { margin: 0 0 var(--space-1); font-size: var(--text-h1); line-height: 1.08; letter-spacing: -0.03em; }
+.closing-card .home-lead { margin-bottom: var(--space-3); }
+.closing-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 
 /* ==========================================================================
-   7. Motion off: nothing is pinned, everything shows its final state
-   ========================================================================== */
-@media (prefers-reduced-motion: reduce) {
-  .tour, .inside, .growth { height: auto; }
-  .tour-pin, .inside-pin, .growth-pin { position: static; height: auto; }
-  .inside-pin { padding-bottom: var(--space-6); }
-}
-html[data-motion="off"] .tour,
-html[data-motion="off"] .inside,
-html[data-motion="off"] .growth { height: auto; }
-html[data-motion="off"] .tour-pin,
-html[data-motion="off"] .inside-pin,
-html[data-motion="off"] .growth-pin { position: static; height: auto; }
-html[data-motion="off"] .inside-pin { padding-bottom: var(--space-6); }
-
-/* ==========================================================================
-   8. Smaller screens
+   Smaller screens
    ========================================================================== */
 @media (max-width: 899px) {
-  .tour-canvas { grid-template-columns: minmax(0, 1fr); width: 460px; padding: 22px; gap: 16px; }
-  .tc-title { font-size: 30px; }
-  .tc-bar { grid-template-columns: 84px minmax(0, 1fr) 48px; }
-  .tc-compare { grid-template-columns: minmax(0, 1fr); }
-  .tour-stage { grid-template-rows: minmax(0, 1fr) auto; gap: 0.75rem; }
-  .tour-caption { position: relative; top: auto; right: auto; width: auto; translate: 0 8px; padding: 0.95rem 1rem; }
-  .tour-caption[data-open="true"] { translate: 0 0; }
-  .tour-caption[data-open="false"] { visibility: hidden; }
-  .tour-caption-ember { width: 52px; margin-top: -1.9rem; }
-  .tour-caption-title { font-size: 1.15rem; }
-  .tour-caption-text { font-size: 0.92rem; }
-  .skills-top { grid-template-columns: minmax(0, 1fr); }
-  .skill-grid { grid-template-columns: minmax(0, 1fr); }
-  .growth-pin { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; gap: 0.75rem; padding-bottom: 1.25rem; }
-  .growth-ways { display: none; }
-  .growth-lead { font-size: 1rem; }
-  .growth-title { font-size: clamp(2rem, 8vw, 3rem); }
-  .growth-ember { width: clamp(150px, 42vw, 240px); }
-  .growth-scene::before { width: 12rem; }
-  .growth-scene::after { width: 11rem; }
+  /* Ember on top, then the two halves of the headline, centred */
+  .hero-scene { grid-template-columns: minmax(0, 1fr); justify-items: center; row-gap: var(--space-1); }
+  .hero-stage { grid-column: 1; grid-row: 1; }
+  .hero-title { grid-column: 1; grid-row: 2; grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .hero-line-left, .hero-line-right { grid-column: 1; grid-row: auto; justify-self: center; text-align: center; }
+  /* What's next: two columns, the tall card across the top with Ember on its right */
+  .next-layout { grid-template-columns: minmax(0, 1fr); }
+  .next-feature { grid-template-rows: auto auto; }
+  .next-feature-words { grid-column: 1; }
+  .next-feature-action { grid-column: 1; grid-row: 2; }
+  .next-feature-ember { grid-column: 2; grid-row: 1 / span 2; width: 8.5rem; }
+  .skills-hero { gap: var(--space-4); padding: var(--space-4); }
 }
-@media (max-width: 767px) {
-  .hero-inner { grid-template-columns: minmax(0, 1fr); align-content: start; min-height: 0; gap: 0.5rem; padding-top: 0.5rem; }
-  .hero-ember { order: -1; }
-  .hero-ember .ember-perch { width: clamp(150px, 44vw, 210px); }
-  .hero-bubble { top: auto; bottom: 86%; left: 50%; transform: translateX(-20%); }
-  .ask-card { border-radius: 22px; padding: 0.95rem 0.9rem 0.8rem 1.1rem; }
-  .ask-input { font-size: 1.08rem; }
-  .ask-reply { min-height: 9rem; }
-  .hero-actions .button { flex: 1 1 14rem; }
-  .tour-pin, .inside-pin { padding-top: calc(var(--header-height) + 0.6rem); gap: 0.6rem; }
-  .tour-lead { font-size: 0.95rem; }
-  .tour-chrome { grid-template-columns: auto 1fr; }
-  .tour-address { display: none; }
-  .tour-bar { flex-wrap: wrap; justify-content: center; border-radius: 22px; }
-  .tour-tab { padding: 0 0.65rem; }
-  .tour-tab-number { display: none; }
-  .tour-tab-line { left: 0.65rem; right: 0.65rem; }
-  .tour-skip { flex-basis: 100%; min-height: 36px; border-left: 0; border-top: 1px solid rgb(255 255 255 / 0.12); border-radius: 0 0 18px 18px; }
-  .skill-card { padding: 1.2rem; border-radius: 24px; }
-  .sort-task { grid-template-columns: minmax(0, 1fr); }
-  .sort-choices { justify-self: start; }
-  .growth-node-name { font-size: 0.8rem; }
-  .growth-node-xp { font-size: 0.7rem; }
+@media (max-width: 759px) {
+  .skills .choreo-stage { grid-template-columns: minmax(0, 1fr); }
+  .skills-hero { grid-template-columns: minmax(0, 1fr); }
+  .skills-hero-grid { display: none; }             /* the four cards sit right above it */
+  .skills-numeral { font-size: calc(var(--text-hero) * 3); }
 }
-@media (max-width: 719px) {
-  .inside { height: auto; padding-bottom: var(--space-6); }
-  .inside-pin { position: static; height: auto; }
+@media (max-width: 639px) {
+  .skills-hero { padding: var(--space-4) var(--space-3); }
+  .hero { padding-top: calc(var(--header-height) + var(--space-2)); }
+  .hero-actions { flex-direction: column; width: 100%; }
+  .demo-window { border-radius: var(--radius-surface); }
+  .demo-top { display: grid; grid-template-columns: minmax(0, 1fr) var(--demo-ember); align-items: end; padding: 12px var(--space-2) 0; }
+  .demo-ember { position: relative; right: auto; bottom: auto; grid-column: 2; grid-row: 1; }
+  .demo-steps { grid-column: 1 / -1; grid-row: 2; grid-template-columns: repeat(4, minmax(0, 1fr)); padding-bottom: 12px; }
+  .demo-stage { padding: var(--space-3) var(--space-2); }
+  .demo-guesses { grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }
+  .demo-guess { min-height: 3rem; }
+  .demo-word { grid-template-columns: 4.5rem minmax(0, 1fr) 2.5rem; gap: 4px 12px; padding: 12px var(--space-2); }
+  .demo-pick { grid-column: 1 / -1; grid-row: 2; text-align: left; }
+  .demo-reveal { padding: var(--space-2); }
+  .demo-next { width: 100%; }
+  .next-layout { gap: var(--space-2); }
+  .next-feature { padding: var(--space-3); }
+  .next-feature-words { grid-column: 1 / -1; }
+  .next-feature-ember { grid-row: 2; width: 6.5rem; margin-right: calc(var(--space-1) * -1); }
+  .next-row { grid-template-columns: 2.5rem minmax(0, 1fr) 20px; align-items: start; padding: var(--space-2) 12px; gap: 12px; }
+  .next-row-chevron { margin-top: 0.25rem; }
+  .next-row-tile { width: 2.5rem; height: 2.5rem; }
+  .unit-link { grid-template-columns: 2.25rem minmax(0, 1fr) 20px; gap: 4px var(--space-2); padding: var(--space-2) 12px; }
+  .unit-number { grid-row: 1 / span 2; align-self: start; width: 2.25rem; height: 2.25rem; border-radius: 10px; font-size: var(--text-ui); }
+  .unit-link > .unit-icon { --icon-size: 2.25rem; grid-row: 1 / span 2; align-self: start; }
+  .unit-row:not(:last-child)::after { left: calc(12px + 1.125rem - 1px); top: calc(var(--space-2) + 1.125rem); bottom: calc((var(--space-2) + 1.125rem) * -1); }
+  .unit-meta { grid-column: 2; grid-row: 2; }
+  .unit-chevron { grid-column: 3; grid-row: 1 / span 2; }
+  /* Ember stands in front of the card's empty top edge */
+  .closing-inner { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .closing-ember { grid-row: 1; margin: 0 0 calc(var(--closing-ember) * -0.2); }
+  .closing-card { grid-column: 1; grid-row: 2; width: 100%; padding: calc(var(--closing-ember) * 0.2 + var(--space-3)) var(--space-3) var(--space-4); }
 }
+
+/* ==========================================================================
+   Motion off: Ember and the headline are simply there, views swap at once and bars
+   appear already filled. (css/phoenix.css stops every pose and the blink.)
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .hero-ember > .ember, .hero-ember::before, .hero-line, .hero-bubble, .hero-copy, .hero-aura, .hero-sky { animation: none; }
+  .demo-view, .js .demo-view:not([data-active="true"]),
+  .demo-reveal, .js .demo-view[data-revealed="false"] .demo-reveal { transform: none; transition: none; }
+  .demo-bar i, .demo-step-bar i, .demo-step-item { transition: none; }
+  .next-feature, .next-feature:hover, .next-row, .next-feature-action::after { transform: none; transition: none; }
+}
+html[data-motion="off"] .next-feature,
+html[data-motion="off"] .next-feature:hover,
+html[data-motion="off"] .next-row,
+html[data-motion="off"] .next-feature-action::after { transform: none; transition: none; }
+html[data-motion="off"] .hero-ember > .ember,
+html[data-motion="off"] .hero-ember::before,
+html[data-motion="off"] .hero-line,
+html[data-motion="off"] .hero-bubble,
+html[data-motion="off"] .hero-copy,
+html[data-motion="off"] .hero-aura,
+html[data-motion="off"] .hero-sky { animation: none; }
+html[data-motion="off"] .demo-view,
+html[data-motion="off"].js .demo-view:not([data-active="true"]),
+html[data-motion="off"] .demo-reveal,
+html[data-motion="off"].js .demo-view[data-revealed="false"] .demo-reveal { transform: none; transition: none; }
+html[data-motion="off"] .demo-bar i,
+html[data-motion="off"] .demo-step-bar i,
+html[data-motion="off"] .demo-step-item { transition: none; }
+
+/* ==========================================================================
+   6b. The path scene (wide screens with motion on; js/home.js setupPathScene).
+       The units section pins while you scroll through it, and the seven units become a
+       stack of cards. The card on top holds still for a moment, then the next one (its top
+       edge waiting at the foot of the screen) rises over it, and the cards already passed
+       settle back behind, their top edges showing.
+       Each card is the unit's real link, tinted in the unit's colour. On the left, a quiet
+       index lights the unit on top. Without the scene (narrow screens, reduced motion) the
+       plain list above is what shows, and the index stays hidden.
+   ========================================================================== */
+.path-index { display: none; }
+
+.path[data-scene="on"] .path-scene { position: relative; height: 420vh; }
+.path[data-scene="on"] .path-stage {
+  position: sticky;
+  top: var(--header-height, 4.5rem);                /* pinned just under the site's floating header */
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+  align-items: center;
+  gap: var(--space-6);
+  height: calc(100vh - var(--header-height, 4.5rem));
+  overflow: clip;                                   /* the next card rises from the foot of the screen */
+}
+.path[data-scene="on"] .path-left { display: grid; align-content: center; gap: var(--space-4); }
+.path[data-scene="on"] .home-head { margin-bottom: 0; }
+
+/* The index: each unit's tile and title on one glass panel; the unit on top of the deck is lit */
+.path[data-scene="on"] .path-index {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: var(--space-1);
+  list-style: none;
+  border-radius: 22px;
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-glass);
+}
+.path-index-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: none;
+  padding: 0.375rem 0.75rem 0.375rem 0.375rem;
+  border-radius: 14px;
+  color: var(--ink-muted);
+  font-size: var(--text-small);
+  font-weight: 600;
+  transition: background-color 280ms var(--ease-out), color 280ms var(--ease-out), box-shadow 280ms var(--ease-out);
+}
+.path-index-item > .unit-icon { --icon-size: 1.75rem; flex: none; transition: opacity 280ms var(--ease-out); }
+.path-index-item[data-stop="ahead"] > .unit-icon { opacity: 0.45; }
+.path-index-item[data-stop="here"] { background: var(--raised); box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 6%, transparent), 0 6px 16px -10px color-mix(in srgb, var(--ink) 30%, transparent); color: var(--ink); }
+
+/* The deck: every card the same height, stacked in one spot */
+.path[data-scene="on"] .path-deck { position: relative; height: calc(var(--deck-h, 28rem) + var(--space-6) + 3rem); }
+.path[data-scene="on"] .unit-list {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+.path[data-scene="on"] .unit-row {
+  position: absolute;
+  top: var(--space-6);
+  left: 0;
+  right: 0;
+  width: min(38rem, 100%);
+  height: var(--deck-h, auto);
+  margin-inline: auto;
+  transform-origin: 50% 0;                          /* cards behind shrink toward their top edge, so it shows */
+  will-change: transform, opacity;
+}
+.path[data-scene="on"] .unit-row::after { display: none; }
+.path[data-scene="on"] .unit-row:not([data-stop="here"]) { pointer-events: none; }
+
+/* A card: the unit's tile, length and way in on top, then its title, its line and its lessons */
+.path[data-scene="on"] .unit-link {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "icon meta go" "words words words";
+  align-content: start;
+  gap: var(--space-3);
+  height: 100%;
+  padding: var(--space-5);
+  border-radius: 28px;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--deck-a, var(--action)) 16%, transparent), transparent 11rem),
+    var(--raised);                                  /* solid, so the cards behind never show through */
+  box-shadow: inset 0 1px 0 var(--glass-edge), 0 1px 2px color-mix(in srgb, var(--ink) 6%, transparent), 0 24px 48px -24px color-mix(in srgb, var(--ink) 34%, transparent);
+}
+.path[data-scene="on"] .unit-link > .unit-icon { grid-area: icon; --icon-size: 3.5rem; }
+.path[data-scene="on"] .unit-row:first-child .unit-link > .unit-icon { box-shadow: none; }
+.path[data-scene="on"] .unit-meta {
+  grid-area: meta;
+  justify-self: end;
+  align-self: center;
+  margin: 0;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  color: var(--ink-muted);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+.path[data-scene="on"] .unit-words { grid-area: words; gap: var(--space-2); }
+.path[data-scene="on"] .unit-title { font-family: var(--font-display); font-size: var(--text-h2); font-weight: 600; line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance; }
+.path[data-scene="on"] .unit-tagline { max-width: 46ch; font-size: var(--text-lead); line-height: 1.45; }
+/* Its lessons: soft rows, each numbered on a tint of the unit's colour */
+.path[data-scene="on"] .unit-lessons { grid-template-columns: minmax(0, 1fr); gap: var(--space-1); margin-top: var(--space-1); }
+.path[data-scene="on"] .unit-lesson {
+  align-items: center;
+  gap: 0.75rem;
+  padding: var(--space-1) 0.75rem var(--space-1) var(--space-1);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+  font-size: var(--text-ui);
+  font-weight: 600;
+}
+.path[data-scene="on"] .unit-lesson-number {
+  display: grid;
+  place-items: center;
+  min-width: 2.5rem;
+  height: 1.75rem;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--deck-a, var(--action)) 26%, var(--raised));
+  color: var(--ink);
+  font-size: var(--text-small);
+  font-weight: 700;
+}
+/* The way in: a round ink button in the card's top corner */
+.path[data-scene="on"] .unit-chevron {
+  grid-area: go;
+  align-self: center;
+  box-sizing: content-box;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  padding: 0.75rem;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--raised);
+}
+@media (hover: hover) and (pointer: fine) {
+  .path[data-scene="on"] .unit-link:hover {
+    background:
+      linear-gradient(180deg, color-mix(in srgb, var(--deck-a, var(--action)) 22%, transparent), transparent 11rem),
+      var(--raised);
+  }
+}
+.path[data-scene="on"] .unit-link:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }

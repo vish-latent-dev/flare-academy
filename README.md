@@ -6,13 +6,23 @@ Flare Academy is a free AI-fluency learning portal for high school students in g
 
 ## Status
 
-The site works end to end: a 3D launch page, a light landing page, a learning path with streaks and daily goals, an interactive Ember who guides a walkthrough, and all 7 modules (22 one-page lessons with diagrams, quick checks, Try-its and exercises; the Training Lab; a quiz for every module). All lesson text, questions and sources are first drafts marked DRAFT that the team rewrites and checks. Nothing counts as finished until `documentation/competition-checklist.md` says so.
+The site works end to end: a 3D launch page, a landing page where every section moves, a learning path with streaks, daily goals and chests, full-screen lessons one card at a time, an interactive Ember who guides a walkthrough, and all 7 modules (22 one-page lessons with diagrams, quick checks, Try-its and exercises; the Training Lab; a quiz for every module). All lesson text, questions and sources are first drafts marked DRAFT that the team rewrites and checks. Nothing counts as finished until `documentation/competition-checklist.md` says so.
 
 ## Open it on your computer
 
 1. Open Terminal in this folder.
 2. Run `python3 -m http.server 8000`
 3. Open http://localhost:8000
+
+## Check it before you submit
+
+Run `node tools/check-site.cjs` (it needs only Node.js). It checks:
+
+- the course data and every local link;
+- for unsafe code;
+- how saving and XP handle damaged, blocked or full storage.
+
+It also counts what only students can finish: DRAFT text, unchecked sources, unreviewed questions and the team ID. Where each rating-form item stands is in `documentation/rubric-evidence.md`.
 
 ## How the project is organized
 
@@ -23,13 +33,14 @@ The site works end to end: a 3D launch page, a light landing page, a learning pa
 | `css/styles.css`, `css/lesson.css` | The design system (colors, type, pill buttons, the floating header, page transitions), and the look of lessons, engines, quiz and Training Lab | Built (Member A refines) |
 | `documentation/look-and-motion.md` | The one look and motion spec every page follows | Built |
 | `css/phoenix.css`, `js/ember-art.js`, `js/fx.js` | Ember's layered art, poses and press reactions; drifting embers | Built (Member A refines) |
+| `js/icons.js` | Every icon on the site, from the Pika Icons free pack (MIT, notice inside the file) | Built |
 | `js/launch.js`, `js/launch-gl.js`, `css/launch.css` | The launch page's chapters and its WebGL particle phoenix | Built |
 | `js/path.js`, `js/onboarding.js`, `css/path.css`, `css/onboarding.css` | The learning path (units, lesson nodes, chests, streak, daily goals, Ember's growth) and first-visit setup | Built |
 | `js/walkthrough.js`, `css/walkthrough.css`, `js/layers.js`, `css/layers.css` | The zoomed walkthrough with Ember, and the pull-apart layers on the landing page | Built |
 | `js/config.js` | Site name, tagline and team ID, in one place | Built |
 | `js/curriculum.js`, `js/sources.js`, `js/content/` | The course registry, warm-up and Toolkit; shared sources; one file per module with its lessons, quiz questions and sources | All 7 modules drafted (DRAFT) |
 | `js/storage.js`, `js/progress.js` | Saving progress; XP, badges and Ember's stage | Built |
-| `js/app.js`, `js/home.js`, `js/progress-page.js`, `js/info-pages.js` | Navigation, page transitions and progress display; the landing page; Progress, Toolkit and References | Built |
+| `js/app.js`, `js/home.js`, `js/progress-page.js`, `js/references-page.js`, `js/info-pages.js` | The three page frames (landing nav, course sidebar and tab bar, full-screen lessons), page transitions and the stats; the landing page; Progress; References; Toolkit | Built |
 | `js/lesson-player.js`, `js/diagrams.js`, `js/tryit.js` | The one-page lesson and its outline rail, the lesson diagrams, and the five Try-it engines | Built |
 | `js/quiz.js`, `js/activities.js`, `js/phoenix.js` | Quizzes, the Training Lab, Ember's behavior | Built (other modules' activities and quizzes: State) |
 | `assets/` | Ember's layered art, the intro phoenix, and the favicon | Built (AI-generated art, see the asset register) |

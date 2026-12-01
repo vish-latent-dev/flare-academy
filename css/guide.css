@@ -1,61 +1,78 @@
-/* guide.css: Ember beside the lesson card, with his cue for that card (js/guide.js).
-   On wide screens Ember stands to the right of the card with his bubble under him.
-   On narrower screens he sits in one row above the card, so he never covers a control.
-   Owner: Member A. */
+/* guide.css: Ember, the guide beside every lesson and quiz card (js/guide.js).
+   Wide screens (75em and up): Ember stands in the right margin, big, for the whole lesson
+   or quiz. He arrives once when the page opens and then stays put; only his speech bubble
+   changes, fading up beneath him when he has something to say: what to notice on a card,
+   and why every checked answer is right or not quite. His poses come from css/phoenix.css.
+   Narrow screens: no margin, so the bubble follows the card as a quiet note, and Ember
+   himself joins the bottom bar when an answer is checked (css/answer-feel.css).
+   He never covers a control. Owner: Member A. */
 
-.focus-ember {
-  display: grid;
-  align-content: start;
-  justify-items: center;
-  gap: 0.85rem;
-}
-.focus-ember[hidden] { display: none; }
-.focus-ember-art { width: 150px; }
-.focus-ember-art .ember { width: 100%; }
-
-/* Ember's bubble: the kicker says which kind of card it is, then one or two sentences */
-.focus-bubble {
-  position: relative;
-  width: 100%;
-  padding: 0.9rem 1rem;
-  border: 1px solid var(--hairline);
-  border-radius: 20px;
-  background: var(--raised);
-  box-shadow: 0 1px 2px rgb(60 32 20 / 0.05), 0 18px 36px -24px rgb(90 50 30 / 0.45);
-  transition: background-color 240ms var(--ease-out), border-color 240ms var(--ease-out);
-}
-/* The little point aims up at Ember */
-.focus-bubble::before {
-  content: "";
-  position: absolute;
-  top: -8px;
-  left: 50%;
-  width: 14px;
-  height: 14px;
-  border-top: 1px solid var(--hairline);
-  border-left: 1px solid var(--hairline);
-  background: inherit;
-  transform: translateX(-50%) rotate(45deg);
-}
-/* Ember's cue always shows here: Escape and Dismiss elsewhere close other bubbles, not this one */
-.focus-bubble[data-open="false"] { display: block; }
-.focus-bubble-kicker { margin: 0 0 0.25rem; color: var(--action); font-size: 0.85rem; font-weight: 750; }
-.focus-bubble-text { margin: 0; color: var(--ink); font-size: 0.98rem; font-weight: 550; line-height: 1.5; }
-.focus-bubble[data-tone="correct"], .focus-bubble[data-tone="complete"] { border-color: rgb(34 86 61 / 0.35); background: var(--good-wash); }
-.focus-bubble[data-tone="retry"] { border-color: rgb(113 57 31 / 0.3); background: var(--bad-wash); }
-.focus-bubble[data-tone="correct"] .focus-bubble-kicker, .focus-bubble[data-tone="complete"] .focus-bubble-kicker { color: var(--good); }
+/* ---------- Narrow screens: a quiet note under the card ---------- */
+.focus-ember { display: grid; align-content: start; }
+.companion { display: none; }
+.focus-bubble { padding: 0 0 0 var(--space-2); border: 0; border-left: 1px solid var(--hairline); background: none; }
+.focus-bubble[hidden] { display: none; }
+/* The note always shows here: Escape and Dismiss elsewhere close other bubbles, not this one */
+.focus-bubble[data-open="false"]:not([hidden]) { display: block; }
+.focus-bubble-kicker { margin: 0 0 0.25rem; color: var(--ink); font-size: var(--text-small); font-weight: 600; }
+.focus-bubble-text { max-width: 60ch; margin: 0; color: var(--ink-muted); font-size: var(--text-small); line-height: 1.55; }
+.focus-bubble[data-tone="correct"] .focus-bubble-kicker { color: var(--good); }
 .focus-bubble[data-tone="retry"] .focus-bubble-kicker { color: var(--bad); }
-.focus-bubble[data-tone]:not([data-tone=""]) { animation: bubble-news 320ms var(--ease-out); }
-@keyframes bubble-news { from { transform: translateY(6px); } }
 
-/* Up to wide screens: Ember and his bubble in one row above the card */
-@media (max-width: 69.99em) {
-  .focus-ember { grid-template-columns: 64px minmax(0, 1fr); align-items: center; justify-items: stretch; gap: 0.75rem; }
-  .focus-ember-art { width: 64px; }
-  .focus-bubble { padding: 0.7rem 0.9rem; border-radius: 16px; }
-  .focus-bubble::before { top: 50%; left: -8px; border-top: 0; border-bottom: 1px solid var(--hairline); transform: translateY(-50%) rotate(45deg); }
-  .focus-bubble-text { font-size: 0.94rem; }
+/* ---------- Wide screens: Ember in the margin, his bubble under him ---------- */
+@media (min-width: 75em) {
+  .focus-ember { justify-items: center; gap: var(--space-2); width: 100%; max-width: 16rem; }
+  .companion { display: block; order: -1; width: 200px; }   /* Ember first, his bubble under him */
+  .companion .ember { width: 100%; }
+  /* He arrives once, rising onto the page, then stands still between cards */
+  .companion { animation: companion-arrive 640ms var(--ease-out) both; }
+  /* The bubble is a paper card with a small tail pointing up at him */
+  /* The bubble is Ember's voice: warm paper with a gold-to-orange rim (the rim turns green
+     or red with the answer) and a small tail pointing up at him */
+  .focus-bubble {
+    --rim: linear-gradient(135deg, var(--gold), var(--orange) 55%, var(--action));
+    --rim-tail: var(--gold);
+    position: relative;
+    width: 100%;
+    padding: var(--space-2);
+    border: 2px solid transparent;
+    border-radius: 18px;
+    background: linear-gradient(var(--raised), var(--raised)) padding-box, var(--rim) border-box;
+    box-shadow: var(--shadow-card), 0 10px 30px -12px color-mix(in srgb, var(--orange) 45%, transparent);
+    transform-origin: 50% 0;
+  }
+  .focus-bubble::before {
+    content: "";
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    width: 14px;
+    height: 14px;
+    translate: -50% 0;
+    border-top: 2px solid var(--rim-tail);
+    border-left: 2px solid var(--rim-tail);
+    border-top-left-radius: 3px;
+    background: var(--raised);
+    transform: rotate(45deg);
+  }
+  .focus-bubble-kicker { display: flex; align-items: center; gap: 0.375rem; font-size: var(--text-ui); font-weight: 700; }
+  .focus-bubble-text { color: var(--ink); font-size: var(--text-ui); line-height: 1.5; }
+  .focus-bubble[data-tone="correct"] { --rim: linear-gradient(135deg, var(--good), color-mix(in srgb, var(--good) 55%, var(--gold))); --rim-tail: var(--good); }
+  .focus-bubble[data-tone="retry"] { --rim: linear-gradient(135deg, var(--bad), color-mix(in srgb, var(--bad) 55%, var(--gold))); --rim-tail: var(--bad); }
+  /* A small mark before the kicker says the tone at a glance: a tick, or a turn-around arrow */
+  .focus-bubble:is([data-tone="correct"], [data-tone="retry"]) .focus-bubble-kicker::before {
+    content: "";
+    width: 1.125rem;
+    height: 1.125rem;
+    flex: none;
+    background: currentColor;
+    -webkit-mask: var(--tone-mark) center / contain no-repeat;
+    mask: var(--tone-mark) center / contain no-repeat;
+  }
+  .focus-bubble[data-tone="correct"] { --tone-mark: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 12.5l5 5L19.5 7'/%3E%3C/svg%3E"); }
+  .focus-bubble[data-tone="retry"] { --tone-mark: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 12a7.5 7.5 0 1 0 2.2-5.3'/%3E%3Cpath d='M4.5 3.5v4h4'/%3E%3C/svg%3E"); }
 }
+@keyframes companion-arrive { from { opacity: 0; transform: translateY(24px); } }
 
-/* A diagram part Ember names, when diagrams.js can't highlight it itself */
-.diagram [data-guide-focus="true"] { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 12px; }
+/* A diagram part the note names, when diagrams.js can't highlight it itself */
+.diagram [data-guide-focus="true"] { outline: 1.5px solid var(--action); outline-offset: 3px; border-radius: var(--radius-control); }

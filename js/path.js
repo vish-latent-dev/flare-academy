@@ -1,44 +1,41 @@
 // path.js: the learning path page (learn.html). Owner: Member B.
-// Draws each module as a unit banner and a winding trail of round buttons (lessons,
-// a key idea chest, the activity and the quiz), the stats row, today's goals, the
-// streak and Ember's growth. When you come back from a lesson, the steps you just
-// finished fill in one by one and Ember hops to your next lesson.
-// Every number comes from progress.js and the saved record. Ember is scripted.
+// Draws each module as a unit: a coloured banner, then a winding trail of big round step
+// buttons (lessons, key ideas, the activity, the quiz) ending in the unit's feather. The step
+// that's up next carries a card with everything about it and a Start +XP button, and Ember
+// stands beside it (touch him: js/ember-art.js). Later units offer a "Jump ahead" bubble.
+// A preview window at the top of the side column shows the details of whichever step you
+// point at or focus, and the step that's up next the rest of the time. Every step is a real
+// link, so opening one plays the ripple page change. When you come back from a lesson, the
+// steps you just finished fill in one by one. Every number comes from progress.js and the
+// saved record. Ember is scripted.
 
-const PATH_ROW = 112;              // px from one node's center to the next
-const PATH_NODE = 72;              // node width and height
-const PATH_TOP_PAD = 44;           // room above the first node for the "Start" tab
 const PATH_SEEN_KEY = "flareAcademy.pathSeen";   // what the path showed last time, this tab only
-const PATH_SVG = "http://www.w3.org/2000/svg";
 
-// Simple 24 by 24 icons. Each part is a filled shape unless it says stroke.
-const PATH_ICONS = {
-  book: [{ d: "M3.5 5.2c2.9-1.1 5.7-.9 7.8.7v13.2c-2.1-1.4-4.9-1.6-7.8-.5z" }, { d: "M20.5 5.2c-2.9-1.1-5.7-.9-7.8.7v13.2c2.1-1.4 4.9-1.6 7.8-.5z" }],
-  flask: [{ d: "M9 2.8h6v1.9h-1.1v4.1l5.3 8.9c.9 1.5-.2 3.5-2 3.5H6.8c-1.8 0-2.9-2-2-3.5l5.3-8.9V4.7H9z" }],
-  trophy: [
-    { d: "M7 3.5h10v4.8a5 5 0 0 1-10 0z" },
-    { d: "M7 5.6H4.6v1.1a3 3 0 0 0 2.8 3M17 5.6h2.4v1.1a3 3 0 0 1-2.8 3", stroke: 1.8 },
-    { d: "M10.7 12.8h2.6v3.6h-2.6z" },
-    { d: "M7.5 16.6h9v3.4h-9z" }
-  ],
-  check: [{ d: "M5 12.6l4.4 4.4L19.2 7.4", stroke: 3.4 }],
-  flame: [{ d: "M12 2.5c.8 3.4 5.6 5.6 5.6 11.1a5.6 5.6 0 0 1-11.2 0c0-2.3 1-4.1 2.4-5.3.1 1.8.9 3 2.1 3.5-.6-3.3-.2-6.8 1.1-9.3z" }],
-  bolt: [{ d: "M13.4 2.5 5.6 13.3h5.2l-1.3 8.2 8-11.2h-5.3z" }],
-  spark: [{ d: "M12 4.5c.9 4.6 2.9 6.6 7.5 7.5-4.6.9-6.6 2.9-7.5 7.5-.9-4.6-2.9-6.6-7.5-7.5 4.6-.9 6.6-2.9 7.5-7.5z" }],
-  feather: [{ d: "M19.5 3.5C12 4 6.8 9.6 6.3 16.6L4 20.5l1.3.7 2.3-3.6c6.9-.6 11.6-6.6 11.9-14.1z" }],
-  close: [{ d: "M6.5 6.5l11 11M17.5 6.5l-11 11", stroke: 2.2 }]
+// Which Pika icon (js/icons.js) each part of the path uses.
+const PATH_ICON_NAMES = {
+  tick: "tick", lock: "lock", chevron: "chevronRight", ideas: "gift", feather: "award", close: "close"
 };
+
+// The icon on each kind of step's round button.
+const STEP_ICONS = { lesson: "lesson", activity: "activity", chest: "gift", quiz: "quiz" };
+
+// How far each step sits from the middle of the trail, in turn (-1 is far left, 1 far right),
+// so the steps wind down the page like a path. The pattern restarts in every unit.
+const TRAIL_SWAY = [0, 0.75, 1, 0.75, 0, -0.75, -1, -0.75];
+
+// Which of Ember's five stages stands beside each unit's trail, so he grows along the path.
+const UNIT_EMBER_STAGES = [1, 2, 2, 3, 4, 4, 5];
 
 // Everything the page keeps track of while it's open.
 const pathPage = {
-  units: [],             // one entry per module: { module, steps, element, list, rows, direction }
+  units: [],             // one entry per module: { module, steps, element }
   steps: new Map(),      // step key → step, for every step on the page
   shownDone: new Set(),  // step keys currently drawn as finished
+  openKey: "",           // the step whose card is open
   currentKey: "",        // the step drawn as "up next"
-  ember: null,           // the perch that holds Ember and her bubble
-  popover: null,
-  openKey: "",           // the step whose popover is open
-  shownXP: 0             // the XP number the stats row shows right now
+  previewKey: "",        // the step shown in the preview window
+  previewTimer: 0,       // the short wait before the preview goes back to "up next"
+  ember: null            // the Ember who stands beside the step that's up next
 };
 
 /* ---------- Motion and small helpers ---------- */
@@ -54,28 +51,9 @@ function pathWait(ms) {
   return new Promise((resolve) => setTimeout(resolve, pathMotionAllowed() ? ms : 0));
 }
 
-// Makes one small icon from PATH_ICONS.
+// Makes one small icon for the path, from the shared Pika icon set.
 function makePathIcon(name, className) {
-  const svg = document.createElementNS(PATH_SVG, "svg");
-  svg.setAttribute("viewBox", "0 0 24 24");
-  svg.setAttribute("aria-hidden", "true");
-  svg.setAttribute("focusable", "false");
-  svg.setAttribute("class", "lp-icon " + (className || ""));
-  PATH_ICONS[name].forEach((part) => {
-    const shape = document.createElementNS(PATH_SVG, "path");
-    shape.setAttribute("d", part.d);
-    if (part.stroke) {
-      shape.setAttribute("fill", "none");
-      shape.setAttribute("stroke", "currentColor");
-      shape.setAttribute("stroke-width", String(part.stroke));
-      shape.setAttribute("stroke-linecap", "round");
-      shape.setAttribute("stroke-linejoin", "round");
-    } else {
-      shape.setAttribute("fill", "currentColor");
-    }
-    svg.append(shape);
-  });
-  return svg;
+  return makeIcon(PATH_ICON_NAMES[name] || name, "lp-icon " + (className || ""));
 }
 
 // Says something once to screen readers through the page's polite live region.
@@ -84,40 +62,26 @@ function pathAnnounce(text) {
   if (announcer) announcer.textContent = text;
 }
 
-// Counts a number up (or down) inside an element over a short time.
-function countPathNumber(element, from, to, ms, format) {
-  const show = (value) => { element.textContent = format ? format(value) : String(value); };
-  if (!pathMotionAllowed() || from === to) { show(to); return; }
-  const start = performance.now();
-  const step = (now) => {
-    const t = Math.min(1, (now - start) / ms);
-    const eased = 1 - Math.pow(1 - t, 3);
-    show(Math.round(from + (to - from) * eased));
-    if (t < 1) requestAnimationFrame(step);
-  };
-  requestAnimationFrame(step);
-}
+/* ---------- Steps: what is in each unit's list ---------- */
 
-/* ---------- Steps: what is on each unit's trail ---------- */
-
-// Lists one module's trail: its lessons, the key idea chest, the activity (if any) and the quiz.
+// Lists one module's steps: its lessons, the key ideas, the activity (if any) and the quiz.
 function getUnitSteps(module) {
   const steps = module.lessons.map((lesson, index) => ({
     key: module.id + "/" + lesson.id, kind: "lesson", module, stepId: lesson.id, lesson,
     title: lesson.title, number: module.number + "." + (index + 1), position: index + 1,
     minutes: lesson.minutes, xp: XP_PER_LESSON
   }));
-  steps.push({ key: module.id + "/chest", kind: "chest", module, title: "Key idea chest" });
+  steps.push({ key: module.id + "/chest", kind: "chest", module, title: "Key ideas" });
   if (module.activity) {
     steps.push({ key: module.id + "/activity", kind: "activity", module, stepId: "activity",
-      title: module.activity.title, minutes: module.activity.minutes, xp: XP_PER_ACTIVITY });
+      title: "Activity: " + module.activity.title, minutes: module.activity.minutes, xp: XP_PER_ACTIVITY });
   }
   steps.push({ key: module.id + "/quiz", kind: "quiz", module, stepId: "quiz",
     title: "Unit " + module.number + " quiz", xp: XP_PER_QUIZ_PASS });
   return steps;
 }
 
-// True if a step is finished in the saved record. A chest counts as open once its unit's lessons are.
+// True if a step is finished in the saved record. Key ideas count as open once the unit's lessons are.
 function isPathStepDone(state, step) {
   if (step.kind === "lesson") return isLessonDone(state, step.module.id, step.stepId);
   if (step.kind === "activity") return isActivityDone(state, step.module);
@@ -125,14 +89,14 @@ function isPathStepDone(state, step) {
   return countLessonsDone(state, step.module) === step.module.lessons.length;
 }
 
-// The keys of every finished step (and open chest) in the saved record.
+// The keys of every finished step (and open key ideas) in the saved record.
 function getDoneKeys(state) {
   const keys = [];
   pathPage.steps.forEach((step) => { if (isPathStepDone(state, step)) keys.push(step.key); });
   return keys;
 }
 
-// The first unfinished step (never a chest) among the steps drawn as finished.
+// The first unfinished step (never the key ideas) among the steps drawn as finished.
 function findCurrentKey(doneKeys) {
   for (const step of pathPage.steps.values()) {
     if (step.kind !== "chest" && !doneKeys.has(step.key)) return step.key;
@@ -140,81 +104,14 @@ function findCurrentKey(doneKeys) {
   return "";
 }
 
-// How a step is drawn: done, current or ahead (a chest is open or locked).
+// How a step is drawn: done, current or ahead (key ideas are open or locked).
 function getStepStatus(step) {
   if (step.kind === "chest") return pathPage.shownDone.has(step.key) ? "open" : "locked";
   if (pathPage.shownDone.has(step.key)) return "done";
   return step.key === pathPage.currentKey ? "current" : "ahead";
 }
 
-/* ---------- Layout: where each node sits on the winding trail ---------- */
-
-// How far the trail swings left and right, from the width it has.
-function getSwing(width) {
-  return Math.round(Math.max(36, Math.min(84, (width / 2 - PATH_NODE / 2 - 16) * 0.5)));
-}
-
-// The sideways offset of the node in row "index": a smooth wave, mirrored on every other unit.
-function getRowOffset(index, direction, swing) {
-  return Math.round(Math.sin(index * Math.PI / 4) * swing) * direction;
-}
-
-// Places every node of one unit, then redraws its trail line.
-function layoutUnit(unit) {
-  const width = unit.list.clientWidth;
-  const swing = getSwing(width);
-  unit.width = width;
-  unit.rows.forEach((row, index) => {
-    row.offset = getRowOffset(index, unit.direction, swing);
-    row.element.style.setProperty("--x", row.offset + "px");
-  });
-  if (unit.note) unit.note.style.setProperty("--x", unit.rows[unit.rows.length - 1].offset + "px");
-  drawTrail(unit);
-}
-
-// Builds an SVG path through the centers of rows "from" to "to", with smooth S-curves between them.
-function getTrailShape(unit, from, to) {
-  const point = (index) => ({ x: unit.width / 2 + unit.rows[index].offset, y: PATH_TOP_PAD + index * PATH_ROW + PATH_ROW / 2 });
-  let shape = "";
-  for (let index = from; index <= to; index += 1) {
-    const here = point(index);
-    if (index === from) { shape = "M" + here.x + " " + here.y; continue; }
-    const before = point(index - 1);
-    const bend = PATH_ROW * 0.5;
-    shape += " C" + before.x + " " + (before.y + bend) + " " + here.x + " " + (here.y - bend) + " " + here.x + " " + here.y;
-  }
-  return shape;
-}
-
-// Redraws one unit's dotted trail and the gold part you've walked so far.
-function drawTrail(unit) {
-  if (!unit.width) return;   // not laid out yet
-  const height = PATH_TOP_PAD + unit.rows.length * PATH_ROW;
-  unit.svg.setAttribute("viewBox", "0 0 " + unit.width + " " + height);
-  unit.svg.setAttribute("width", String(unit.width));
-  unit.svg.setAttribute("height", String(height));
-  unit.base.setAttribute("d", getTrailShape(unit, 0, unit.rows.length - 1));
-  const reached = getReachedRow(unit);
-  unit.walked.setAttribute("d", reached > 0 ? getTrailShape(unit, 0, reached) : "");
-}
-
-// The last row the gold trail reaches: the current node, or the last finished one.
-function getReachedRow(unit) {
-  let reached = -1;
-  unit.rows.forEach((row, index) => {
-    const status = getStepStatus(row.step);
-    if (status === "done" || status === "open" || status === "current") reached = index;
-  });
-  return reached;
-}
-
-// Places every unit again (after a resize or a change).
-function layoutAllUnits() {
-  pathPage.units.forEach(layoutUnit);
-  placeEmber();
-  placePopover();
-  fitStickySide();
-}
+/* ---------- The side column stays in view ---------- */
 
 // The side column sticks under the header. If it's taller than the window, it scrolls
 // with the page until its bottom shows, then sticks there instead.
@@ -224,9 +121,8 @@ function fitStickySide() {
   side.style.top = "";
   const style = getComputedStyle(side);
   if (style.position !== "sticky") return;
-  const below = (parseFloat(style.getPropertyValue("--app-top")) || 0) + 16;   // the app shell's top bar, if any
+  const below = parseFloat(style.top) || 16;   // path.css puts it just under the app shell's top bar
   if (side.offsetHeight > window.innerHeight - below - 16) side.style.top = (window.innerHeight - side.offsetHeight - 16) + "px";
-  else side.style.top = below + "px";
 }
 
 /* ---------- Building the page ---------- */
@@ -238,446 +134,372 @@ function renderTourButton() {
   top.append(makeButton("button button-quiet button-small lp-tour-button", "Take the tour", () => startPathTour()));
 }
 
-// Fills in the title line under "Your path": the lesson that's up next.
-function renderLead(state) {
+// Fills in the line under "Your path": the step that's up next.
+function renderLead() {
   const lead = document.getElementById("lp-lead");
   if (!lead) return;
   const step = pathPage.steps.get(pathPage.currentKey);
-  if (!step) { lead.textContent = "You've finished every unit. Ember is a Phoenix."; return; }
+  if (!step) { lead.textContent = "You’ve finished every unit. Ember is a Phoenix."; return; }
   const name = step.kind === "lesson" ? "Lesson " + step.number + ", " + step.title : step.title;
   lead.replaceChildren(document.createTextNode("Up next: " + name + ". "));
-  const jump = makeButton("text-button lp-jump", "Go to it", () => focusStep(pathPage.currentKey, true));
-  lead.append(jump);
+  lead.append(makeButton("text-button lp-jump", "Go to it", () => focusStep(pathPage.currentKey, true)));
 }
 
-// Draws the seven unit banners and their trails.
+// Draws the seven units and the end of the path.
 function renderUnits(state) {
   const holder = document.getElementById("lp-units");
   holder.replaceChildren();
-  pathPage.units.forEach((unit, index) => {
-    holder.append(buildUnit(state, unit, index));
-  });
+  const current = pathPage.steps.get(pathPage.currentKey);
+  const currentIndex = current ? MODULES.indexOf(current.module) : -1;
+  pathPage.units.forEach((unit, index) => holder.append(buildUnit(state, unit, index, currentIndex)));
   holder.append(buildFinale(state));
 }
 
-// One unit: the coloured banner, then the trail of nodes.
-function buildUnit(state, unit, index) {
+// One unit: its banner, a "Jump ahead" bubble if it's a later unit you haven't started,
+// then the winding trail of its steps and its feather.
+function buildUnit(state, unit, index, currentIndex) {
   const module = unit.module;
   const section = makeElement("section", "lp-unit");
   section.style.setProperty("--unit", "var(--module-" + module.number + ")");
   section.setAttribute("aria-labelledby", "unit-title-" + module.id);
-  section.append(buildBanner(state, module, index === 0));
-
-  const trail = makeElement("div", "lp-trail");
-  unit.svg = document.createElementNS(PATH_SVG, "svg");
-  unit.svg.setAttribute("class", "lp-trail-line");
-  unit.svg.setAttribute("aria-hidden", "true");
-  unit.base = document.createElementNS(PATH_SVG, "path");
-  unit.base.setAttribute("class", "lp-trail-base");
-  unit.walked = document.createElementNS(PATH_SVG, "path");
-  unit.walked.setAttribute("class", "lp-trail-walked");
-  unit.svg.append(unit.base, unit.walked);
-
-  unit.list = makeElement("ol", "lp-steps");
-  unit.list.setAttribute("aria-label", "Unit " + module.number + " steps");
-  unit.rows = unit.steps.map((step, rowIndex) => buildRow(step, rowIndex));
-  unit.rows.forEach((row) => unit.list.append(row.element));
-
-  unit.note = buildFeatherNote(state, module);
-  trail.append(unit.svg, unit.list, unit.note);
-  section.append(trail);
+  const trail = makeElement("ol", "lp-trail");
+  trail.setAttribute("aria-label", "Unit " + module.number + " steps");
+  unit.steps.forEach((step, stepIndex) => trail.append(buildRow(step, stepIndex)));
+  trail.append(buildFeatherRow(state, module, unit.steps.length));
+  section.append(buildUnitHead(state, module, index === 0));
+  if (currentIndex >= 0 && index > currentIndex && getModuleStepsDone(state, module) === 0) section.append(buildJumpAhead(module, index === currentIndex + 1));
+  const wrap = makeElement("div", "lp-trail-wrap");
+  wrap.dataset.side = index % 2 ? "left" : "right";
+  wrap.append(trail);
+  if (index !== currentIndex) wrap.append(buildUnitEmber(index));
+  section.append(wrap);
   unit.element = section;
   return section;
 }
 
-// The coloured banner: "Unit 1", the title, the tagline, progress and an Overview button.
-function buildBanner(state, module, isFirst) {
-  const banner = makeElement("header", "lp-banner");
-  if (isFirst) banner.dataset.tour = "unit";
-  const text = makeElement("div", "lp-banner-text");
-  const title = makeElement("h3", "lp-banner-title", module.title);
+// The unit's banner: its app-style icon, number, title and one sentence, a progress bar and the Overview button.
+function buildUnitHead(state, module, isFirst) {
+  const head = makeElement("header", "lp-unit-head");
+  if (isFirst) head.dataset.tour = "unit";
+  const title = makeElement("h3", "lp-unit-title");
+  title.append(makeElement("span", "lp-unit-number", "Unit " + module.number), makeElement("span", "lp-unit-name", module.title));
   title.id = "unit-title-" + module.id;
-  text.append(makeElement("p", "lp-banner-kicker", "Unit " + module.number), title, makeElement("p", "lp-banner-tagline", module.tagline));
-
-  const side = makeElement("div", "lp-banner-side");
   const done = getModuleStepsDone(state, module);
   const total = getStepsInModule(module);
-  side.append(
-    makeElement("p", "lp-banner-count", done + " of " + total + " steps"),
-    makeMeter("meter lp-banner-meter", "Unit " + module.number + " progress", done, total),
-    makeButton("lp-banner-button", "Overview", () => openOverview(module))
+  const progress = makeElement("div", "lp-unit-progress");
+  progress.append(
+    makeMeter("meter lp-unit-meter", "Unit " + module.number + " progress", done, total),
+    makeElement("span", "lp-unit-count", done + " of " + total + " steps")
   );
-  banner.append(text, side);
-  return banner;
+  const overview = makeButton("button button-quiet button-small lp-unit-overview", "Overview", () => openOverview(module));
+  overview.setAttribute("aria-label", "Unit " + module.number + " overview");
+  if (typeof makeUnitIcon === "function") head.append(makeUnitIcon(module, "unit-icon-lg"));
+  head.append(title, overview, makeElement("p", "lp-unit-tagline", module.tagline), progress);
+  return head;
 }
 
-// One row of the trail: the round button for one step.
-function buildRow(step, rowIndex) {
+// A touchable Ember standing beside a unit's trail, at the stage he'd be by then.
+// He's an extra for the pointer, so he stays out of the keyboard's tab order.
+function buildUnitEmber(index) {
+  const holder = makeElement("div", "lp-unit-ember");
+  const ember = makeEmberImage("lp-unit-ember-art", 104, UNIT_EMBER_STAGES[index] || 1);
+  if (typeof attachEmberInteractions === "function") attachEmberInteractions(ember);
+  ember.tabIndex = -1;
+  ember.setAttribute("aria-hidden", "true");
+  holder.append(ember);
+  return holder;
+}
+
+// A bubble at the top of a later unit: every unit is open, so you can start it now.
+// Only the first later unit carries the note on why to go in order, so it isn't repeated.
+function buildJumpAhead(module, withNote) {
+  const box = makeElement("div", "lp-jump-ahead");
+  const link = makeElement("a", "lp-jump-link");
+  link.href = getStepAddress(module.id, module.lessons[0].id);
+  link.append(makePathIcon("play", "lp-jump-icon"), makeElement("span", "", "Jump ahead to Unit " + module.number));
+  box.append(link);
+  if (withNote) box.append(makeElement("p", "lp-jump-note", "Every unit is open. Units 1 and 2 explain ideas the others build on."));
+  return box;
+}
+
+// One step on the trail: a big round button with its icon. Pressing it opens the step's
+// card underneath, which holds everything about it and the real link to start it (so the
+// ripple page change still plays). Its name is read out by screen readers but not shown.
+function buildRow(step, index) {
   const element = makeElement("li", "lp-row");
-  element.style.setProperty("--i", String(rowIndex));
+  element.dataset.kind = step.kind;
+  const sway = TRAIL_SWAY[index % TRAIL_SWAY.length];
+  element.style.setProperty("--sway", String(sway));
+  element.style.setProperty("--i", String(index));
+  element.dataset.side = sway > 0 ? "left" : "right";
+  const cardId = "step-card-" + step.key.replace("/", "-");
   const node = makeElement("button", "path-node");
   node.type = "button";
   node.dataset.kind = step.kind;
   node.dataset.key = step.key;
-  node.setAttribute("aria-controls", "lp-popover");
   node.setAttribute("aria-expanded", "false");
-  node.addEventListener("click", () => togglePopover(step.key));
-  if (step.kind === "chest" && step.module === MODULES[0]) node.dataset.tour = "chest";   // the tour points at the first chest
-  if (step.kind === "chest") node.append(buildChestArt());
-  else node.append(makeElement("span", "path-node-face"));
-  element.append(node);
-  const row = { step, element, node, offset: 0 };
+  node.setAttribute("aria-controls", cardId);
+  node.addEventListener("click", () => toggleStepCard(step.key));
+  if (step.kind === "chest" && step.module === MODULES[0]) node.dataset.tour = "chest";   // the tour points at the first unit's key ideas
+  const disc = makeElement("span", "lp-node-disc");
+  disc.setAttribute("aria-hidden", "true");
+  disc.append(makeElement("span", "lp-mark"));
+  const name = makeElement("span", "visually-hidden lp-row-title", (step.number ? step.number + " " : "") + step.title);
+  node.append(makeElement("span", "visually-hidden lp-row-status"), disc, name);
+  const card = makeElement("div", "lp-callout");
+  card.id = cardId;
+  card.hidden = true;
+  element.append(node, card);
+  const row = { step, element, node, card };
   pathPage.steps.get(step.key).row = row;
-  return row;
+  return element;
 }
 
-// The chest: a box and a lid drawn in CSS, with a glow that shows when it opens.
-function buildChestArt() {
-  const chest = makeElement("span", "lp-chest");
-  chest.append(makeElement("span", "lp-chest-glow"), makeElement("span", "lp-chest-base"), makeElement("span", "lp-chest-lid"));
-  chest.setAttribute("aria-hidden", "true");
-  return chest;
-}
-
-// The line under each quiz: which feather passing it earns.
-function buildFeatherNote(state, module) {
-  const note = makeElement("p", "lp-feather-note");
+// The last stop of each unit: the feather that finishing the unit earns. It isn't a link.
+function buildFeatherRow(state, module, index) {
   const earned = isModuleComplete(state, module);
-  note.dataset.earned = String(earned);
-  note.append(makePathIcon("feather", "lp-feather-icon"),
-    makeElement("span", "", earned ? module.badge.name + " feather earned" : "Finish the unit to earn the " + module.badge.name + " feather"));
-  return note;
+  const element = makeElement("li", "lp-row lp-row-feather");
+  element.dataset.status = earned ? "earned" : "locked";
+  const sway = TRAIL_SWAY[index % TRAIL_SWAY.length];
+  element.style.setProperty("--sway", String(sway));
+  element.style.setProperty("--i", String(index));
+  element.dataset.side = sway > 0 ? "left" : "right";
+  const body = makeElement("div", "lp-row-static");
+  const disc = makeElement("span", "lp-node-disc");
+  disc.setAttribute("aria-hidden", "true");
+  const mark = makeElement("span", "lp-mark");
+  mark.append(makePathIcon(earned ? "feather" : "lock"));
+  disc.append(mark);
+  body.append(makeElement("span", "visually-hidden", (earned ? "Earned: " : "Locked: ") + module.badge.name + " feather. " + (earned ? "" : "Finish every step to earn it.")), disc);
+  body.title = module.badge.name + " feather";
+  element.append(body);
+  return element;
 }
 
-// The end of the path: Ember fully grown, and what it takes to get there.
+// The end of the path, as one glass card: Ember as a Phoenix (grey until you get there), the
+// final badge and what it takes, and the seven feathers so far, one dot each in its unit's colour.
 function buildFinale(state) {
   const finale = makeElement("section", "lp-finale");
   finale.setAttribute("aria-labelledby", "lp-finale-title");
   const done = hasFinalBadge(state);
   finale.dataset.done = String(done);
-  const art = makeElement("div", "lp-finale-ember");
-  if (typeof createEmber === "function") art.append(createEmber(5));
-  const title = makeElement("h3", "lp-finale-title", done ? "Phoenix Rising" : "The end of the path");
-  title.id = "lp-finale-title";
-  finale.append(art, title, makeElement("p", "lp-finale-text", done
-    ? "Every unit is finished and Ember is a Phoenix. You earned the " + FINAL_BADGE.name + " badge."
-    : "Finish all 7 units to earn the " + FINAL_BADGE.name + " badge and see Ember fully grown."));
+  const art = makeElement("span", "lp-finale-art");
+  art.setAttribute("aria-hidden", "true");
+  if (typeof makeEmberImage === "function") art.append(makeEmberImage("lp-finale-ember", 96, STAGES.length));
+  finale.append(art, buildFinaleWords(state, done));
   return finale;
 }
 
-/* ---------- Node states ---------- */
-
-// Describes a step for screen readers, like "Lesson 1.2, Reading, then coaching. Up next."
-function describeStep(step, status, state) {
-  const words = { done: "Finished.", current: "Up next.", ahead: "Not started yet.", open: "Open. Press to read the key ideas.", locked: "Locked until the unit's lessons are finished." };
-  let name = step.title;
-  if (step.kind === "lesson") name = "Lesson " + step.number + ", " + step.title;
-  if (step.kind === "activity") name = "Activity, " + step.title;
-  if (step.kind === "chest") name = "Unit " + step.module.number + " key idea chest";
-  let extra = "";
-  if (step.kind === "quiz" && state.quizBest[step.module.id] !== undefined) extra = " Best score " + state.quizBest[step.module.id] + " of 5.";
-  return name + ". " + words[status] + extra;
-}
-
-// Draws one node in its status: its colour, its icon and its label.
-function paintNode(step, state) {
-  const row = step.row;
-  if (!row) return;
-  const status = getStepStatus(step);
-  row.node.dataset.status = status;
-  row.element.dataset.status = status;
-  row.node.setAttribute("aria-label", describeStep(step, status, state));
-  if (step.kind === "chest") return;
-  if (status === "current") row.node.dataset.tour = "next";
-  else delete row.node.dataset.tour;
-  const face = row.node.querySelector(".path-node-face");
-  const icon = status === "done" ? "check" : { lesson: "book", activity: "flask", quiz: "trophy" }[step.kind];
-  if (face.dataset.icon !== icon) {
-    face.dataset.icon = icon;
-    face.replaceChildren(makePathIcon(icon));
-  }
-  updateStartTab(row, status === "current");
-}
-
-// Shows or removes the bouncing "Start" tab above the current node.
-function updateStartTab(row, isCurrent) {
-  const existing = row.element.querySelector(".lp-start");
-  if (!isCurrent) { if (existing) existing.remove(); return; }
-  if (existing) return;
-  const step = row.step;
-  const tab = makeElement("span", "lp-start", step.kind === "quiz" ? "Quiz" : "Start");
-  tab.setAttribute("aria-hidden", "true");
-  row.element.append(tab);
-}
-
-// Draws every node, the trails and the unit progress in their current statuses.
-function paintAllNodes(state) {
-  pathPage.steps.forEach((step) => paintNode(step, state));
-  pathPage.units.forEach(drawTrail);
-}
-
-/* ---------- Ember on the path ---------- */
-
-// Makes the perch that holds Ember and her "Up next" bubble.
-function buildEmberPerch() {
-  const perch = makeElement("div", "lp-ember");
-  perch.dataset.tour = "ember";
-  const bubble = makeElement("div", "lp-ember-bubble");
-  bubble.append(makeElement("p", "lp-ember-bubble-kicker", "Up next"), makeElement("p", "lp-ember-bubble-title", ""));
-  const spot = makeElement("div", "lp-ember-art");
-  if (typeof createEmber === "function") {
-    const ember = createEmber();
-    spot.append(ember);
-    if (typeof attachEmberInteractions === "function") attachEmberInteractions(ember);
-  }
-  perch.append(bubble, spot);
-  return perch;
-}
-
-// Writes Ember's bubble for the current step.
-function fillEmberBubble() {
-  const perch = pathPage.ember;
-  const step = pathPage.steps.get(pathPage.currentKey);
-  if (!perch || !step) return;
-  const title = perch.querySelector(".lp-ember-bubble-title");
-  title.textContent = step.kind === "lesson" ? step.number + " " + step.title : step.title;
-}
-
-// Size of Ember and her bubble, smaller on phones.
-function getEmberSizes(width) {
-  return width < 480 ? { ember: 64, bubble: 128, gap: 12 } : { ember: 88, bubble: 176, gap: 20 };
-}
-
-// True if two boxes ({left, top, right, bottom}) overlap.
-function pathBoxesOverlap(a, b) {
-  return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
-}
-
-// Works out a place for Ember beside the current node (and her bubble above or below her)
-// that stays inside the trail and never covers another node or the "Start" tab.
-function chooseEmberPlace(unit, rowIndex, bubbleHeight) {
-  const sizes = getEmberSizes(unit.width);
-  const offset = unit.rows[rowIndex].offset;
-  const centerX = unit.width / 2 + offset;
-  const centerY = PATH_ROW / 2;
-  const half = PATH_NODE / 2;
-  const blockers = [{ left: centerX - 44, right: centerX + 44, top: centerY - half - 46, bottom: centerY - half - 4 }];
-  unit.rows.forEach((row, index) => {
-    if (index === rowIndex) return;
-    const x = unit.width / 2 + row.offset;
-    const y = centerY + (index - rowIndex) * PATH_ROW;
-    blockers.push({ left: x - half - 6, right: x + half + 6, top: y - half - 8, bottom: y + half + 8 });
+// The finale's words: the title, what earns the final badge, and the feathers so far.
+function buildFinaleWords(state, done) {
+  const words = makeElement("div", "lp-finale-words");
+  const title = makeElement("h3", "lp-finale-title", done ? "Phoenix Rising" : "The end of the path");
+  title.id = "lp-finale-title";
+  words.append(title, makeElement("p", "lp-finale-text", done
+    ? "Every unit is finished and Ember is a Phoenix. You earned the " + FINAL_BADGE.name + " badge."
+    : "Finish all " + MODULES.length + " units to earn the " + FINAL_BADGE.name + " badge and see Ember fully grown."));
+  const badges = getModuleBadges(state);
+  const feathers = makeElement("div", "lp-finale-feathers");
+  const dots = makeElement("span", "lp-finale-dots");
+  dots.setAttribute("aria-hidden", "true");
+  badges.forEach((badge) => {
+    const dot = makeElement("span", "lp-finale-dot");
+    dot.dataset.earned = String(badge.earned);
+    dot.style.setProperty("--dot", "var(--unit-" + badge.module.number + "-b)");
+    dots.append(dot);
   });
-  const firstSide = offset > 0 ? -1 : 1;
-  const topLimit = -(PATH_TOP_PAD + rowIndex * PATH_ROW) + 4;
-  const bottomLimit = (unit.rows.length - rowIndex) * PATH_ROW + 40;
-  const fits = (box) => box.left >= 6 && box.right <= unit.width - 6 && box.top >= topLimit && box.bottom <= bottomLimit
-    && !blockers.some((blocker) => pathBoxesOverlap(box, blocker));
-  for (const bubbleSpot of ["above", "below", "none"]) {
-    for (const side of [firstSide, -firstSide]) {
-      const left = side > 0 ? centerX + half + sizes.gap : centerX - half - sizes.gap - sizes.ember;
-      const ember = { left, right: left + sizes.ember, top: centerY + half - sizes.ember, bottom: centerY + half };
-      const bubbleLeft = side > 0 ? left : left + sizes.ember - sizes.bubble;
-      const bubbleTop = bubbleSpot === "above" ? ember.top - 10 - bubbleHeight : ember.bottom + 8;
-      const bubble = { left: bubbleLeft, right: bubbleLeft + sizes.bubble, top: bubbleTop, bottom: bubbleTop + bubbleHeight };
-      if (fits(ember) && (bubbleSpot === "none" || fits(bubble))) return { side, bubbleSpot, ember, bubble, sizes };
-    }
+  const earned = badges.filter((badge) => badge.earned).length;
+  feathers.append(dots, makeElement("span", "lp-finale-count", earned + " of " + badges.length + " feathers"));
+  words.append(feathers);
+  return words;
+}
+
+/* ---------- Step states ---------- */
+
+// The hidden word that starts a step's name for screen readers, like "Finished."
+function getStatusWords(status) {
+  return { done: "Finished. ", current: "Up next. ", ahead: "", open: "Open. ", locked: "Locked. " }[status];
+}
+
+// How many questions a unit quiz has. learn.html doesn't load quiz.js, so 10 is the fallback.
+function getQuizLength() {
+  return typeof QUIZ_LENGTH === "number" ? QUIZ_LENGTH : 10;
+}
+
+// The score that passes a unit quiz (progress.js), or 8 if it isn't loaded.
+function getQuizPassMark() {
+  return typeof PASSING_SCORE === "number" ? PASSING_SCORE : 8;
+}
+
+// The small muted text beside a step: minutes and XP, questions, a best score or why it's locked.
+function getStepMeta(step, status, state) {
+  if (step.kind === "chest") {
+    const count = step.module.lessons.length;
+    return status === "open" ? count + " cards to read" : "Opens after the " + count + " lessons";
   }
-  const left = centerX + half + sizes.gap;
-  return { side: 1, bubbleSpot: "none", ember: { left, top: centerY + half - sizes.ember }, bubble: null, sizes };
-}
-
-// Moves Ember's perch into the current node's row and places her and her bubble.
-function placeEmber() {
-  const perch = pathPage.ember;
-  const step = pathPage.steps.get(pathPage.currentKey);
-  if (!perch) return;
-  if (!step || !step.row) { perch.hidden = true; return; }
-  perch.hidden = false;
-  const unit = pathPage.units.find((item) => item.module === step.module);
-  const rowIndex = unit.rows.indexOf(step.row);
-  if (perch.parentElement !== step.row.element) step.row.element.append(perch);
-  const bubble = perch.querySelector(".lp-ember-bubble");
-  const sizes = getEmberSizes(unit.width);
-  bubble.style.width = sizes.bubble + "px";
-  const place = chooseEmberPlace(unit, rowIndex, bubble.offsetHeight || 64);
-  perch.style.setProperty("--ember-size", place.sizes.ember + "px");
-  const art = perch.querySelector(".lp-ember-art");
-  art.style.left = place.ember.left + "px";
-  art.style.top = place.ember.top + "px";
-  perch.dataset.side = place.side > 0 ? "right" : "left";
-  bubble.hidden = place.bubbleSpot === "none";
-  if (place.bubble) {
-    bubble.dataset.spot = place.bubbleSpot;
-    bubble.style.left = place.bubble.left + "px";
-    bubble.style.top = place.bubble.top + "px";
-  }
-}
-
-// Ember hops from where she is to her new place, so the move reads as one motion.
-function hopEmber() {
-  const art = pathPage.ember && pathPage.ember.querySelector(".lp-ember-art");
-  const before = art ? art.getBoundingClientRect() : null;
-  placeEmber();
-  fillEmberBubble();
-  if (!art || !before || !pathMotionAllowed() || typeof art.animate !== "function") return;
-  const after = art.getBoundingClientRect();
-  const dx = before.left - after.left;
-  const dy = before.top - after.top;
-  art.animate([
-    { transform: "translate(" + dx + "px, " + dy + "px)" },
-    { transform: "translate(" + dx / 2 + "px, " + (dy / 2 - 46) + "px)", offset: 0.5 },
-    { transform: "translate(0, 0)" }
-  ], { duration: 720, easing: "cubic-bezier(0.65, 0, 0.35, 1)" });
-}
-
-/* ---------- The popover for one node ---------- */
-
-// Builds the one popover the page reuses for every node.
-function buildPopover() {
-  const popover = makeElement("div", "lp-popover");
-  popover.id = "lp-popover";
-  popover.setAttribute("role", "dialog");
-  popover.setAttribute("aria-labelledby", "lp-popover-title");
-  popover.hidden = true;
-  return popover;
-}
-
-// The popover's words and button for one step.
-function fillPopover(step, state) {
-  const popover = pathPage.popover;
-  const status = getStepStatus(step);
-  popover.dataset.status = status;
-  popover.replaceChildren(makeElement("span", "lp-popover-arrow"));
-  const kicker = makeElement("p", "lp-popover-kicker", getPopoverKicker(step));
-  const title = makeElement("h3", "lp-popover-title", step.kind === "chest" ? "Key idea chest" : step.title);
-  title.id = "lp-popover-title";
-  popover.append(kicker, title, makeElement("p", "lp-popover-meta", getPopoverMeta(step, state)));
-  popover.append(makeElement("p", "lp-popover-note", getPopoverNote(step, status, state)));
-  const action = buildPopoverAction(step, status);
-  if (action) popover.append(action);
-}
-
-// The small line above the popover title, like "Lesson 2 of 3".
-function getPopoverKicker(step) {
-  if (step.kind === "lesson") return "Lesson " + step.position + " of " + step.module.lessons.length + " in unit " + step.module.number;
-  if (step.kind === "activity") return "Activity in unit " + step.module.number;
-  if (step.kind === "quiz") return "Unit " + step.module.number + " quiz";
-  return "Unit " + step.module.number + " reward";
-}
-
-// The time and reward line, like "12 min, +10 XP".
-function getPopoverMeta(step, state) {
-  if (step.kind === "chest") return step.module.lessons.length + " key idea cards inside";
   if (step.kind === "quiz") {
     const best = state.quizBest[step.module.id];
-    return "5 questions, pass with 4. +" + step.xp + " XP" + (best !== undefined ? ". Best so far: " + best + " of 5" : "");
+    return best !== undefined ? "Best " + best + " of " + getQuizLength() : getQuizLength() + " questions, +" + step.xp + " XP";
   }
   return (step.minutes ? step.minutes + " min, " : "") + "+" + step.xp + " XP";
 }
 
-// One sentence on what this step's status means.
-function getPopoverNote(step, status, state) {
+// The icon inside a step's button: a tick when done, a lock or a gift for key ideas, otherwise its kind.
+function buildNodeIcon(step, status) {
+  if (status === "done") return makePathIcon("tick");
+  if (status === "locked") return makePathIcon("lock");
+  return makePathIcon(STEP_ICONS[step.kind] || "lesson");
+}
+
+// Says where today's goal will be after this step, or that the goal is already met.
+function describeGoalAfter(step, state) {
+  const goal = getDailyGoal(state);
+  const today = getTodayXP(state);
+  if (today >= goal) return "Today's goal is done. This adds to your total.";
+  const verb = step.kind === "quiz" ? "Passing it takes" : "Finishing it takes";
+  return verb + " today's goal to " + Math.min(goal, today + step.xp) + " of " + goal + " XP.";
+}
+
+// The words under a step's facts: today's goal for the step up next, otherwise where it stands.
+function describeStepState(step, status, state) {
+  if (status === "current") return describeGoalAfter(step, state);
+  if (status === "done") return "Finished. Open it again any time to review.";
+  if (status === "locked") return "Opens after the unit's " + step.module.lessons.length + " lessons.";
+  if (status === "open") return "Ready to read: one card per lesson.";
+  return "Not started yet. Every step is open.";
+}
+
+// Fills a step's card: what it is, where it sits in the unit, how long it takes, where it
+// stands, and a big button: Start +XP (a real link to the step), Review, or Read key ideas.
+function fillStepCard(row, step, status, state) {
+  const card = row.card;
+  if (!card) return;
+  const steps = getUnitSteps(step.module).filter((item) => item.kind !== "chest");
+  const place = steps.findIndex((item) => item.key === step.key) + 1;
+  // Only lessons and the activity get a small label above the title; "Key ideas" and
+  // "Unit 1 quiz" already say what they are.
+  const kicker = { lesson: "Lesson " + step.number, activity: "Activity" }[step.kind];
+  let facts = step.module.lessons.length + " cards, one per lesson";
+  if (step.kind !== "chest") facts = "Step " + place + " of " + steps.length + " in Unit " + step.module.number + (step.minutes ? ", about " + step.minutes + " min" : "");
+  if (step.kind === "quiz") facts += ", " + getStepMeta(step, status, state).replace(/, \+\d+ XP$/, "");
+  const parts = [
+    makeElement("span", "lp-callout-title", step.title.replace(/^Activity: /, "")),
+    makeElement("span", "lp-callout-where", facts),
+    makeElement("span", "lp-callout-goal", describeStepState(step, status, state))
+  ];
+  if (kicker) parts.unshift(makeElement("span", "lp-callout-kicker", kicker));
   if (step.kind === "chest") {
-    const done = countLessonsDone(state, step.module);
-    return status === "open" ? "You opened this chest by finishing the unit's lessons." : "Finish this unit's lessons to open it. " + done + " of " + step.module.lessons.length + " done.";
+    if (status === "open") parts.push(makeButton("lp-callout-start lp-callout-read", "Read the key ideas", () => openKeyIdeas(step.module)));
+  } else {
+    const start = makeElement("a", "lp-callout-start");
+    start.href = getStepAddress(step.module.id, step.stepId);
+    const words = status === "done" ? "Review" : step.kind === "quiz" ? "Take quiz" : "Start";
+    start.append(makeElement("span", "", words), makeElement("span", "lp-callout-xp", status === "done" ? "Done" : "+" + step.xp + " XP"));
+    parts.push(start);
   }
-  if (status === "done") return step.kind === "quiz" ? "Passed. Retake it any time to beat your best." : "Finished. Come back to review it any time.";
-  if (status === "current") return "This is your next step. Ember will be right beside you.";
-  return "You can jump ahead. Earlier lessons make this one easier.";
+  card.replaceChildren(...parts);
+  card.dataset.status = status;
 }
 
-// The popover's main button: Start, Review or Jump ahead (or Read the key ideas).
-function buildPopoverAction(step, status) {
-  if (step.kind === "chest") {
-    if (status !== "open") return null;
-    return makeButton("button button-primary button-small lp-popover-action", "Read the key ideas", () => { closePopover(false); openKeyIdeas(step.module); });
-  }
-  const labels = { done: "Review", current: "Start", ahead: "Jump ahead" };
-  const nouns = { lesson: "lesson", activity: "activity", quiz: "quiz" };
-  let text = labels[status] + " " + nouns[step.kind];
-  if (step.kind === "quiz" && status === "done") text = "Retake quiz";
-  const link = makeElement("a", "button button-small lp-popover-action " + (status === "ahead" ? "button-quiet" : "button-primary"), text);
-  link.href = getStepAddress(step.module.id, step.stepId);
-  return link;
-}
+/* ---------- Opening a step's card ---------- */
 
-// Opens a node's popover, or closes it if it's already open.
-function togglePopover(key) {
-  if (pathPage.openKey === key) { closePopover(true); return; }
-  openPopover(key);
-}
-
-// Opens the popover under one node and moves focus to its button.
-function openPopover(key) {
+// Opens one step's card (closing any other) and has Ember hop over beside it.
+function openStepCard(key) {
+  pathPage.steps.forEach((other) => { if (other.row && other.key !== key) closeStepCard(other.row); });
   const step = pathPage.steps.get(key);
   if (!step || !step.row) return;
-  closePopover(false);
-  pathPage.openKey = key;
-  fillPopover(step, loadState());
-  step.row.element.append(pathPage.popover);
-  step.row.element.dataset.open = "true";
+  step.row.card.hidden = false;
   step.row.node.setAttribute("aria-expanded", "true");
-  pathPage.popover.hidden = false;
-  placePopover();
-  const action = pathPage.popover.querySelector(".lp-popover-action");
-  (action || step.row.node).focus({ preventScroll: true });
-  ensurePopoverVisible();
+  step.row.element.dataset.open = "true";
+  pathPage.openKey = key;
+  placePathEmber(false, key);
 }
 
-// Closes the popover. With returnFocus, focus goes back to the node that opened it.
-function closePopover(returnFocus) {
-  const step = pathPage.steps.get(pathPage.openKey);
-  pathPage.openKey = "";
-  if (!pathPage.popover || pathPage.popover.hidden) return;
-  pathPage.popover.hidden = true;
-  if (step && step.row) {
-    delete step.row.element.dataset.open;
-    step.row.node.setAttribute("aria-expanded", "false");
-    if (returnFocus) step.row.node.focus({ preventScroll: true });
+// Closes one step's card.
+function closeStepCard(row) {
+  row.card.hidden = true;
+  row.node.setAttribute("aria-expanded", "false");
+  delete row.element.dataset.open;
+}
+
+// A press on a step opens its card, or closes it if it's already open.
+function toggleStepCard(key) {
+  const step = pathPage.steps.get(key);
+  if (!step || !step.row) return;
+  if (step.row.card.hidden) openStepCard(key);
+  else {
+    closeStepCard(step.row);
+    pathPage.openKey = "";
+    placePathEmber(false, pathPage.currentKey);
   }
 }
 
-// Places the open popover under its node, kept inside the trail, with its arrow on the node.
-function placePopover() {
-  const step = pathPage.steps.get(pathPage.openKey);
-  if (!step || !pathPage.popover || pathPage.popover.hidden) return;
-  const unit = pathPage.units.find((item) => item.module === step.module);
-  const width = Math.min(300, unit.width - 16);
-  const center = unit.width / 2 + step.row.offset;
-  const left = Math.max(8, Math.min(center - width / 2, unit.width - width - 8));
-  const popover = pathPage.popover;
-  popover.style.width = width + "px";
-  popover.style.left = left + "px";
-  popover.style.top = (PATH_ROW / 2 + PATH_NODE / 2 + 16) + "px";
-  popover.style.setProperty("--arrow-x", (center - left) + "px");
+// Escape, or a press anywhere off the trail's cards, closes the open card.
+function watchStepCards() {
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !pathPage.openKey) return;
+    const step = pathPage.steps.get(pathPage.openKey);
+    if (!step || !step.row || document.querySelector("dialog[open]")) return;
+    closeStepCard(step.row);
+    step.row.node.focus();
+    pathPage.openKey = "";
+    placePathEmber(false, pathPage.currentKey);
+  });
+  document.addEventListener("pointerdown", (event) => {
+    if (!pathPage.openKey || event.target.closest(".lp-row, .ember, dialog")) return;
+    const step = pathPage.steps.get(pathPage.openKey);
+    if (step && step.row) closeStepCard(step.row);
+    pathPage.openKey = "";
+    placePathEmber(false, pathPage.currentKey);
+  });
 }
 
-// How much of the window's bottom edge the app shell covers (its tab bar on narrow screens).
-function getBottomInset() {
-  const shell = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--app-bottom"));
-  if (shell) return shell + 16;
-  return window.innerWidth < 1024 ? 80 : 16;
+// Draws one step in its status: its icon, its hidden status word, its facts and its card.
+function paintNode(step, state) {
+  const row = step.row;
+  if (!row) return;
+  const status = getStepStatus(step);
+  if (row.node.dataset.status === status) return;
+  row.node.dataset.status = status;
+  row.element.dataset.status = status;
+  row.node.querySelector(".lp-row-status").textContent = getStatusWords(status);
+  row.node.querySelector(".lp-mark").replaceChildren(buildNodeIcon(step, status));
+  fillStepCard(row, step, status, state);
+  if (status === "current") row.node.dataset.tour = "next";
+  else if (step.kind !== "chest") delete row.node.dataset.tour;
 }
 
-// Scrolls a little if the open popover would be cut off at the bottom of the window.
-function ensurePopoverVisible() {
-  const box = pathPage.popover.getBoundingClientRect();
-  const overflow = box.bottom - (window.innerHeight - getBottomInset());
-  if (overflow > 0) window.scrollBy({ top: overflow, behavior: pathMotionAllowed() ? "smooth" : "auto" });
+// Draws every step in its current status.
+function paintAllNodes(state) {
+  pathPage.steps.forEach((step) => paintNode(step, state));
 }
 
-// Closes the popover when the student presses somewhere else on the page.
-function closePopoverOnOutsidePress(event) {
-  if (!pathPage.openKey) return;
-  const step = pathPage.steps.get(pathPage.openKey);
-  if (pathPage.popover.contains(event.target) || (step && step.row.node.contains(event.target))) return;
-  closePopover(false);
-}
+/* ---------- Ember beside the step that's up next ---------- */
 
-// Escape closes the popover and puts focus back on its node.
-function closePopoverOnEscape(event) {
-  if (event.key === "Escape" && pathPage.openKey && !document.querySelector("dialog[open]")) closePopover(true);
+// Stands a live, touchable Ember beside a step (the open card, or the step up next), moving
+// him if he's already on the page. With "say", he says once what's next.
+function placePathEmber(say, key) {
+  const step = pathPage.steps.get(key || pathPage.currentKey);
+  if (!step || !step.row) {
+    if (pathPage.ember) pathPage.ember.remove();
+    return;
+  }
+  if (!pathPage.ember) {
+    const holder = makeElement("div", "lp-trail-ember");
+    const ember = makeEmberImage("lp-trail-ember-art", 120);
+    if (typeof attachEmberInteractions === "function") attachEmberInteractions(ember);
+    holder.append(ember);
+    pathPage.ember = holder;
+  }
+  if (pathPage.ember.parentElement !== step.row.element) {
+    step.row.element.append(pathPage.ember);
+    const ember = pathPage.ember.querySelector(".ember");
+    if (ember && typeof playEmberMood === "function" && !say) playEmberMood(ember, "hop", 700);
+  }
+  if (!say || typeof sayEmberLine !== "function") return;
+  const ember = pathPage.ember.querySelector(".ember");
+  const line = step.kind === "lesson" ? "Up next: " + step.title + ". About " + step.minutes + " minutes." : "Up next: " + step.title + ".";
+  setTimeout(() => { if (ember && ember.isConnected) sayEmberLine(ember, line); }, pathMotionAllowed() ? 1400 : 0);
 }
 
 /* ---------- Dialogs: unit overview, key ideas, daily goal ---------- */
@@ -706,7 +528,6 @@ function makePathDialog(id, titleText) {
 function openOverview(module) {
   const state = loadState();
   const dialog = makePathDialog("lp-overview", "Unit " + module.number + ": " + module.title);
-  dialog.style.setProperty("--unit", "var(--module-" + module.number + ")");
   dialog.append(makeElement("p", "lp-dialog-lead", module.objective));
   const list = makeElement("ol", "lp-overview-steps");
   getUnitSteps(module).filter((step) => step.kind !== "chest").forEach((step) => {
@@ -715,7 +536,7 @@ function openOverview(module) {
     item.dataset.done = String(done);
     const link = makeElement("a", "", step.kind === "lesson" ? step.number + " " + step.title : step.title);
     link.href = getStepAddress(module.id, step.stepId);
-    const facts = (step.minutes ? step.minutes + " min, " : "") + "+" + step.xp + " XP" + (done ? ", finished" : "");
+    const facts = (step.minutes ? step.minutes + " min, " : "") + step.xp + " XP" + (done ? ", finished" : "");
     item.append(link, makeElement("span", "lp-overview-facts", facts));
     list.append(item);
   });
@@ -739,7 +560,7 @@ function appendUnitSources(dialog, module) {
   dialog.append(makeElement("h3", "lp-dialog-subhead", "Sources"), list);
 }
 
-// Shows the unit's key idea cards: one per lesson, face up once that lesson is finished.
+// Shows the unit's key idea cards: one per lesson, readable once that lesson is finished.
 function openKeyIdeas(module) {
   const state = loadState();
   const dialog = makePathDialog("lp-key-ideas", "Unit " + module.number + " key ideas");
@@ -750,7 +571,7 @@ function openKeyIdeas(module) {
     item.dataset.earned = String(card.earned);
     item.append(makeElement("p", "lp-idea-number", "Key idea " + card.number),
       makeElement("p", "lp-idea-lesson", card.lesson.title),
-      makeElement("p", "lp-idea-line", card.earned ? card.lesson.aha : "Finish this lesson to turn the card over."));
+      makeElement("p", "lp-idea-line", card.earned ? card.lesson.aha : "Finish this lesson to read this card."));
     list.append(item);
   });
   dialog.append(list);
@@ -761,7 +582,7 @@ function openKeyIdeas(module) {
 function openGoalPicker() {
   const state = loadState();
   const dialog = makePathDialog("lp-goal-picker", "Pick a daily goal");
-  dialog.append(makeElement("p", "lp-dialog-lead", "Your goal only sets today's target. You can change it any time."));
+  dialog.append(makeElement("p", "lp-dialog-lead", "Your goal only sets today’s target. You can change it any time."));
   const group = makeElement("div", "lp-goal-options");
   group.setAttribute("role", "radiogroup");
   group.setAttribute("aria-label", "Daily goal");
@@ -770,7 +591,7 @@ function openGoalPicker() {
       updateProfile({ dailyGoal: goal.xp });
       dialog.close();
       renderRail(loadState());
-      renderStats(loadState(), getXP(loadState()));
+      if (typeof refreshProgressHud === "function") refreshProgressHud();   // the top bar's goal ring
       showToast("Daily goal set to " + goal.xp + " XP");
     });
     option.setAttribute("role", "radio");
@@ -782,150 +603,93 @@ function openGoalPicker() {
   dialog.showModal();
 }
 
-/* ---------- The stats row ---------- */
+/* ---------- The side column ---------- */
 
-// One stat chip: an icon (or a tiny Ember), a value and a short label.
-function buildStat(kind, icon, value, label, fullLabel) {
-  const item = makeElement("li", "lp-stat");
-  item.dataset.kind = kind;
-  const iconBox = makeElement("span", "lp-stat-icon");
-  if (typeof icon === "string") iconBox.append(makePathIcon(icon));
-  else iconBox.append(icon);
-  const text = makeElement("span", "lp-stat-text");
-  const valueText = makeElement("strong", "lp-stat-value", value);
-  valueText.setAttribute("aria-hidden", "true");
-  const labelText = makeElement("span", "lp-stat-label", label);
-  labelText.setAttribute("aria-hidden", "true");
-  text.append(valueText, labelText, makeElement("span", "visually-hidden", fullLabel));
-  item.append(iconBox, text);
-  return item;
+// The top of a side card: its title, and an optional text button or link on the right.
+function buildCardHead(id, titleText, action) {
+  const head = makeElement("div", "lp-card-head");
+  const title = makeElement("h2", "lp-card-title", titleText);
+  title.id = id;
+  head.append(title);
+  if (action) head.append(action);
+  return head;
 }
 
-// Fills the stats row: streak, today's XP, total XP, feathers and Ember's stage.
-function renderStats(state, shownXP) {
-  const list = document.getElementById("lp-stats");
-  if (!list) return;
-  const streak = getStreak(state);
-  const today = getTodayXP(state);
-  const goal = getDailyGoal(state);
-  const feathers = getModuleBadges(state).filter((badge) => badge.earned).length;
-  const stage = getStage(state);
-  const tiny = makeElement("span", "lp-stat-ember");
-  if (typeof createEmber === "function") tiny.append(createEmber(stage.number));
-  list.replaceChildren(
-    buildStat("streak", "flame", String(streak), "streak", streak + " day streak"),
-    buildStat("today", "bolt", today + "/" + goal, "today", today + " of " + goal + " XP today"),
-    buildStat("xp", "spark", String(shownXP), "total XP", getXP(state) + " XP in total"),
-    buildStat("feathers", "feather", feathers + "/" + MODULES.length, "feathers", feathers + " of " + MODULES.length + " feathers"),
-    buildStat("stage", tiny, stage.name, "stage", "Ember is a " + stage.name)
-  );
-  list.querySelector('[data-kind="streak"]').dataset.active = String(streak > 0);
+// A big plain number with a small muted word after it, like "10 of 30 XP".
+function buildFigure(value, rest) {
+  const figure = makeElement("p", "lp-figure");
+  figure.append(makeElement("strong", "", value), document.createTextNode(" " + rest));
+  return figure;
 }
 
-/* ---------- The side rail ---------- */
-
-// Builds the progress ring for the daily goal.
-function buildGoalRing(today, goal) {
-  const ring = makeElement("div", "lp-ring");
-  const svg = document.createElementNS(PATH_SVG, "svg");
-  svg.setAttribute("viewBox", "0 0 100 100");
-  svg.setAttribute("aria-hidden", "true");
-  const track = document.createElementNS(PATH_SVG, "circle");
-  const fill = document.createElementNS(PATH_SVG, "circle");
-  [track, fill].forEach((circle) => {
-    circle.setAttribute("cx", "50");
-    circle.setAttribute("cy", "50");
-    circle.setAttribute("r", "42");
-    circle.setAttribute("pathLength", "100");
-  });
-  track.setAttribute("class", "lp-ring-track");
-  fill.setAttribute("class", "lp-ring-fill");
-  fill.style.setProperty("--ring", String(Math.min(100, Math.round((today / goal) * 100))));
-  fill.setAttribute("data-empty", String(today === 0));   // a 0 ring would still show a round dot
-  svg.append(track, fill);
-  const center = makeElement("span", "lp-ring-center");
-  center.append(makeElement("strong", "", String(today)), makeElement("span", "", "of " + goal + " XP"));
-  ring.append(svg, center);
-  ring.setAttribute("role", "img");
-  ring.setAttribute("aria-label", today + " of " + goal + " XP today");
-  return ring;
-}
-
-// The Today card: the daily goal ring with how much is left, then the three daily quests.
+// The Today card: today's XP toward the goal, how much is left, then the three daily goals.
 function buildTodayCard(state) {
   const today = getTodayXP(state);
   const goal = getDailyGoal(state);
   const card = makeElement("section", "lp-card lp-today");
   card.dataset.tour = "goals";
   card.setAttribute("aria-labelledby", "lp-today-title");
-  const head = makeElement("div", "lp-card-head");
-  const title = makeElement("h2", "lp-card-title", "Today");
-  title.id = "lp-today-title";
-  head.append(title, makeButton("text-button lp-card-link", "Change goal", openGoalPicker));
   const left = Math.max(0, goal - today);
   const lessons = Math.ceil(left / XP_PER_LESSON);
-  const line = left === 0 ? "Goal met. Ember is glowing." : left + " XP to go, about " + lessons + (lessons === 1 ? " lesson." : " lessons.");
-  const name = (ONBOARDING_GOALS.find((item) => item.xp === goal) || { name: "Your goal" }).name;
-  const text = makeElement("div", "lp-goal-text");
-  text.append(makeElement("p", "lp-goal-name", name + " goal, " + goal + " XP a day"), makeElement("p", "lp-goal-line", line));
-  const body = makeElement("div", "lp-goal-body");
-  body.dataset.met = String(left === 0);
-  body.append(buildGoalRing(today, goal), text);
-  card.append(head, body, makeElement("h3", "lp-card-subhead", "Daily quests"), buildQuestList(state));
+  const line = left === 0 ? "Goal met for today." : left + " XP to go, about " + lessons + (lessons === 1 ? " lesson." : " lessons.");
+  const meter = makeMeter("meter lp-card-meter", "Today’s goal", Math.min(today, goal), goal);
+  meter.setAttribute("aria-valuetext", today + " of " + goal + " XP");
+  card.append(
+    buildCardHead("lp-today-title", "Today", makeButton("text-button lp-card-link", "Change goal", openGoalPicker)),
+    buildFigure(String(today), "of " + goal + " XP"),
+    meter,
+    makeElement("p", "lp-card-note", line),
+    buildQuestList(state)
+  );
   return card;
 }
 
-// The three daily quests, each with a bar. They reset at midnight, the student's time.
+// The three daily goals as plain lines. They reset at midnight, the student's time.
 function buildQuestList(state) {
   const list = makeElement("ul", "lp-quest-list");
+  list.setAttribute("aria-label", "Daily goals");
   getDailyQuests(state).forEach((quest) => {
     const item = makeElement("li", "lp-quest");
     item.dataset.done = String(quest.done);
-    const mark = makeElement("span", "lp-quest-mark");
-    mark.append(makePathIcon(quest.done ? "check" : quest.id === "xp" ? "bolt" : quest.id === "lesson" ? "book" : "trophy"));
-    const text = makeElement("div", "lp-quest-text");
-    const meter = makeMeter("meter lp-quest-meter", quest.title, quest.current, quest.target);
-    meter.setAttribute("aria-valuetext", quest.current + " of " + quest.target + (quest.done ? ", done" : ""));
-    text.append(makeElement("p", "lp-quest-title", quest.title), meter);
-    item.append(mark, text, makeElement("span", "lp-quest-count", quest.current + "/" + quest.target));
+    const count = makeElement("span", "lp-quest-count");
+    if (quest.done) count.append(makePathIcon("tick", "lp-quest-tick"), makeElement("span", "visually-hidden", "Done"));
+    else count.textContent = quest.current + "/" + quest.target;
+    item.append(makeElement("span", "lp-quest-title", quest.title), count);
     list.append(item);
   });
   return list;
 }
 
-// The streak card: days in a row, and the last seven days as dots.
+// The streak card: days in a row, and the last seven days as small dots.
 function buildStreakCard(state) {
   const streak = getStreak(state);
   const card = makeElement("section", "lp-card lp-streak");
   card.setAttribute("aria-labelledby", "lp-streak-title");
   card.dataset.active = String(streak > 0);
-  const head = makeElement("div", "lp-streak-head");
-  const flame = makeElement("span", "lp-streak-flame");
-  flame.append(makePathIcon("flame"));
-  const title = makeElement("h2", "lp-card-title", streak > 0 ? streak + " day streak" : "No streak yet");
-  title.id = "lp-streak-title";
   let note = "Finish a lesson to start one.";
   if (streak > 0) note = getTodayXP(state) > 0 ? "You kept it going today." : "Earn any XP today to keep it.";
-  const words = makeElement("div", "lp-streak-words");
-  words.append(title, makeElement("p", "lp-streak-note", note));
-  head.append(flame, words);
   const week = makeElement("ol", "lp-week");
   week.setAttribute("aria-label", "The last 7 days");
   getWeekDays(state).forEach((day) => {
     const item = makeElement("li", "lp-day");
     item.dataset.done = String(day.done);
     if (day.isToday) item.dataset.today = "true";
-    const dot = makeElement("span", "lp-day-dot");
-    if (day.done) dot.append(makePathIcon("check"));
-    item.append(dot, makeElement("span", "lp-day-letter", day.letter));
-    item.append(makeElement("span", "visually-hidden", (day.isToday ? "Today, " : day.name + ", ") + (day.done ? "practiced" : "no practice")));
+    const letter = makeElement("span", "lp-day-letter", day.letter);
+    letter.setAttribute("aria-hidden", "true");
+    item.append(letter, makeElement("span", "lp-day-dot"),
+      makeElement("span", "visually-hidden", (day.isToday ? "Today, " : day.name + ", ") + (day.done ? "practiced" : "no practice")));
     week.append(item);
   });
-  card.append(head, week);
+  card.append(
+    buildCardHead("lp-streak-title", "Streak"),
+    buildFigure(String(streak), streak === 1 ? "day in a row" : "days in a row"),
+    makeElement("p", "lp-card-note", note),
+    week
+  );
   return card;
 }
 
-// Ember's growth card: her stage now, the XP to the next one, and all five stages.
+// Ember's growth card: her stage now, a bar toward the next one, and a link to the Progress page.
 function buildGrowthCard(state) {
   const stage = getStage(state);
   const next = getNextStage(state);
@@ -933,42 +697,134 @@ function buildGrowthCard(state) {
   const card = makeElement("section", "lp-card lp-growth");
   card.dataset.tour = "growth";
   card.setAttribute("aria-labelledby", "lp-growth-title");
-  const art = makeElement("div", "lp-growth-ember");
-  if (typeof createEmber === "function") art.append(createEmber(stage.number));
-  const title = makeElement("h2", "lp-card-title");
-  title.id = "lp-growth-title";
-  title.append(document.createTextNode("Ember is a "), makeElement("strong", "", stage.name));
   const from = getStageMinXP(stage);
   const to = next ? getStageMinXP(next) : from;
-  const meter = next ? makeMeter("meter lp-growth-meter", "XP toward " + next.name, xp - from, to - from) : makeMeter("meter lp-growth-meter", "Ember is fully grown", 1, 1);
-  const top = makeElement("div", "lp-growth-top");
-  const words = makeElement("div", "lp-growth-words");
-  words.append(title, makeElement("p", "lp-growth-next", next ? (to - xp) + " XP until " + next.name : "Fully grown"), meter);
-  top.append(art, words);
-  card.append(top, buildStageLadder(stage, xp));
+  const meter = next ? makeMeter("meter lp-card-meter", "XP toward " + next.name, Math.min(xp - from, to - from - 1), to - from) : makeMeter("meter lp-card-meter", "Ember is fully grown", 1, 1);
+  const link = makeElement("a", "lp-card-link", "See Ember");
+  link.href = "progress.html";
+  card.append(
+    buildCardHead("lp-growth-title", "Ember’s growth", link),
+    buildFigure(stage.name, "with " + xp + " XP"),
+    meter,
+    makeElement("p", "lp-card-note", getNextStageText(state))
+  );
   return card;
 }
 
-// The five stages in a row, each marked reached or not.
-function buildStageLadder(stage, xp) {
-  const ladder = makeElement("ol", "lp-ladder");
-  ladder.setAttribute("aria-label", "Ember's five stages");
-  STAGES.forEach((item) => {
-    const step = makeElement("li", "lp-ladder-step");
-    const reached = xp >= getStageMinXP(item);
-    step.dataset.reached = String(reached);
-    if (item.number === stage.number) step.dataset.current = "true";
-    step.append(makeElement("span", "lp-ladder-dot"), makeElement("span", "lp-ladder-name", item.name), makeElement("span", "lp-ladder-xp", getStageMinXP(item) + " XP"));
-    ladder.append(step);
-  });
-  return ladder;
+/* ---------- The step preview window ---------- */
+
+// The words for a step's status in the preview, like "Up next" or "Finished".
+function getPreviewStatus(step) {
+  return { done: "Finished", current: "Up next", ahead: "Not started", open: "Open to read", locked: "Locked" }[getStepStatus(step)];
 }
 
-// Fills the side rail: today's goal and quests, the streak, Ember's growth and the tour.
+// Adds a short titled block (a heading and some lines or one paragraph) to the preview.
+// Several lines become numbered steps in the unit's colour; "myth" puts one line in a quote panel.
+function addPreviewBlock(body, heading, lines, kind) {
+  if (!lines || !lines.length) return;
+  body.append(makeElement("p", "lp-preview-subhead", heading));
+  if (kind === "myth") { body.append(makeElement("blockquote", "lp-preview-myth", lines[0])); return; }
+  if (lines.length === 1) { body.append(makeElement("p", "lp-preview-text", lines[0])); return; }
+  const list = makeElement("ol", "lp-preview-list");
+  lines.forEach((line) => list.append(makeElement("li", "", line)));
+  body.append(list);
+}
+
+// Builds everything the preview says about one step: its unit, name, status, facts and,
+// for a lesson, what you'll be able to do, the myth it busts and (once done) its key idea.
+function buildPreviewBody(step, state) {
+  const body = makeElement("div", "lp-preview-body");
+  body.dataset.key = step.key;
+  body.style.setProperty("--unit", "var(--module-" + step.module.number + ")");
+  const band = makeElement("div", "lp-preview-band");
+  const disc = makeElement("span", "lp-preview-disc");
+  disc.setAttribute("aria-hidden", "true");
+  disc.append(makePathIcon(STEP_ICONS[step.kind] || "lesson"));
+  const kicker = step.kind === "lesson" ? "Unit " + step.module.number + ", lesson " + step.number : "Unit " + step.module.number;
+  const words = makeElement("div", "lp-preview-head");
+  words.append(makeElement("p", "lp-preview-kicker", kicker), makeElement("p", "lp-preview-title", step.title));
+  band.append(disc, words);
+  const chips = makeElement("ul", "lp-preview-chips");
+  const status = makeElement("li", "lp-preview-chip lp-preview-status", getPreviewStatus(step));
+  status.dataset.status = getStepStatus(step);
+  chips.append(status);
+  if (step.minutes) chips.append(makeElement("li", "lp-preview-chip", step.minutes + " min"));
+  if (step.xp) chips.append(makeElement("li", "lp-preview-chip", "+" + step.xp + " XP"));
+  body.append(band, chips);
+  if (step.kind === "lesson") {
+    const lesson = step.lesson;
+    body.append(makeElement("p", "lp-preview-topic", lesson.topic));
+    addPreviewBlock(body, "You'll be able to", (lesson.objectives || []).slice(0, 3));
+    if (lesson.belief) addPreviewBlock(body, "The myth it busts", [lesson.belief], "myth");
+    if (getStepStatus(step) === "done" && (lesson.keyIdea || lesson.aha)) addPreviewBlock(body, "Your key idea", [lesson.keyIdea || lesson.aha]);
+  } else if (step.kind === "activity") {
+    addPreviewBlock(body, "What you'll do", [step.module.activity.objective]);
+  } else if (step.kind === "quiz") {
+    const best = state.quizBest[step.module.id];
+    const length = getQuizLength();
+    addPreviewBlock(body, "How it works", [length + " questions on Unit " + step.module.number + ". Pass with " + getQuizPassMark() + " of " + length + " to earn " + step.xp + " XP." + (best !== undefined ? " Your best so far: " + best + " of " + length + "." : "")]);
+  } else {
+    addPreviewBlock(body, "What's inside", ["One card per lesson, each holding that lesson's key idea. They open once you finish the unit's lessons."]);
+  }
+  return body;
+}
+
+// Shows one step in the preview window, sliding the new details in (once per step).
+function showPreview(key) {
+  const card = document.getElementById("lp-preview");
+  const step = pathPage.steps.get(key);
+  if (!card || !step || pathPage.previewKey === key) return;
+  pathPage.previewKey = key;
+  card.dataset.showing = key === pathPage.currentKey ? "next" : "other";
+  const head = card.querySelector(".lp-card-title");
+  if (head) head.textContent = key === pathPage.currentKey ? "Up next" : "Step details";
+  const old = card.querySelector(".lp-preview-body");
+  const body = buildPreviewBody(step, loadState());
+  if (old) old.replaceWith(body);
+  else card.append(body);
+}
+
+// The preview window: a card at the top of the side column (filled by showPreview).
+function buildPreviewCard() {
+  const card = makeElement("section", "lp-card lp-preview");
+  card.id = "lp-preview";
+  card.setAttribute("aria-labelledby", "lp-preview-title");
+  card.append(buildCardHead("lp-preview-title", "Up next"));
+  return card;
+}
+
+// Points the preview at whichever step the pointer or keyboard focus is on, and back at
+// the step that's up next a moment after you move away from the trail.
+function watchPreview() {
+  const units = document.getElementById("lp-units");
+  if (!units) return;
+  const follow = (event) => {
+    const node = event.target.closest ? event.target.closest(".path-node") : null;
+    if (!node || !node.dataset.key) return;
+    clearTimeout(pathPage.previewTimer);
+    showPreview(node.dataset.key);
+  };
+  const settle = () => {
+    clearTimeout(pathPage.previewTimer);
+    pathPage.previewTimer = setTimeout(() => showPreview(pathPage.currentKey), 600);
+  };
+  units.addEventListener("pointerover", follow);
+  units.addEventListener("focusin", follow);
+  units.addEventListener("pointerleave", settle);
+  units.addEventListener("focusout", (event) => { if (!units.contains(event.relatedTarget)) settle(); });
+}
+
+// Fills the side column: today's goal, the streak and Ember's growth, then the step preview
+// in its own zone below them (path.css pins it once you scroll past the cards, so nothing
+// ever slides underneath it).
 function renderRail(state) {
   const rail = document.getElementById("lp-rail");
   if (!rail) return;
-  rail.replaceChildren(buildTodayCard(state), buildStreakCard(state), buildGrowthCard(state));
+  const zone = makeElement("div", "lp-preview-zone");
+  zone.append(buildPreviewCard());
+  rail.replaceChildren(buildTodayCard(state), buildStreakCard(state), buildGrowthCard(state), zone);
+  pathPage.previewKey = "";
+  showPreview(pathPage.currentKey);
   fitStickySide();
 }
 
@@ -993,54 +849,60 @@ function savePathSnapshot(state) {
   }
 }
 
-// Fills newly finished steps one at a time, counts up the XP, then moves Ember on.
-async function playNewProgress(state, newKeys, fromXP) {
-  await pathWait(650);
+// Ticks newly finished steps one at a time, then moves "up next" on.
+async function playNewProgress(state, newKeys) {
+  await pathWait(500);
   for (const key of newKeys) {
     const step = pathPage.steps.get(key);
     pathPage.shownDone.add(key);
     if (step.row) scrollRowIntoView(step.row, true);
-    await pathWait(260);
+    await pathWait(240);
     paintNode(step, state);
     if (step.row) {
       step.row.element.classList.add("is-filling");
-      setTimeout(() => step.row.element.classList.remove("is-filling"), 900);
-      if (step.xp) floatXP(step.row, step.xp);
+      setTimeout(() => step.row.element.classList.remove("is-filling"), 600);
     }
-    pathPage.units.forEach(drawTrail);
-    await pathWait(520);
+    await pathWait(360);
   }
-  const xpValue = document.querySelector('.lp-stat[data-kind="xp"] .lp-stat-value');
-  if (xpValue) countPathNumber(xpValue, fromXP, getXP(state), 900);
   pathPage.currentKey = findCurrentKey(pathPage.shownDone);
   paintAllNodes(state);
-  hopEmber();
+  renderLead();
+  openStepCard(pathPage.currentKey);
+  placePathEmber(true);
+  pathPage.previewKey = "";
+  showPreview(pathPage.currentKey);
   if (typeof setPhoenixState === "function") setPhoenixState("lessonComplete");
   const next = pathPage.steps.get(pathPage.currentKey);
-  if (next && next.row) { await pathWait(300); scrollRowIntoView(next.row, true); }
+  if (next && next.row) { await pathWait(240); scrollRowIntoView(next.row, true); }
   pathAnnounce(newKeys.length + (newKeys.length === 1 ? " step" : " steps") + " finished. " + (next ? "Up next: " + next.title + "." : "Every unit is finished."));
 }
 
-// Shows "+10 XP" rising from a node that just filled.
-function floatXP(row, xp) {
-  if (!pathMotionAllowed()) return;
-  const float = makeElement("span", "lp-xp-float", "+" + xp + " XP");
-  float.setAttribute("aria-hidden", "true");
-  row.element.append(float);
-  setTimeout(() => float.remove(), 1300);
-}
-
-// Scrolls so a row sits in the middle of the window.
+// Scrolls so a row sits a little above the middle of the window.
 function scrollRowIntoView(row, smooth) {
   const box = row.node.getBoundingClientRect();
-  const target = window.scrollY + box.top - window.innerHeight * 0.45;
+  const target = window.scrollY + box.top - window.innerHeight * 0.4;
   window.scrollTo({ top: Math.max(0, target), behavior: smooth && pathMotionAllowed() ? "smooth" : "auto" });
 }
 
-// Scrolls to a step's node and gives it focus (for "Go to it").
+// True when a row is below the bottom of the window (so it needs a scroll to be seen).
+function isRowBelowFold(row) {
+  return row.node.getBoundingClientRect().bottom > window.innerHeight - 24;
+}
+
+// Scrolls so the unit holding a step starts just under the top bar (used once, on load).
+function scrollUnitIntoView(step) {
+  const unit = pathPage.units.find((item) => item.module === step.module);
+  if (!unit || !unit.element) return;
+  const header = document.querySelector(".site-header");
+  const topBar = header ? header.getBoundingClientRect().bottom : 0;
+  window.scrollTo({ top: Math.max(0, window.scrollY + unit.element.getBoundingClientRect().top - topBar - 24), behavior: "auto" });
+}
+
+// Scrolls to a step's row and gives it focus (for "Go to it").
 function focusStep(key, smooth) {
   const step = pathPage.steps.get(key);
   if (!step || !step.row) return;
+  openStepCard(key);
   scrollRowIntoView(step.row, smooth);
   step.row.node.focus({ preventScroll: true });
 }
@@ -1049,13 +911,10 @@ function focusStep(key, smooth) {
 
 // Starts the walkthrough of this page, if js/walkthrough.js is loaded.
 function startPathTour() {
-  closePopover(false);
   if (typeof startWalkthrough !== "function") {
-    showToast("The tour isn't available right now.");
+    showToast("The tour isn’t available right now.");
     return;
   }
-  const current = pathPage.steps.get(pathPage.currentKey);
-  if (current && current.row) scrollRowIntoView(current.row, false);
   startWalkthrough("path", { onFinish() { updateProfile({ tourSeen: true }); } });
 }
 
@@ -1073,7 +932,8 @@ function applyPathTestSeed() {
   if (seed === "demo" || seed === "return") {
     state.completedLessons = ["foundations/lesson-1", "foundations/lesson-2", "foundations/lesson-3", "framework/lesson-1"];
     state.completedActivities = ["foundations/training-lab"];
-    state.quizBest = { foundations: 5 };
+    state.quizBest = { foundations: 9 };   // a pass: quizzes are out of 10 (8 to pass)
+    state.quizOutOf = 10;                  // already on the 10-point scale, so storage.js won't double it
     state.profile.dailyGoal = 30;
     state.days[getDayKeyBefore(0)] = { xp: 10, lessons: 1, activities: 0, quizzes: 0 };
     state.days[getDayKeyBefore(1)] = { xp: 70, lessons: 0, activities: 1, quizzes: 1 };
@@ -1097,7 +957,7 @@ function applyPathTestSeed() {
 
 // Builds the list of units and steps the page draws.
 function preparePathData() {
-  pathPage.units = MODULES.map((module, index) => ({ module, steps: getUnitSteps(module), direction: index % 2 === 0 ? 1 : -1 }));
+  pathPage.units = MODULES.map((module) => ({ module, steps: getUnitSteps(module) }));
   pathPage.units.forEach((unit) => unit.steps.forEach((step) => pathPage.steps.set(step.key, step)));
 }
 
@@ -1114,66 +974,64 @@ function startLearnPage() {
   const newKeys = snapshot && pathMotionAllowed() ? realDone.filter((key) => !snapshot.done.includes(key)) : [];
   pathPage.shownDone = new Set(realDone.filter((key) => !newKeys.includes(key)));
   pathPage.currentKey = findCurrentKey(pathPage.shownDone);
-  pathPage.shownXP = newKeys.length ? Math.min(snapshot.xp, getXP(state)) : getXP(state);
 
-  renderStats(state, pathPage.shownXP);
-  renderRail(state);
   renderUnits(state);
-  pathPage.popover = buildPopover();
-  document.getElementById("lp-units").append(pathPage.popover);   // hidden until a node opens it
-  pathPage.ember = buildEmberPerch();
   paintAllNodes(state);
-  layoutAllUnits();
-  fillEmberBubble();
-  placeEmber();
-  renderLead(state);
+  renderRail(state);
+  renderLead();
   renderTourButton();
-  markFocusUnit();
+  if (pathPage.currentKey) openStepCard(pathPage.currentKey);
+  placePathEmber(!newKeys.length);
+  watchPreview();
+  watchStepCards();
   watchPathEvents();
 
   const current = pathPage.steps.get(pathPage.currentKey);
-  if (current && current.row && !location.hash) scrollRowIntoView(current.row, false);
-  requestAnimationFrame(() => {
-    main.dataset.ready = "true";
-    main.dataset.intro = "play";   // the focus unit's nodes pop in once, then the attribute goes
-    setTimeout(() => { delete main.dataset.intro; }, 2400);
-  });
+  if (current && current.row && !location.hash && isRowBelowFold(current.row)) scrollUnitIntoView(current);
+  requestAnimationFrame(() => { main.dataset.ready = "true"; fitStickySide(); });
+  setTimeout(() => { main.dataset.entered = "true"; }, 2000);   // after the entrance, cards open without its delays
   savePathSnapshot(state);
-  if (newKeys.length) playNewProgress(state, newKeys, pathPage.shownXP);
+  if (newKeys.length) playNewProgress(state, newKeys);
   maybeStartOnboarding(state);
 }
 
-// Marks the unit with the current step, so its nodes are the ones that pop in on load.
-function markFocusUnit() {
-  const step = pathPage.steps.get(pathPage.currentKey) || pathPage.steps.values().next().value;
-  pathPage.units.forEach((unit) => { unit.element.dataset.focus = String(unit.module === step.module); });
-}
-
-// Listens for resizes, outside presses and Escape.
+// Keeps the side column's sticky place right when the window changes size.
 function watchPathEvents() {
   let frame = 0;
   window.addEventListener("resize", () => {
     if (frame) return;
-    frame = requestAnimationFrame(() => { frame = 0; layoutAllUnits(); });
+    frame = requestAnimationFrame(() => { frame = 0; fitStickySide(); });
   });
-  document.addEventListener("pointerdown", closePopoverOnOutsidePress);
-  document.addEventListener("keydown", closePopoverOnEscape);
 }
 
-// Opens first-visit setup for a brand-new student (js/onboarding.js).
+// Opens setup (js/onboarding.js) for a brand-new student, or when the home page's
+// "Find my start" sent you here (learn.html?start=questions). A student who is already set
+// up skips Ember's hello and goes straight to the first question.
 function maybeStartOnboarding(state) {
   if (typeof startOnboarding !== "function") return;
   const forced = typeof getForcedOnboardingStep === "function" ? getForcedOnboardingStep() : 0;
-  if (!forced && !shouldOnboard(state)) return;
+  const asked = takeStartQuestionsRequest();
+  const isNew = shouldOnboard(state);
+  if (!forced && !asked && !isNew) return;
   startOnboarding({
-    startAt: forced || 1,
+    startAt: forced || (isNew ? 1 : 2),
     onDone(choice) {
-      renderStats(loadState(), getXP(loadState()));
       renderRail(loadState());
+      if (typeof refreshProgressHud === "function") refreshProgressHud();
       if (choice === "tour") startPathTour();
       else focusStep(pathPage.currentKey, true);
     }
   });
+}
+
+// True when the address asks for Ember's questions (?start=questions); takes that off the
+// address so a reload or the Back button doesn't open them again.
+function takeStartQuestionsRequest() {
+  const params = new URLSearchParams(location.search);
+  if (params.get("start") !== "questions") return false;
+  params.delete("start");
+  history.replaceState(null, "", location.pathname + (params.toString() ? "?" + params : "") + location.hash);
+  return true;
 }
 
 document.addEventListener("DOMContentLoaded", startLearnPage);

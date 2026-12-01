@@ -86,7 +86,7 @@ function finishPose() {
 // and play once each; context poses never interrupt feedback or celebrations.
 function setPhoenixState(name) {
   if (!EMBER_STATES.includes(name)) {
-    console.warn("Ember doesn't know the state \"" + name + "\", so the pose stays the same.");
+    console.warn("Ember doesn’t know the state \"" + name + "\", so the pose stays the same.");
     return;
   }
   const now = Date.now();

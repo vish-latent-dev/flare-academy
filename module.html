@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <script>document.documentElement.classList.add("js");</script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="js/ripple-transition.js"></script>
   <title>Lesson | Flare Academy</title>
   <meta name="description" content="A Flare Academy lesson, one card at a time: a goal and a guess, short parts with diagrams, quick checks, a hands-on Try it and the key idea.">
   <link rel="icon" href="assets/brand/favicon-64.png" type="image/png">
@@ -13,6 +15,7 @@
   <link rel="stylesheet" href="css/quiz.css">
   <link rel="stylesheet" href="css/phoenix.css">
   <link rel="stylesheet" href="css/guide.css">
+  <link rel="stylesheet" href="css/answer-feel.css">
   <link rel="stylesheet" href="css/rewards.css">
   <link rel="stylesheet" href="css/walkthrough.css">
   <script src="js/config.js" defer></script>
@@ -30,7 +33,9 @@
   <script src="js/fx.js" defer></script>
   <script src="js/ember-art.js" defer></script>
   <script src="js/phoenix.js" defer></script>
+  <script src="js/icons.js" defer></script>
   <script src="js/app.js" defer></script>
+  <script src="js/scroll-choreography.js" defer></script>
   <script src="js/rewards.js" defer></script>
   <script src="js/tryit.js" defer></script>
   <script src="js/quiz.js" defer></script>
@@ -40,52 +45,64 @@
   <script src="js/guide.js" defer></script>
   <script src="js/walkthrough.js" defer></script>
   <script src="js/lesson-player.js" defer></script>
+  <script src="js/answer-feel.js" defer></script>
 </head>
 <body data-page="module" data-shell="focus">
   <a class="skip-link" href="#main">Skip to the lesson</a>
 
-  <!-- The lesson's own top bar: exit, progress, the outline, and your streak and XP -->
+  <!-- The lesson's own top bar: close, a thin progress line over the reading column, the outline, and your streak and XP -->
   <header class="focus-top" id="focus-top">
     <div class="focus-top-inner">
       <a class="focus-exit" id="focus-exit" href="learn.html" aria-label="Exit lesson">
-        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="m6 18 6-6m0 0 6-6m-6 6L6 6m6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </a>
-      <div class="focus-progress" id="focus-progress" role="progressbar" aria-label="Lesson progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-        <span class="focus-progress-fill" id="focus-progress-fill"></span>
+      <div class="focus-track">
+        <div class="focus-track-bar">
+          <div class="focus-progress" id="focus-progress" role="progressbar" aria-label="Lesson progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <span class="focus-progress-fill" id="focus-progress-fill"></span>
+          </div>
+          <span class="focus-rider" id="focus-rider" aria-hidden="true"></span>
+        </div>
+        <span class="focus-count" id="focus-count" aria-hidden="true"></span>
       </div>
-      <button class="focus-outline-button" id="focus-outline-button" type="button" aria-haspopup="dialog">Outline</button>
-      <div class="focus-stats" id="focus-stats"></div>
+      <div class="focus-tools">
+        <button class="focus-outline-button" id="focus-outline-button" type="button" aria-haspopup="dialog" aria-label="Outline"><span class="focus-outline-label">Outline</span></button>
+        <div class="focus-stats" id="focus-stats"></div>
+      </div>
     </div>
   </header>
 
   <main class="site-main focus-main" id="main" tabindex="-1">
     <div class="focus-stage" id="focus-stage">
       <div class="focus-heading">
-        <p class="focus-where" id="step-label"></p>
         <h1 class="focus-title" id="step-title">Loading the lesson</h1>
+        <p class="focus-where" id="step-label"></p>
       </div>
-
-      <aside class="focus-ember" id="focus-ember" aria-label="Ember, your guide">
-        <div class="focus-ember-art ember-spot" data-ember-spot="guide"></div>
-        <div class="ember-bubble focus-bubble" id="ember-bubble" data-open="true">
-          <p class="focus-bubble-kicker" id="guide-kicker">Ember</p>
-          <p class="ember-bubble-text focus-bubble-text" id="ember-bubble-text"></p>
-        </div>
-        <p class="visually-hidden" id="ember-announcer" aria-live="polite"></p>
-      </aside>
 
       <article class="lesson-page" aria-labelledby="step-title">
         <div class="step-area" id="step-area"></div>
       </article>
+
+      <!-- Ember, the guide (js/guide.js): on wide screens he stands in the right margin for the
+           whole lesson or quiz, says what to notice on each card, and explains every answer.
+           phoenix.js puts a live Ember in the data-ember-spot. -->
+      <aside class="focus-ember" id="focus-ember" aria-label="Ember, your guide">
+        <div class="ember-bubble focus-bubble" id="ember-bubble" data-open="true" hidden>
+          <p class="focus-bubble-kicker" id="guide-kicker">Note</p>
+          <p class="ember-bubble-text focus-bubble-text" id="ember-bubble-text"></p>
+        </div>
+        <div class="companion" id="companion-ember" data-ember-spot></div>
+      </aside>
     </div>
   </main>
+  <p class="visually-hidden" id="ember-announcer" aria-live="polite"></p>
 
-  <!-- The one big button at the bottom: Check, Continue or Complete lesson -->
+  <!-- The one button at the bottom: Check, Continue or Complete lesson -->
   <div class="focus-bar" id="focus-bar" data-tone="neutral" hidden>
     <div class="focus-bar-inner">
       <button class="button button-quiet focus-back" id="focus-back" type="button">Back</button>
       <div class="focus-feedback" id="focus-feedback" aria-live="polite"></div>
-      <button class="button button-primary button-large focus-primary" id="focus-primary" type="button">Continue</button>
+      <button class="button button-primary focus-primary" id="focus-primary" type="button">Continue</button>
     </div>
   </div>
 

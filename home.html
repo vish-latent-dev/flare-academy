@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <script>document.documentElement.classList.add("js");</script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="js/ripple-transition.js"></script>
   <title>Flare Academy: Learn AI. Think critically. Take responsibility.</title>
   <meta name="description" content="Flare Academy: a free, hands-on AI fluency course for high school students. Learn how AI works, describe what you need, check what you get, and use it responsibly, guided by Ember.">
   <link rel="icon" href="assets/brand/favicon-64.png" type="image/png">
@@ -26,7 +28,9 @@
   <script src="js/fx.js" defer></script>
   <script src="js/ember-art.js" defer></script>
   <script src="js/phoenix.js" defer></script>
+  <script src="js/icons.js" defer></script>
   <script src="js/app.js" defer></script>
+  <script src="js/scroll-choreography.js" defer></script>
   <script src="js/layers.js" defer></script>
   <script src="js/home.js" defer></script>
 </head>
@@ -35,123 +39,176 @@
   <header class="site-header" id="site-header"></header>
 
   <main class="site-main" id="main" tabindex="-1">
-    <!-- 1. The fire stage: the promise, Ember, and a prompt card that types a real question -->
-    <section class="hero on-stage" id="hero" aria-labelledby="hero-title">
-      <div class="hero-glow" aria-hidden="true"></div>
-      <div class="hero-inner">
-        <div class="hero-copy">
-          <h1 class="hero-title" id="hero-title">
-            <span class="hero-line">Use AI well.</span>
-            <span class="hero-line">Catch it when it's wrong.</span>
-          </h1>
-          <p class="hero-support hero-rise"><span data-count="lessons">22</span> free, hands-on lessons that show how AI really works, with Ember as your guide.</p>
+    <!-- 1. The hero on the dusk paint: the promise and the next step on the left, a big live
+         Ember on the right, and the live demo floating in a window over the bottom of the paint. -->
+    <section class="hero" id="hero" aria-labelledby="hero-title">
+      <!-- The sky behind the hero: soft clouds at three depths drifting slowly across the
+           dusk paint, and a curved horizon Ember stands on. Decoration only. -->
+      <div class="hero-sky" aria-hidden="true">
+        <span class="sky-cloud sky-cloud-far sky-cloud-1"></span>
+        <span class="sky-cloud sky-cloud-far sky-cloud-2"></span>
+        <span class="sky-cloud sky-cloud-mid sky-cloud-3"></span>
+        <span class="sky-cloud sky-cloud-mid sky-cloud-4"></span>
+        <span class="sky-cloud sky-cloud-near sky-cloud-5"></span>
+        <span class="sky-horizon"></span>
+      </div>
 
-          <form class="ask-card hero-rise" id="ask-card" autocomplete="off">
-            <label class="ask-label" for="ask-input">What do you want to use AI for?</label>
-            <textarea class="ask-input" id="ask-input" rows="2" maxlength="160" placeholder="Type a question, like: can AI write my essay?"></textarea>
-            <div class="ask-row">
-              <p class="ask-note">Ember is scripted, not a live AI. Nothing you type leaves this page.</p>
-              <button class="ask-send" type="submit" aria-label="Ask Ember which lesson fits">
-                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </button>
-            </div>
-            <div class="ask-reply" id="ask-reply"></div>
-          </form>
-          <ul class="ask-chips hero-rise" id="ask-chips" aria-label="Example questions"></ul>
-
-          <div class="hero-actions hero-rise">
-            <a class="button button-gold button-large" id="start-link" href="learn.html">Start learning</a>
-            <a class="button button-glass button-large" href="#how-it-works">See how a lesson works</a>
+      <!-- The headline, split around Ember in the middle. Ember is scripted by our team,
+           never a chatbot. Pressing Ember shows his other lines in his bubble.
+           DRAFT: rewrite the greeting in our own words. -->
+      <div class="hero-scene">
+        <h1 class="hero-title" id="hero-title">
+          <span class="hero-line hero-line-left">Use AI well.</span>
+          <span class="hero-line hero-line-right hero-line-quiet">Catch it when it’s wrong.</span>
+        </h1>
+        <div class="hero-stage">
+          <div class="hero-bubble" id="ember-bubble" data-open="true">
+            <p class="hero-bubble-text" id="ember-bubble-text">Hi, I’m Ember. I’ll walk you through every lesson.</p>
           </div>
-          <p class="hero-note hero-rise">No account, no sign-in. Your progress stays in this browser.</p>
-        </div>
-
-        <div class="hero-ember" id="hero-ember">
-          <div class="ember-bubble hero-bubble" id="ember-bubble" data-open="false">
-            <p class="ember-bubble-text" id="ember-bubble-text"></p>
-            <div class="ember-bubble-actions">
-              <button class="text-button" id="ember-dismiss" type="button">Dismiss</button>
-            </div>
-          </div>
-          <div class="ember-perch" data-ember-spot="hero"></div>
+          <div class="hero-aura" aria-hidden="true"></div>
+          <div class="hero-ember" id="hero-ember"></div>
+          <span class="sky-mist" aria-hidden="true"></span>
           <p class="visually-hidden" id="ember-announcer" aria-live="polite"></p>
         </div>
       </div>
-    </section>
-
-    <!-- 2. A pinned walkthrough of a real lesson: Predict, Test, Explain, Earn -->
-    <section class="tour" id="how-it-works" aria-labelledby="tour-title">
-      <div class="tour-pin">
-        <div class="tour-top">
-          <h2 class="tour-title" id="tour-title">Every lesson is something you do</h2>
-          <p class="tour-lead">Lesson 1.1, step by step. Keep scrolling and Ember walks you through it.</p>
+      <div class="hero-copy">
+        <p class="hero-support"><span data-count="lessons">22</span> free, hands-on lessons that show how AI really works.</p>
+        <div class="hero-actions">
+          <a class="button button-primary button-large" id="start-link" href="learn.html">Start learning</a>
+          <a class="button button-quiet button-large" href="#how-it-works">Try the demo</a>
         </div>
-        <div class="tour-stage">
-          <div class="tour-window">
-            <div class="tour-chrome">
-              <span class="tour-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-              <p class="tour-address" id="tour-address">Lesson 1.1</p>
-              <a class="tour-open" id="tour-open" href="module.html?id=foundations&amp;step=lesson-1">Open the full lesson</a>
-            </div>
-            <div class="tour-viewport" id="tour-viewport">
-              <div class="tour-canvas" id="tour-canvas" aria-hidden="true"></div>
-              <div class="tour-dim" aria-hidden="true"></div>
-            </div>
-          </div>
-          <div class="tour-caption" id="tour-caption"></div>
-        </div>
-        <div class="tour-bar" id="tour-bar"></div>
       </div>
-      <ol class="visually-hidden" id="tour-steps-text"></ol>
+
+      <!-- 2. The demo: a playable slice of lesson 1.1, built by js/home.js from the
+           lesson's own data in js/content/m1-foundations.js. A medium Ember stands at the
+           window's edge and reacts to each pick. DRAFT: the step names. -->
+      <div class="hero-demo">
+        <section class="demo-window" id="how-it-works" aria-labelledby="demo-title">
+          <div class="demo-top">
+            <span class="demo-badge" aria-hidden="true">1.1</span>
+            <div class="demo-heading">
+              <h2 class="demo-title" id="demo-title">Try lesson 1.1</h2>
+              <p class="demo-sub" id="demo-sub">The world’s best guesser</p>
+            </div>
+            <ol class="demo-steps" id="demo-steps" aria-label="Demo steps">
+              <li class="demo-step-item" data-step="guess"><span class="demo-step-bar" aria-hidden="true"><i></i></span><span class="demo-step-name">Guess</span></li>
+              <li class="demo-step-item" data-step="try"><span class="demo-step-bar" aria-hidden="true"><i></i></span><span class="demo-step-name">Try</span></li>
+              <li class="demo-step-item" data-step="idea"><span class="demo-step-bar" aria-hidden="true"><i></i></span><span class="demo-step-name">Key idea</span></li>
+              <li class="demo-step-item" data-step="xp"><span class="demo-step-bar" aria-hidden="true"><i></i></span><span class="demo-step-name">XP</span></li>
+            </ol>
+            <div class="demo-ember" id="demo-ember"></div>
+          </div>
+          <div class="demo-stage" id="demo-stage">
+            <p class="demo-fallback">The demo needs JavaScript. <a href="module.html?id=foundations&amp;step=lesson-1">Open lesson 1.1</a> instead.</p>
+          </div>
+          <p class="visually-hidden" id="demo-live" aria-live="polite"></p>
+        </section>
+      </div>
     </section>
 
-    <!-- 3. What happens when you press send: layers that open as a message travels down -->
-    <section class="inside" id="inside" aria-labelledby="inside-title">
-      <div class="inside-pin">
-        <div class="inside-top">
-          <h2 class="inside-title" id="inside-title">What happens when you press send</h2>
-          <p class="inside-lead">Your message falls through five layers before an answer comes back. Scroll to follow it down.</p>
+    <!-- 3. What happens when you press send: the layer stack. The current layer follows your scrolling -->
+    <section class="home-section home-band inside" id="inside" aria-labelledby="inside-title">
+      <div class="home-inner">
+        <div class="home-head">
+          <h2 id="inside-title">What happens when you press send</h2>
+          <p class="home-lead">Your message passes through five layers before an answer comes back.</p>
         </div>
         <div class="inside-layers" id="send-layers"></div>
       </div>
     </section>
 
-    <!-- 4. The four skills, each one a tiny thing to try -->
-    <section class="skills" id="skills" aria-labelledby="skills-title">
-      <div class="skills-inner">
-        <div class="skills-top">
-          <h2 class="skills-title" id="skills-title">Four skills that outlast any AI tool</h2>
-          <p class="skills-lead">Tools change every few months. These four habits from the AI Fluency framework keep working. Try each one.</p>
+    <!-- 4. The four skills. On computers the section pins: the four cards gather into one
+         stack and the last panel grows to fill the frame. Elsewhere it is a plain grid.
+         DRAFT: rewrite the definitions in our own words. -->
+    <section class="home-section home-band skills" id="skills" data-choreography="gather" aria-labelledby="skills-title">
+      <div class="choreo-stage">
+        <p class="skills-numeral" aria-hidden="true">4</p>
+        <div class="skills-head home-head">
+          <h2 id="skills-title">Four skills that outlast any AI tool</h2>
+          <p class="home-lead">From the AI Fluency Framework (Dakan, Feller and Anthropic, 2025).</p>
         </div>
-        <div class="skill-grid" id="skill-grid"></div>
+        <article class="skill-card" data-choreo-item="tl" data-skill="delegation">
+          <span class="skill-icon" data-unit-icon="delegation"></span>
+          <h3 class="skill-name">Delegation</h3>
+          <p class="skill-text">Deciding what AI should do, and what you should.</p>
+        </article>
+        <article class="skill-card" data-choreo-item="tr" data-skill="description">
+          <span class="skill-icon" data-unit-icon="description"></span>
+          <h3 class="skill-name">Description</h3>
+          <p class="skill-text">Telling AI clearly what you need and why.</p>
+        </article>
+        <article class="skill-card" data-choreo-item="bl" data-skill="discernment">
+          <span class="skill-icon" data-unit-icon="discernment"></span>
+          <h3 class="skill-name">Discernment</h3>
+          <p class="skill-text">Judging whether what AI gives you is any good.</p>
+        </article>
+        <article class="skill-card" data-choreo-item="br" data-skill="diligence">
+          <span class="skill-icon" data-unit-icon="diligence"></span>
+          <h3 class="skill-name">Diligence</h3>
+          <p class="skill-text">Taking responsibility for how you use and share AI.</p>
+        </article>
+        <div class="skills-hero" data-choreo-item="hero" data-start-scale="0.36">
+          <div class="skills-hero-words">
+            <h3 class="skills-hero-title">Together, that’s AI fluency.</h3>
+            <p class="skills-hero-text">Used together, the four skills help you work with AI effectively, efficiently, ethically and safely, whatever the tool.</p>
+            <a class="button button-quiet" href="learn.html">See your path</a>
+          </div>
+          <!-- The same four skills, small, so the grown panel is balanced. The cards above
+               already name them for screen readers, so this copy is hidden from them. -->
+          <ul class="skills-hero-grid" aria-hidden="true">
+            <li class="skills-hero-skill"><span class="skills-hero-icon" data-unit-icon="delegation"></span>Delegation</li>
+            <li class="skills-hero-skill"><span class="skills-hero-icon" data-unit-icon="description"></span>Description</li>
+            <li class="skills-hero-skill"><span class="skills-hero-icon" data-unit-icon="discernment"></span>Discernment</li>
+            <li class="skills-hero-skill"><span class="skills-hero-icon" data-unit-icon="diligence"></span>Diligence</li>
+          </ul>
+        </div>
       </div>
     </section>
 
-    <!-- 5. Ember's growth: scroll and Ember grows from a spark into a phoenix -->
-    <section class="growth on-stage" id="growth" aria-labelledby="growth-title">
-      <div class="growth-pin">
-        <div class="growth-copy">
-          <h2 class="growth-title" id="growth-title">Keep Ember's fire lit.</h2>
-          <p class="growth-lead">XP is the fuel. Every lesson you finish feeds Ember's flame, and Ember grows from a spark into a phoenix.</p>
-          <ul class="growth-ways" id="growth-ways"></ul>
+    <!-- 5. What's next: five ways in. js/home.js builds them from the course data: on the left a
+         warm panel for students who aren't sure (Ember, three quick questions, Find my start),
+         on the right one list of four places to start, each naming the lesson it opens with.
+         DRAFT: rewrite the heading, lead and the words of each way in, in our own words. -->
+    <section class="home-section home-band next" id="next" aria-labelledby="next-title">
+      <div class="home-inner">
+        <div class="home-head">
+          <h2 id="next-title">What’s next?</h2>
+          <p class="home-lead">Five ways in. Every unit is open, so start wherever fits you.</p>
         </div>
-        <div class="growth-scene">
-          <div class="growth-ember" id="growth-ember"></div>
-          <p class="growth-name" id="growth-name"></p>
-          <p class="growth-change" id="growth-change"></p>
-        </div>
-        <ol class="growth-track" id="growth-track" aria-label="Ember's five stages"></ol>
+        <div class="next-layout" id="next-grid"></div>
       </div>
     </section>
 
-    <!-- 6. One last invitation, over a wordmark rising out of the fire -->
-    <section class="closing on-stage" id="start" aria-labelledby="closing-title">
-      <div class="closing-inner">
-        <h2 class="closing-title" id="closing-title">Ember is ready when you are.</h2>
-        <p class="closing-lead">Start with how a chatbot really writes an answer. It takes about ten minutes.</p>
-        <a class="button button-gold button-large" id="closing-link" href="learn.html">Start learning</a>
+    <!-- 6. Your path: every unit in order, straight from the course data -->
+    <section class="home-section home-band path" id="path" aria-labelledby="path-title">
+      <div class="home-inner">
+        <div class="home-head">
+          <h2 id="path-title"><span data-count="modules">Seven</span> units, one path</h2>
+          <p class="home-lead">Start with how AI works, then practice each skill. Every unit ends with a short quiz.</p>
+        </div>
+        <ol class="unit-list" id="unit-list"></ol>
       </div>
-      <p class="closing-word" id="closing-word" aria-hidden="true">Flare</p>
+    </section>
+
+    <!-- 7. One last invitation, on the dusk paint: a large Ember in front of the card -->
+    <section class="home-section closing" id="start" aria-labelledby="closing-title">
+      <!-- The sky carries on to the end of the page: a few clouds drifting behind the closing card -->
+      <div class="band-sky" aria-hidden="true">
+        <span class="sky-cloud sky-cloud-far band-cloud-1"></span>
+        <span class="sky-cloud sky-cloud-mid band-cloud-2"></span>
+        <span class="sky-cloud sky-cloud-near band-cloud-3"></span>
+      </div>
+      <div class="home-inner closing-inner">
+        <div class="closing-ember" id="closing-ember"></div>
+        <div class="closing-card">
+          <h2 class="closing-title" id="closing-title">Ember is ready when you are.</h2>
+          <p class="home-lead">Lesson 1.1 takes about <span data-count="first-minutes">12</span> minutes.</p>
+          <div class="closing-actions">
+            <a class="button button-primary button-large" id="closing-link" href="learn.html">Start learning</a>
+            <a class="button button-quiet button-large" href="#path">See the seven units</a>
+          </div>
+        </div>
+      </div>
     </section>
   </main>
 

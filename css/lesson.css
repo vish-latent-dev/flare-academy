@@ -1,17 +1,21 @@
 /* lesson.css: the look of everything students do: the full-screen lesson (top bar,
-   one card at a time, the big Check button), Try-it engines, quick checks, the
-   Training Lab, the warm-up and the Toolkit. Ember's cue bubble lives in css/guide.css.
+   one card at a time, the Check button), Try-it engines, quick checks, the Training
+   Lab and the Toolkit. The quiet note beside a card lives in css/guide.css.
    Uses the tokens from styles.css. Owner: Member A.
 
-   A lesson is one card at a time, and each card's role looks different:
-   goal (an open numbered list) → guess (big answer pills) → a part (open type at about
-   65 characters a line, with its framed diagram and a tinted example) → its quick check
-   (the question large, answers as chunky tiles, graded by the Check button) → Try it
-   (the one large practice stage) → key idea → takeaways → exercise → reflect → sources
-   → finish. */
+   A lesson is one centred column about 680 px wide on the dusk paint, a thin progress
+   line above it and one ink button below it. Each card is a frosted glass card, and its
+   role ("Quick check, part 1", "Part 2 of 3") sits at the top as a small chip with an
+   icon, so you can tell a check from a reading part at a glance. Each role gets its own
+   shape: goal (numbered circles) -> guess (big answer tiles in a row) -> a part (a lead
+   paragraph, reading at about 65 characters a line, its diagram and a tinted callout with
+   an icon) -> its quick check (lettered answer tiles you press in, graded by Check: a pop
+   for right, a shake for wrong, and the bar below tints to match) -> Try it (one sunken
+   practice well) -> key idea (a warm lit panel) -> takeaways -> exercise -> reflect ->
+   sources -> finish. Only transform and opacity move. */
 
 /* ==========================================================================
-   1. Ember's spots on the page
+   1. Ember's pictures (the reward screen and the Progress page)
    ========================================================================== */
 .ember { display: block; flex: none; }
 .ember > img { display: block; width: 100%; height: auto; }
@@ -19,177 +23,412 @@
 
 /* ==========================================================================
    2. The focus frame: the lesson takes over the screen
-      top bar (exit, progress, outline, streak and XP) | the card with Ember | the bottom bar
+      top bar (close, progress, outline, streak and XP) | the reading column | the bottom bar
    ========================================================================== */
 body[data-shell="focus"] {
-  --focus-top: 4.25rem;
-  --focus-bar: 6.25rem;
-  background: var(--page);
-}
+  --focus-top: 3.5rem;      /* the top bar, 56 px */
+  --focus-bar: 5rem;        /* the bottom bar, 80 px */
+  --reading: 42.5rem;       /* the one reading column, 680 px */
+  --lesson-rule: color-mix(in srgb, var(--ink) 9%, transparent);   /* dividers inside a glass card */
+  --unit-light: color-mix(in srgb, var(--unit, var(--action)) 55%, var(--raised));   /* the unit's colour, lighter (js sets --unit) */
+  --unit-tint: color-mix(in srgb, var(--unit, var(--action)) 16%, var(--raised));    /* a pale wash of it, for ink text on top */
+}   /* the page's cloudy sky comes from styles.css */
 
-/* The top bar */
+/* The top bar: a frosted glass strip in three columns, so the progress track sits exactly
+   over the reading column: the X | the track and its counter | Outline and the stat chips */
 .focus-top {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   z-index: 30;
-  border-bottom: 1px solid rgb(230 214 203 / 0.7);
-  background: rgb(249 244 240 / 0.9);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--glass-ring);
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: inset 0 -1px 0 var(--glass-edge), 0 8px 24px -20px var(--c-17110f-a30);
 }
-.focus-top-inner { display: flex; align-items: center; gap: clamp(0.5rem, 2vw, 1.25rem); max-width: 72rem; height: var(--focus-top); margin: 0 auto; padding: 0 var(--gutter); }
+.focus-top-inner {
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, var(--reading)) minmax(max-content, 1fr);
+  align-items: center;
+  column-gap: var(--space-3);
+  height: var(--focus-top);
+  padding: 0 var(--gutter);
+}
+/* The X: a round, quiet glass button */
 .focus-exit {
   display: grid;
   place-items: center;
-  flex: none;
-  width: 44px;
-  height: 44px;
+  justify-self: start;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
+  background: var(--glass-strong);
+  box-shadow: inset 0 0 0 1px var(--glass-ring), inset 0 1px 0 var(--glass-edge);
   color: var(--ink-muted);
   text-decoration: none;
-  transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out);
+  transition: background-color var(--duration-quick) var(--ease-out), color var(--duration-quick) var(--ease-out), transform var(--duration-quick) var(--ease-out);
 }
 .focus-exit:hover { background: var(--tint); color: var(--ink); }
-/* The progress bar: thick and rounded, with a glossy line along its top */
-.focus-progress { position: relative; flex: 1; min-width: 4rem; height: 16px; overflow: hidden; border-radius: var(--radius-pill); background: var(--tint-strong); box-shadow: inset 0 1px 2px rgb(60 32 20 / 0.14); }
+.focus-exit:active { transform: scale(0.94); transition-duration: var(--duration-press); }
+.focus-exit:focus-visible { outline: 3px solid var(--action); outline-offset: 2px; }
+
+/* The track: a 6 px sunken groove with the accent fill, a small flame riding the fill's
+   leading edge in a soft glow, and "Card 3 of 9" beside it. The fill and the flame slide
+   forward together, card by card (js/lesson-player.js sets --progress, 0 to 1). */
+.focus-track { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.focus-track-bar { position: relative; flex: 1; min-width: 0; }
+.focus-progress {
+  position: relative;
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--tint-strong);
+  box-shadow: inset 0 1px 2px var(--c-17110f-a12);
+}
 .focus-progress-fill {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--orange), var(--gold));
+  background: linear-gradient(90deg, var(--gold), var(--orange) 60%, var(--action));
   transform: scaleX(0);
   transform-origin: 0 50%;
-  transition: transform 520ms var(--ease-out);
+  transition: transform 420ms var(--ease-out);
 }
-.focus-progress-fill::after { content: ""; position: absolute; left: 6px; right: 6px; top: 3px; height: 4px; border-radius: var(--radius-pill); background: rgb(255 255 255 / 0.45); }
-.focus-outline-button {
+/* The rider is a layer as wide as the track, slid by the same share, so its left edge is the fill's edge */
+.focus-rider {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: translateX(calc(var(--progress, 0) * 100%));
+  transition: transform 420ms var(--ease-out);
+}
+.focus-rider::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--gold) 55%, transparent), transparent);
+}
+.focus-rider-icon {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 18px;
+  height: 18px;
+  margin: -12px 0 0 -9px;
+  --fire-core: var(--flame-core);   /* the flame riding the progress bar is always lit */
+  color: var(--unit-1-b);
+}
+.focus-count {
   flex: none;
-  min-height: 44px;
-  padding: 0 0.9rem;
+  color: var(--ink-muted);
+  font-size: var(--text-small);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.focus-count:empty { display: none; }
+
+.focus-tools { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-2); }
+/* Outline: a quiet glass pill with a list mark drawn in CSS (three lines, the last one short) */
+.focus-outline-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 2rem;
+  padding: 0 0.875rem 0 0.75rem;
   border: 0;
   border-radius: var(--radius-pill);
-  background: none;
-  color: var(--ink-muted);
+  background: var(--glass-strong);
+  box-shadow: inset 0 0 0 1px var(--glass-ring), inset 0 1px 0 var(--glass-edge);
+  color: var(--ink);
   font: inherit;
-  font-size: 0.92rem;
-  font-weight: 700;
+  font-size: var(--text-small);
+  font-weight: 600;
   cursor: pointer;
-  transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out);
+  transition: background-color var(--duration-quick) var(--ease-out), transform var(--duration-quick) var(--ease-out);
 }
-.focus-outline-button:hover { background: var(--tint); color: var(--ink); }
-.focus-stats { display: flex; align-items: center; gap: 0.55rem; flex: none; font-weight: 800; font-variant-numeric: tabular-nums; }
-.focus-streak { display: inline-flex; align-items: center; gap: 0.2rem; color: var(--ink-muted); }
-.focus-streak .flame-icon { width: 22px; height: 22px; }
-.focus-streak[data-lit="true"] { color: var(--ink); }
-.focus-streak[data-lit="true"] .flame-outer { fill: var(--orange); }
-.focus-streak[data-lit="true"] .flame-inner { fill: var(--gold); }
-.focus-xp { padding: 0.3rem 0.75rem; border-radius: var(--radius-pill); background: #FFFFFF; box-shadow: inset 0 0 0 1.5px var(--gold); font-size: 0.9rem; }
+.focus-outline-button::before {
+  content: "";
+  flex: none;
+  width: 14px;
+  height: 11px;
+  background:
+    linear-gradient(currentColor, currentColor) left top / 100% 2px no-repeat,
+    linear-gradient(currentColor, currentColor) left center / 100% 2px no-repeat,
+    linear-gradient(currentColor, currentColor) left bottom / 62% 2px no-repeat;
+  color: var(--ink-muted);
+}
+.focus-outline-button:hover { background: var(--tint); }
+.focus-outline-button:active { transform: scale(0.96); transition-duration: var(--duration-press); }
+.focus-outline-button:focus-visible { outline: 3px solid var(--action); outline-offset: 2px; }
+/* Streak and XP: small muted text, no pill */
+/* The streak and XP as two stat chips: a tinted pill, an icon and a tabular number. The
+   flame lights up in the accent once there's a streak; XP counts up with one pop when it
+   grows (js/lesson-player.js). */
+.focus-stats {
+  display: flex;
+  align-items: center;
+  padding: 0 0.25rem;
+  border: 1px solid var(--white-70);
+  border-radius: var(--radius-pill);
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-glass);
+  white-space: nowrap;
+}
+.focus-chip + .focus-chip { border-left: 1px solid var(--hairline); }
+.focus-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 2.25rem;
+  padding: 0 12px 0 10px;
+  color: var(--ink);
+  font-size: var(--text-small);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.focus-chip-icon { width: 16px; height: 16px; flex: none; }
+.focus-chip-unit { color: var(--ink-muted); font-weight: 500; }
+.focus-streak .focus-chip-icon { color: var(--control-line); }
+.focus-streak[data-lit="true"] .focus-chip-icon { --fire-core: var(--flame-core); color: var(--unit-1-b); filter: drop-shadow(0 1px 3px color-mix(in srgb, var(--unit-1-b) 40%, transparent)); }   /* a lit flame: coral with an amber heart */
+.focus-xp .focus-chip-icon { color: var(--gold); }
+.focus-chip[data-pop="true"] { animation: chip-pop 420ms var(--ease-out); }
+@keyframes chip-pop { 40% { transform: scale(1.12); } }
 
-/* The stage: the step's title, Ember, and the card */
-.focus-main { padding: calc(var(--focus-top) + 1.5rem) var(--gutter) calc(var(--focus-bar) + 2.5rem); }
+/* The stage: the step's name, then the card in the reading column, with the note beside it on wide screens */
+.focus-main { padding: calc(var(--focus-top) + var(--space-5)) var(--gutter) calc(var(--focus-bar) + var(--space-6)); }
 .focus-stage {
   display: grid;
-  grid-template-columns: minmax(0, 46rem);
-  grid-template-areas: "heading" "ember" "card";
+  grid-template-columns: minmax(0, var(--reading));
+  grid-template-areas: "heading" "card" "note";
   justify-content: center;
-  gap: 1rem;
-  max-width: 72rem;
-  margin: 0 auto;
+  row-gap: var(--space-4);
 }
-.focus-heading { grid-area: heading; }
-.focus-ember { grid-area: ember; }
+/* The step's title above the card: the unit's tile, then the title and where it sits in the course */
+.focus-heading { grid-area: heading; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 0.75rem; }
+.focus-heading > .unit-icon { --icon-size: 2.75rem; grid-row: 1 / span 2; }
+.focus-heading > :not(.unit-icon) { grid-column: 2; }
+.focus-ember { grid-area: note; }
 .lesson-page { grid-area: card; min-width: 0; }
-.focus-where { margin: 0; color: var(--ink-muted); font-size: 0.86rem; font-weight: 650; }
-.focus-title { margin: 0.1rem 0 0; font-size: 1.1rem; font-weight: 750; letter-spacing: -0.01em; line-height: 1.3; }
-@media (min-width: 70em) {
+.focus-title { margin: 0; font-family: var(--font-display); font-size: var(--text-lead); font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; color: var(--ink); }
+.focus-where { margin: 0.125rem 0 0; color: var(--ink-on-sky); font-size: var(--text-small); }
+/* Wide screens: the note sits in the right margin, and the reading column stays centred */
+@media (min-width: 75em) {
   .focus-stage {
-    grid-template-columns: minmax(0, 46rem) 15rem;
-    grid-template-areas: "heading ." "card ember";
-    column-gap: 2.25rem;
+    grid-template-columns: minmax(0, 1fr) minmax(0, var(--reading)) minmax(0, 1fr);
+    grid-template-areas: ". heading ." ". card note";
+    column-gap: var(--space-4);
   }
+  .focus-ember { position: sticky; top: calc(var(--focus-top) + var(--space-5)); align-self: start; }
 }
-body[data-step="quiz"] .focus-ember { display: none; }
-body[data-step="quiz"] .focus-stage { grid-template-columns: minmax(0, 52rem); grid-template-areas: "heading" "card"; }
+/* Quizzes: Ember's margin only on wide screens; narrow screens keep one column */
+@media (max-width: 74.99em) {
+  body[data-step="quiz"] .focus-ember { display: none; }
+  body[data-step="quiz"] .focus-stage { grid-template-columns: minmax(0, 52rem); grid-template-areas: "heading" "card"; }
+}
 
-/* One card at a time: it slides in from the side you're moving toward */
+/* One card at a time, as a frosted glass card on the paint. The motion is in js/lesson-player.js. */
 .step-area > .lesson-card {
-  padding: clamp(1.35rem, 3vw, 2.4rem);
-  border: 1px solid var(--hairline);
-  border-radius: 28px;
-  background: var(--raised);
-  box-shadow: 0 1px 2px rgb(60 32 20 / 0.05), 0 26px 54px -36px rgb(90 50 30 / 0.5);
+  --card-pad: clamp(1.5rem, 3.5vw, 2.5rem);
+  position: relative;
+  padding: var(--card-pad);
+  border: 0;
+  border-radius: var(--radius-stage);
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-glass);
 }
-.lesson-card[data-enter="forward"] { animation: card-in-forward 420ms var(--ease-out) backwards; }
-.lesson-card[data-enter="back"] { animation: card-in-back 420ms var(--ease-out) backwards; }
-@keyframes card-in-forward { from { opacity: 0; transform: translateX(44px); } }
-@keyframes card-in-back { from { opacity: 0; transform: translateX(-44px); } }
-.lesson-error .actions { margin-top: var(--space-3); }
+/* A page that can't show a lesson: one centred card with a mark, the words and the way back */
+.step-area > .lesson-empty { display: grid; justify-items: center; gap: var(--space-2); text-align: center; }
+.lesson-empty-mark { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 50%; background: var(--accent-wash); color: var(--action-edge); }
+.lesson-empty[data-tone="error"] .lesson-empty-mark { background: var(--bad-wash); color: var(--bad); }
+.lesson-empty-icon { width: 24px; height: 24px; }
+.lesson-empty .lesson-text { max-width: 40ch; margin: 0; color: var(--ink-muted); text-wrap: balance; }
+.lesson-empty .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); margin-top: var(--space-1); }
 
-/* The bottom bar: one big button, and the feedback for a quick check */
+/* The bottom bar: a floating glass dock the width of the reading column, so the sky runs
+   on behind and around it. It holds Back, the verdict and the one button. */
 .focus-bar {
   position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
   z-index: 30;
-  padding-bottom: env(safe-area-inset-bottom);
-  border-top: 2px solid var(--hairline);
-  background: var(--raised);
-  transition: background-color 220ms var(--ease-out), border-color 220ms var(--ease-out);
+  padding: 0 var(--gutter) calc(var(--space-2) + env(safe-area-inset-bottom));
+  pointer-events: none;
 }
 .focus-bar[hidden] { display: none; }
-.focus-bar[data-tone="right"] { border-top-color: rgb(34 86 61 / 0.35); background: var(--good-wash); }
-.focus-bar[data-tone="wrong"] { border-top-color: rgb(113 57 31 / 0.35); background: var(--bad-wash); }
-.focus-bar-inner { display: flex; align-items: center; gap: 1rem; max-width: 72rem; min-height: var(--focus-bar); margin: 0 auto; padding: 0.85rem var(--gutter); }
-.focus-feedback { display: grid; gap: 0.15rem; flex: 1; min-width: 0; color: var(--ink-muted); font-size: 0.98rem; line-height: 1.45; }
-.focus-feedback-title { font-family: var(--font-display); font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; }
+.focus-bar-inner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: var(--reading);
+  min-height: calc(var(--focus-bar) - var(--space-2));
+  margin: 0 auto;
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
+  border-radius: 24px;
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-glass);
+  pointer-events: auto;
+  transition: background-color 240ms var(--ease-out), box-shadow 240ms var(--ease-out);
+}
+.focus-feedback { display: grid; gap: 0.125rem; flex: 1; min-width: 0; color: var(--ink-muted); font-size: var(--text-small); line-height: 1.45; }
+.focus-feedback-title { display: inline-flex; align-items: center; gap: 0.375rem; font-size: var(--text-body); font-weight: 600; letter-spacing: 0; line-height: 1.3; }
 .focus-feedback-text { color: var(--ink); }
 .focus-bar[data-tone="neutral"] .focus-feedback-text, .focus-bar[data-tone="locked"] .focus-feedback-text { color: var(--ink-muted); }
 .focus-bar[data-tone="right"] .focus-feedback-title { color: var(--good); }
 .focus-bar[data-tone="wrong"] .focus-feedback-title { color: var(--bad); }
-.focus-bar[data-tone="right"] .focus-feedback, .focus-bar[data-tone="wrong"] .focus-feedback { animation: bar-news 320ms var(--ease-out); }
-@keyframes bar-news { from { opacity: 0; transform: translateY(8px); } }
-.focus-primary { flex: none; min-width: 12.5rem; }
-.focus-bar[data-tone="right"] .focus-primary {
-  background: linear-gradient(180deg, #2F7A55 0%, #22563D 55%, #1A4430 100%);
-  box-shadow: inset 0 0 0 1px rgb(14 46 30 / 0.7), inset 0 1px 0 rgb(255 255 255 / 0.25), 0 8px 18px -8px rgb(34 86 61 / 0.6);
+/* The dock tints with the result, so right and wrong land with the button you just pressed */
+.focus-bar[data-tone="right"] .focus-bar-inner { background: color-mix(in srgb, var(--good-wash) 94%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--good) 30%, transparent), var(--shadow-glass); }
+.focus-bar[data-tone="wrong"] .focus-bar-inner { background: color-mix(in srgb, var(--bad-wash) 94%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--bad) 30%, transparent), var(--shadow-glass); }
+/* Right and wrong always carry an icon and a word, never colour alone */
+.focus-bar[data-tone="right"] .focus-feedback-title::before,
+.focus-bar[data-tone="wrong"] .focus-feedback-title::before {
+  content: "";
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
+  background: currentColor;
+  -webkit-mask: var(--icon-tick) center / contain no-repeat;
+  mask: var(--icon-tick) center / contain no-repeat;
 }
-.focus-bar[data-tone="wrong"] .focus-primary {
-  background: linear-gradient(180deg, #8E4A26 0%, #71391F 55%, #5A2C17 100%);
-  box-shadow: inset 0 0 0 1px rgb(60 28 12 / 0.7), inset 0 1px 0 rgb(255 255 255 / 0.22), 0 8px 18px -8px rgb(113 57 31 / 0.6);
-}
+.focus-bar[data-tone="wrong"] .focus-feedback-title::before { width: 0.95em; height: 0.95em; -webkit-mask-image: var(--icon-cross); mask-image: var(--icon-cross); }
+.focus-bar[data-tone="right"] .focus-feedback, .focus-bar[data-tone="wrong"] .focus-feedback { animation: bar-news 220ms var(--ease-out); }
+@keyframes bar-news { from { opacity: 0; transform: translateY(6px); } }
+.focus-primary { flex: none; min-width: 9rem; }
 .focus-back { flex: none; }
-/* While the walkthrough is open, the bar lifts above the walkthrough's own stop bar so its button can be lit */
-html[data-tour="open"] .focus-bar { bottom: 5.75rem; border-bottom: 2px solid var(--hairline); transition: none; }
 .focus-back[hidden] { display: none; }
+/* While the walkthrough is open, the bar lifts above the walkthrough's own stop bar so its button can be lit */
+html[data-tour="open"] .focus-bar { bottom: 5.75rem; }
 
 /* Dialogs: leave the lesson, and the outline */
-.focus-dialog { border: 0; border-radius: 24px; }
-.focus-outline { width: min(30rem, calc(100vw - 2rem)); max-height: calc(100vh - 3rem); }
-.outline-label { margin: var(--space-3) 0 0.4rem; color: var(--ink-muted); font-size: 0.85rem; font-weight: 750; }
-.outline-cards, .outline-steps { display: grid; gap: 0.15rem; margin: 0; padding: 0; list-style: none; }
+.focus-dialog { border-radius: var(--radius-stage); }
+
+/* The outline: a frosted panel that slides in from the right edge, full height, with its own
+   scroll. Its head (what it is, the module, "Card 4 of 15" and the X) stays put while the
+   lists scroll. It slides back out the same way when it closes (js/lesson-player.js). */
+.focus-outline {
+  inset: 0 0 0 auto;
+  width: min(25rem, 100%);
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-stage) 0 0 var(--radius-stage);
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-glass), -24px 0 48px -32px var(--c-17110f-a30);
+}
+.focus-outline[open] { display: flex; flex-direction: column; }
+.outline-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-3) var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--lesson-rule);
+}
+.outline-head-words { display: grid; gap: 0.25rem; min-width: 0; }
+.focus-outline .outline-kicker { margin: 0; color: var(--ink-muted); font-size: var(--text-small); font-weight: 600; }
+.focus-outline .outline-title { margin: 0; font-size: var(--text-title); line-height: 1.2; letter-spacing: -0.016em; text-wrap: balance; }
+.focus-outline .outline-where { margin: 0; color: var(--action); font-size: var(--text-small); font-weight: 600; font-variant-numeric: tabular-nums; }
+/* The X: a round, quiet glass button, the same as the lesson's own */
+.outline-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--glass-strong);
+  box-shadow: inset 0 0 0 1px var(--glass-ring), inset 0 1px 0 var(--glass-edge);
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: background-color var(--duration-quick) var(--ease-out), color var(--duration-quick) var(--ease-out), transform var(--duration-quick) var(--ease-out);
+}
+.outline-close:hover { background: var(--tint); color: var(--ink); }
+.outline-close:active { transform: scale(0.94); transition-duration: var(--duration-press); }
+.outline-close:focus-visible { outline: 3px solid var(--action); outline-offset: 2px; }
+.outline-close-icon { width: 18px; height: 18px; }
+
+.outline-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: var(--space-2) var(--space-3) var(--space-4); }
+.focus-outline .outline-label { margin: var(--space-3) 0 var(--space-1) var(--space-1); color: var(--ink-muted); font-size: var(--text-small); font-weight: 600; }
+.outline-cards, .outline-steps { display: grid; gap: 0.25rem; margin: 0; padding: 0; list-style: none; }
+.outline-cards li, .outline-steps li { max-width: none; }
+
+/* A row: a status mark, the title with its kind under it, and "You're here" on the current one */
 .outline-card, .outline-step {
   display: flex;
   align-items: center;
+  gap: 0.75rem;
   width: 100%;
-  min-height: 44px;
-  padding: 0.45rem 0.75rem;
+  min-height: 52px;
+  padding: var(--space-1) 0.75rem;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--radius-surface);
   background: none;
   color: var(--ink);
   font: inherit;
-  font-weight: 600;
   text-align: left;
   text-decoration: none;
   cursor: pointer;
+  transition: background-color var(--duration-quick) var(--ease-out), transform var(--duration-quick) var(--ease-out);
 }
-.outline-card:hover, .outline-step:hover { background: var(--tint); color: var(--ink); }
-.outline-card[data-seen="true"] { color: var(--ink-muted); }
-.outline-card[aria-current], .outline-step[aria-current] { background: #FFFFFF; box-shadow: inset 3px 0 0 var(--action), inset 0 0 0 1.5px var(--gold); }
-.outline-step[data-done="true"]::after { content: "✓"; margin-left: auto; color: var(--good); font-weight: 800; }
+.outline-card:hover, .outline-step:hover { background: color-mix(in srgb, var(--tint) 80%, transparent); color: var(--ink); text-decoration: none; }
+.outline-card:active, .outline-step:active { transform: scale(0.98); transition-duration: var(--duration-press); }
+.outline-card:focus-visible, .outline-step:focus-visible { outline: 3px solid var(--action); outline-offset: 1px; }
+.outline-card-words { display: grid; gap: 0.125rem; flex: 1; min-width: 0; }
+.outline-card-title { font-size: var(--text-ui); font-weight: 500; line-height: 1.3; }
+.outline-card-kind { color: var(--ink-muted); font-size: var(--text-small); line-height: 1.3; }
+.outline-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--tint);
+  color: var(--ink-muted);
+  font-size: var(--text-small);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.outline-mark-icon { width: 14px; height: 14px; }
+.outline-card[data-state="done"] .outline-mark, .outline-step[data-state="done"] .outline-mark { background: var(--good-wash); color: var(--good); }
+.outline-card[data-state="done"] .outline-card-title { color: var(--ink-muted); }
+.outline-card[data-state="current"], .outline-step[data-state="current"] { background: var(--accent-wash); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--action) 45%, transparent); }
+.outline-card[data-state="current"] .outline-mark, .outline-step[data-state="current"] .outline-mark { background: var(--action); color: var(--on-button); }
+.outline-card[data-state="current"] .outline-card-title, .outline-step[data-state="current"] .outline-card-title { font-weight: 600; }
+.outline-here { flex: none; padding: 0.125rem var(--space-1); border-radius: var(--radius-pill); background: var(--raised); color: var(--action-edge); font-size: var(--text-micro); font-weight: 700; white-space: nowrap; }
+.outline-tour { margin-top: var(--space-4); }
+
+/* In and out: the panel slides from the right edge and the shade fades; out is the same path back */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .focus-outline[open] { animation: outline-in 320ms var(--ease-out); }
+  html:not([data-motion="off"]) .focus-outline[open]::backdrop { animation: outline-shade 320ms var(--ease-out); }
+  html:not([data-motion="off"]) .focus-outline[data-closing] { animation: outline-out 220ms var(--ease-out) forwards; }
+  html:not([data-motion="off"]) .focus-outline[data-closing]::backdrop { animation: outline-shade 220ms var(--ease-out) reverse forwards; }
+}
+@keyframes outline-in { from { transform: translateX(100%); } }
+@keyframes outline-out { to { transform: translateX(100%); } }
+@keyframes outline-shade { from { opacity: 0; } }
 
 /* The reward screen after Complete lesson: it covers the whole page */
 .focus-reward {
@@ -199,556 +438,902 @@ html[data-tour="open"] .focus-bar { bottom: 5.75rem; border-bottom: 2px solid va
   display: grid;
   place-items: center;
   overflow-y: auto;
-  padding: 2rem var(--gutter);
-  background: var(--page);
-  animation: reward-layer-in 420ms var(--ease-out);
+  padding: var(--space-4) var(--gutter);
+  background-color: var(--sky-bottom);
+  background-image: var(--sky-celebrate);
+  background-size: cover;
+  background-position: center;
+  animation: reward-layer-in 320ms var(--ease-out);
 }
 .focus-reward[hidden] { display: none; }
-.focus-reward-inner { display: grid; justify-items: center; gap: 1rem; width: min(100%, 42rem); }
+.focus-reward-inner { display: grid; justify-items: center; gap: var(--space-2); width: min(100%, 42rem); }
 .focus-reward-inner > * { width: 100%; }
 .focus-reward-inner > .button { width: auto; }
 @keyframes reward-layer-in { from { opacity: 0; transform: scale(0.98); } }
 
-/* Phones: Ember's cue sits in one row above the card; the bar stacks its feedback over the buttons */
+/* Phones: the bar puts its feedback over the buttons; the button fills the row */
 @media (max-width: 44.99em) {
-  body[data-shell="focus"] { --focus-top: 3.75rem; --focus-bar: 5.5rem; }
-  .focus-outline-button { padding: 0 0.6rem; }
-  .focus-main { padding-top: calc(var(--focus-top) + 1rem); }
-  .focus-bar-inner { flex-wrap: wrap; gap: 0.6rem; padding: 0.7rem var(--gutter); }
+  .focus-top-inner { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: var(--space-2); }
+  .focus-outline-button { width: 2.5rem; min-height: 2.5rem; justify-content: center; padding: 0; }
+  .focus-outline-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .focus-count { display: none; }
+  .focus-chip { padding: 0 var(--space-1); }
+  .focus-main { padding-top: calc(var(--focus-top) + var(--space-3)); padding-bottom: calc(var(--focus-bar) + var(--space-7)); }
+  .focus-stage { row-gap: var(--space-3); }
+  .focus-bar { padding: 0 var(--space-1) calc(var(--space-1) + env(safe-area-inset-bottom)); }
+  .focus-bar-inner { flex-wrap: wrap; gap: 0.75rem; padding: 0.75rem; border-radius: 20px; }
   .focus-feedback { flex-basis: 100%; order: -1; }
   .focus-feedback:empty { display: none; }
-  .focus-feedback-title { font-size: 1.15rem; }
   .focus-primary { flex: 1; min-width: 0; }
-  .step-area > .lesson-card { border-radius: 22px; }
-  /* After a check, the bar already explains it, so Ember steps aside instead of saying it twice */
-  body:has(.focus-bar[data-tone="right"]) .focus-ember,
-  body:has(.focus-bar[data-tone="wrong"]) .focus-ember { display: none; }
 }
 @media (max-width: 23.99em) {
-  .focus-xp { padding: 0.25rem 0.55rem; font-size: 0.85rem; }
+  .focus-streak { display: none; }
 }
 
 /* ==========================================================================
-   4. The lesson page: head, sections and reading rhythm
+   3. The card: its role chip, its heading, then the reading rhythm
    ========================================================================== */
-.lesson-topic { margin-bottom: var(--space-2); color: var(--ink-muted); font-size: var(--text-lead); }
-.lesson-topic:empty { display: none; }
+.lesson-section { padding: 0; }
+.lesson-section-title {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-h2);
+  font-weight: 600;
+  letter-spacing: -0.024em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+/* A quick check or a guess puts its question in the heading, so it reads at question size */
+.lesson-check .lesson-section-title, .lesson-guess .lesson-section-title { font-size: var(--text-title); letter-spacing: -0.016em; line-height: 1.25; }
+/* The heading takes focus when its card opens (so screen readers start there); it isn't a control, so no ring */
+.lesson-section-title:focus, .lesson-section-title:focus-visible { outline: none; }
 
-.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
-.chip {
+/* The card's role ("Quick check, part 1") follows the heading in the page, but shows at the
+   top of the card: a small glossy tile in the unit's colour with the card's symbol, then the
+   words in plain ink. No pill. The heading moves down to make room. */
+.lesson-card > .lesson-kicker {
+  position: absolute;
+  top: var(--card-pad);
+  left: var(--card-pad);
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.22rem 0.75rem;
-  border: 1px solid var(--control-line);
-  border-radius: var(--radius-pill);
+  gap: 0.6rem;
+  min-height: 1.875rem;
+  margin: 0;
   color: var(--ink-muted);
-  font-size: 0.85rem;
+  font-size: var(--text-small);
   font-weight: 600;
+  white-space: nowrap;
 }
-.chip[data-tone]::before { content: ""; width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--tone, var(--action)); }
-.chip[data-tone="done"] { border-color: rgb(34 86 61 / 0.4); color: var(--good); }
-.chip[data-tone="done"]::before { display: none; }
-
-[data-tone="delegation"] { --tone: var(--tone-delegation); }
-[data-tone="description"] { --tone: var(--tone-description); }
-[data-tone="discernment"] { --tone: var(--tone-discernment); }
-[data-tone="diligence"] { --tone: var(--tone-diligence); }
-
-.lesson-section { padding: 0; }
-.lesson-kicker {
-  margin: 0 0 0.4rem;
-  color: var(--action);
-  font-size: 0.85rem;
-  font-weight: 800;
-  letter-spacing: 0;
-  text-transform: none;
-}
-.lesson-section-title {
-  margin-bottom: var(--space-3);
-  font-size: clamp(1.6rem, 1.2vw + 1.2rem, 2.25rem);
-  font-weight: 800;
-  letter-spacing: -0.035em;
-  line-height: 1.1;
-}
-.lesson-check .lesson-section-title, .lesson-guess .lesson-section-title { font-size: clamp(1.45rem, 1vw + 1.15rem, 1.95rem); font-weight: 750; letter-spacing: -0.025em; }
-/* The heading takes focus when its card opens (so screen readers start there); it isn't a control, so no ring */
-.lesson-section-title:focus, .lesson-section-title:focus-visible { outline: none; box-shadow: none; }
-.lesson-reading { max-width: var(--measure); }
-.lesson-text { max-width: var(--measure); font-size: 1.1rem; line-height: 1.72; }
-
-/* The goal: an open, numbered list */
-.lesson-lead { margin-bottom: 0.6rem; font-weight: 700; }
-.objective-list { display: grid; gap: 0.55rem; margin: 0 0 var(--space-4); padding: 0; list-style: none; counter-reset: goal; }
-.objective-list li { position: relative; max-width: var(--measure); padding-left: 2.2rem; counter-increment: goal; line-height: 1.5; }
-.objective-list li::before {
-  content: counter(goal);
-  position: absolute;
-  left: 0;
-  top: 0.08rem;
+.lesson-card:not(.lesson-intro) > .lesson-section-title { margin-top: 2.75rem; }
+.lesson-kicker-tile {
   display: grid;
   place-items: center;
-  width: 1.5rem;
-  height: 1.5rem;
-  border: 1.5px solid var(--action);
-  border-radius: 50%;
-  color: var(--action);
-  font-size: 0.74rem;
-  font-weight: 800;
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 28%;
+  background: linear-gradient(180deg, var(--unit-light), var(--unit, var(--action)));
+  box-shadow: inset 0 1px 0 var(--white-50), 0 6px 12px -6px color-mix(in srgb, var(--unit, var(--action)) 70%, transparent);
+  color: var(--on-action);
 }
+.lesson-kicker-icon { width: 15px; height: 15px; stroke-width: 2.2; }
+/* The two moments that count say so in ink: a quick check and the key idea */
+.lesson-check > .lesson-kicker,
+.lesson-aha > .lesson-kicker { color: var(--ink); }
 
-/* The guess: big answer pills, one row when they fit */
-.guess-question, .pick-prompt, .warmup-statement {
-  margin-bottom: var(--space-2);
-  font-family: var(--font-display);
-  font-size: 1.3rem;
-  font-weight: 600;
-  line-height: 1.3;
-}
-.guess-choices { display: flex; flex-wrap: wrap; gap: 0.7rem; }
-.guess-choices .choice { width: auto; flex: 1 1 9rem; min-height: 64px; border-radius: 20px; font-size: 1.15rem; text-align: center; }
-.lesson-guess .card-note { margin-top: var(--space-2); }
+.lesson-reading { max-width: var(--measure); }
+.lesson-text { max-width: var(--measure); margin: 0 0 var(--space-2); color: var(--ink); font-size: var(--text-body); line-height: 1.65; }
+/* The first paragraph of a part is its lead: a size up, so the reading has a way in */
+.lesson-reading > .lesson-text:first-child { font-size: var(--text-lead); line-height: 1.55; letter-spacing: -0.005em; }
+.lesson-reading > .lesson-text:last-child { margin-bottom: 0; }
 .card-note { margin: 0; color: var(--ink-muted); font-size: var(--text-small); }
+.finish-label { margin: 0; color: var(--ink-muted); font-size: var(--text-small); font-weight: 600; }
 
-/* The diagram: a framed figure, the worked picture for its part */
-.lesson-visual {
-  margin-top: var(--space-3);
-  border-radius: var(--radius-surface);
-  transition: box-shadow var(--duration-base) var(--ease-out);
+/* The lesson's facts under the first heading: plain muted text spaced apart, not chips */
+.chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.chip { display: inline-flex; align-items: center; gap: 0.375rem; padding: 0.25rem 0.75rem; border-radius: var(--radius-pill); background: var(--tint); color: var(--ink); font-size: var(--text-small); font-weight: 500; }
+.lesson-meta { gap: 0.25rem var(--space-3); margin: calc(var(--space-3) * -1) 0 var(--space-4); }
+.lesson-meta .chip { padding: 0; border-radius: 0; background: none; color: var(--ink-muted); font-size: var(--text-ui); font-weight: 400; font-variant-numeric: tabular-nums; }
+.lesson-meta .chip[data-tone="done"] { color: var(--good); font-weight: 500; }
+.lesson-meta .chip-icon { margin-right: 0; }
+
+/* Card 1, the goal: the topic as a lead, then what you'll be able to do */
+.lesson-topic { margin: 0 0 var(--space-4); color: var(--ink-muted); font-size: var(--text-lead); line-height: 1.5; }
+.lesson-topic:empty { display: none; }
+.lesson-lead { margin: 0 0 var(--space-2); font-size: var(--text-ui); font-weight: 600; }
+
+/* Lists in a card: each item a soft row of its own (no rules between), with a number or a tick in a small circle */
+.objective-list, .exercise-steps, .reflect-list, .takeaway-list, .finish-summary {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
+.objective-list li, .exercise-steps li, .reflect-list li, .takeaway-list li, .finish-summary li {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  align-items: center;
+  max-width: none;
+  padding: 0.625rem var(--space-2) 0.625rem 0.625rem;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--ink) 3.5%, transparent);
+  font-size: var(--text-body);
+  line-height: 1.5;
+}
+.objective-list { counter-reset: row; }
+.exercise-steps { counter-reset: row; }
+.reflect-list { counter-reset: row; }
+.objective-list li, .exercise-steps li, .reflect-list li { counter-increment: row; }
+.objective-list li::before, .exercise-steps li::before, .reflect-list li::before {
+  content: counter(row);
+  display: grid;
+  place-items: center;
+  width: 1.875rem;
+  height: 1.875rem;
+  border-radius: 50%;
+  background: var(--raised);
+  box-shadow: inset 0 0 0 2px var(--unit, var(--action)), var(--shadow-button);
+  color: var(--ink);
+  font-size: var(--text-small);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+/* A takeaway gets a tick in a soft green circle: the row draws the circle, then the tick on top */
+.takeaway-list li { position: relative; }
+.takeaway-list li::before { content: ""; width: 1.875rem; height: 1.875rem; border-radius: 50%; background: var(--good-wash); }
+.takeaway-list li::after {
+  content: "";
+  position: absolute;
+  left: 1.0625rem;   /* the row's left padding plus the circle's inset */
+  top: 50%;
+  width: 1rem;
+  height: 1rem;
+  margin-top: calc(var(--space-1) * -1);
+  background: var(--good);
+  -webkit-mask: var(--icon-tick) center / contain no-repeat;
+  mask: var(--icon-tick) center / contain no-repeat;
+}
+
+/* The guess: big answer tiles in a row when they fit */
+.guess-question, .pick-prompt {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-title);
+  font-weight: 600;
+  letter-spacing: -0.016em;
+  line-height: 1.2;
+}
+.choice-list.guess-choices { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0; }
+.guess-choices .choice { flex: 1 1 9rem; width: auto; min-height: 76px; justify-content: center; font-size: var(--text-lead); font-weight: 600; text-align: center; }
+.lesson-guess .card-note { margin-top: var(--space-3); }
+
+/* The diagram: a figure under the reading (its look is in css/diagrams.css) */
+.lesson-visual { margin-top: var(--space-4); border-radius: var(--radius-surface); transition: box-shadow var(--duration-base) var(--ease-out); }
 .lesson-visual > .diagram { margin-top: 0; }
 
-/* Callouts: an example, a tip, or something to watch out for */
+/* Callouts: an example, a tip, or something to watch out for. Each kind has its own soft
+   tint and an icon in a small white circle, so you know which it is before you read it. */
 .callout {
-  margin: var(--space-3) 0 0;
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid color-mix(in srgb, var(--callout, var(--action)) 35%, transparent);
-  border-radius: 14px;
-  background: color-mix(in srgb, var(--callout, var(--action)) 7%, var(--page));
-  transition: box-shadow var(--duration-base) var(--ease-out);
+  --callout-wash: var(--tint);
+  --callout-ink: var(--ink-muted);
+  max-width: var(--measure);
+  margin: var(--space-4) 0 0;
+  padding: var(--space-3) 1.25rem 1.25rem;
+  border-radius: var(--radius-surface);
+  background: var(--callout-wash);
+  box-shadow: inset 0 0 0 1px var(--lesson-rule);
 }
-.callout[data-kind="example"] { --callout: var(--gold); --callout-ink: #6B4500; }
-.callout[data-kind="tip"] { --callout: var(--tone-delegation); }
-.callout[data-kind="watch"] { --callout: var(--bad); }
-.callout-title {
+.callout[data-kind="example"] { --callout-wash: color-mix(in srgb, var(--good-wash) 85%, transparent); --callout-ink: var(--good); }
+.callout[data-kind="tip"] { --callout-wash: color-mix(in srgb, var(--pale-gold) 42%, transparent); --callout-ink: var(--action-edge); }
+.callout[data-kind="watch"] { --callout-wash: color-mix(in srgb, var(--bad-wash) 90%, transparent); --callout-ink: var(--bad); }
+.callout-title { display: flex; align-items: center; gap: var(--space-1); margin: 0 0 var(--space-1); color: var(--callout-ink); font-size: var(--text-small); font-weight: 700; }
+.callout-icon {
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0.375rem;
+  border-radius: 50%;
+  background: var(--raised);
+  box-shadow: 0 1px 2px var(--c-17110f-a08);
+}
+.callout-text { max-width: none; margin: 0; font-size: var(--text-body); line-height: 1.6; }
+
+/* ==========================================================================
+   4. Answer tiles: guesses, quick checks, pick-reveal and the prompt builder
+      Each tile is a raised paper key with a soft ledge under it: it lifts a little on
+      hover and presses down onto the ledge when you tap it. Picked: the accent ring and
+      ledge. Right: green, a tick and "Correct", with a small pop. Wrong: warm red, a cross
+      and "Not quite", with a shake. Quick checks letter their answers A, B, C.
+      (css/answer-feel.css draws the soft pointer light in each tile's ::after.)
+   ========================================================================== */
+.choice-list { display: grid; gap: 0.75rem; margin-bottom: var(--space-2); }
+.choice {
+  --tile-ring: var(--hairline);
+  --tile-ring-width: 1px;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 0.25rem;
-  color: var(--callout-ink, var(--callout));
-  font-size: 0.85rem;
-  font-weight: 800;
-  letter-spacing: 0;
-  text-transform: none;
-}
-.callout-title::before { content: ""; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--callout); }
-.callout-text { margin: 0; font-size: 1.05rem; line-height: 1.6; }
-
-/* Choice buttons: guesses, quick checks, pick-reveal and sorting (also the home page preview) */
-.choice-list { display: grid; gap: 0.55rem; margin-bottom: var(--space-2); }
-.choice {
-  display: block;
+  gap: 0.875rem;
   width: 100%;
-  min-height: 52px;
-  padding: 0.8rem 1.1rem;
-  border: 1.5px solid var(--control-line);
+  min-height: 56px;
+  padding: 0.75rem var(--space-2);
+  border: 0;
   border-radius: 16px;
   background: var(--raised);
   color: var(--ink);
   font: inherit;
-  font-weight: 650;
+  font-size: var(--text-body);
+  font-weight: 500;
+  line-height: 1.4;
   text-align: left;
   cursor: pointer;
-  box-shadow: 0 3px 0 rgb(148 118 105 / 0.5);
-  transition: border-color 160ms var(--ease-out), background-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out), transform 100ms cubic-bezier(0.25, 1, 0.5, 1);
+  box-shadow: inset 0 0 0 var(--tile-ring-width) var(--tile-ring), var(--shadow-button);
+  transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out), background-color 160ms var(--ease-out);
 }
-.choice:hover:not(:disabled) { border-color: var(--action); background: #FFFFFF; box-shadow: 0 3px 0 rgb(165 42 32 / 0.45); }
-.choice:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 0 0 rgb(148 118 105 / 0.5); }
+@media (hover: hover) and (pointer: fine) {
+  .choice:hover:not(:disabled) { --tile-ring: var(--control-line); transform: translateY(-2px); box-shadow: inset 0 0 0 var(--tile-ring-width) var(--tile-ring), var(--shadow-lift); }
+}
+.choice:active:not(:disabled) { transform: scale(0.98); transition-duration: var(--duration-press); }
+.choice:focus-visible { outline: 3px solid var(--action); outline-offset: 3px; }
 .choice:disabled { cursor: default; }
-.choice:disabled:not([data-state]):not([data-best]) { opacity: 0.6; }
-.choice[aria-pressed="true"] { border-color: var(--action); background: #FFFFFF; box-shadow: 0 0 0 1px var(--action), 0 3px 0 var(--action-edge); }
-.choice[aria-pressed="true"]::before { content: "✓ "; color: var(--action); }
-.choice[data-picked="true"] { border-color: var(--action); }
-.choice[data-best="true"], .choice[data-state="right"] { border-color: var(--good); background: var(--good-wash); color: var(--ink); opacity: 1; box-shadow: 0 3px 0 rgb(34 86 61 / 0.55); animation: choice-right 420ms cubic-bezier(0.3, 1.4, 0.5, 1); }
-@keyframes choice-right { 40% { transform: scale(1.025); } }
-.choice[data-best="true"]::after, .choice[data-state="right"]::after { content: " ✓"; color: var(--good); font-weight: 800; }
-.choice[data-state="wrong"] { border-color: var(--bad); background: var(--bad-wash); color: var(--ink); opacity: 1; box-shadow: 0 3px 0 rgb(113 57 31 / 0.45); animation: choice-wrong 360ms ease-in-out; }
-@keyframes choice-wrong { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
-.choice[data-state="wrong"]::after { content: " ✗"; color: var(--bad); font-weight: 800; }
-.choice-small { min-height: 44px; padding: 0.55rem 0.8rem; font-size: 1rem; }
+/* A locked answer that wasn't picked sinks flat and goes quiet */
+.choice:disabled:not([data-state]):not([data-best]):not([data-picked]) { background: var(--white-60); color: var(--ink-muted); box-shadow: inset 0 0 0 1px var(--hairline); }
+/* Picked: a confident ink ring, lifted; graded right or wrong: green or red, with a soft halo */
+.choice[aria-pressed="true"], .choice[data-picked="true"] { --tile-ring: var(--ink); --tile-ring-width: 2px; background: var(--raised); box-shadow: inset 0 0 0 2px var(--ink), var(--shadow-lift); }
+.choice[data-best="true"], .choice[data-state="right"] { --tile-ring: var(--good); --tile-ring-width: 2px; background: var(--good-wash); color: var(--ink); box-shadow: inset 0 0 0 2px var(--good), 0 0 0 4px color-mix(in srgb, var(--good) 14%, transparent); }
+.choice[data-state="wrong"] { --tile-ring: var(--bad); --tile-ring-width: 2px; background: var(--bad-wash); color: var(--ink); box-shadow: inset 0 0 0 2px var(--bad), 0 0 0 4px color-mix(in srgb, var(--bad) 12%, transparent); }
 
-/* Quick check: the question large, then answers as chunky tiles. The Check button grades them. */
-.check-choices { gap: 0.7rem; margin-bottom: 0; }
-.check-choices .choice { min-height: 60px; padding: 0.9rem 1.15rem; border-radius: 18px; font-size: 1.08rem; }
-.check-choices .choice[aria-pressed="true"]::before { content: ""; }
-.check-choices .choice[aria-pressed="true"] { border-color: var(--action); background: #FFFFFF; box-shadow: 0 0 0 1.5px var(--action), 0 3px 0 var(--action-edge); }
-.quick-check-label { margin-bottom: 0.4rem; color: var(--action); font-size: 0.85rem; font-weight: 800; }
-.quick-check-question { margin-bottom: var(--space-2); font-family: var(--font-display); font-size: 1.15rem; font-weight: 600; line-height: 1.3; }
-.check-feedback:empty { display: none; }
-.check-feedback { display: flex; align-items: flex-start; gap: 0.55rem; max-width: 52ch; margin: 0; padding: 0.65rem 0.85rem; border-radius: 10px; font-size: 0.97rem; line-height: 1.5; }
-.check-feedback[data-kind="right"] { background: var(--good-wash); color: var(--good); }
-.check-feedback[data-kind="wrong"] { background: var(--bad-wash); color: var(--bad); }
-.check-feedback span:last-child { color: var(--ink); }
-.feedback-icon { flex: none; font-weight: 800; }
-
-/* Try it: the one large practice stage */
-.lesson-try .try-holder {
-  padding: var(--space-4);
-  border: 0;
-  border-radius: var(--radius-stage);
-  background: #FFFFFF;
-  box-shadow: inset 0 0 0 1.5px var(--gold);
-}
-.lesson-try .try-holder .choice { background: var(--raised); }
-.lesson-try .try-holder .choice:hover:not(:disabled) { background: #FFFFFF; }
-.lesson-try .try-holder .choice[data-best="true"] { background: var(--good-wash); }
-.lesson-try .try-holder .choice[data-state="wrong"] { background: var(--bad-wash); }
-
-/* ==========================================================================
-   5. The key idea, takeaways, exercise, reflection, sources and the completion strip
-   ========================================================================== */
-.aha-locked { padding: var(--space-3); border: 1px dashed var(--control-line); border-radius: var(--radius-surface); color: var(--ink-muted); }
-.aha-body { border-radius: var(--radius-surface); transition: box-shadow var(--duration-base) var(--ease-out); }
-.aha-body:has(.aha-line) {
-  padding: var(--space-4) var(--space-3);
-  background: #FFFFFF;
-  box-shadow: inset 0 0 0 1.5px var(--gold);
-}
-.aha-compare { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: var(--space-2); margin-bottom: var(--space-3); }
-.aha-box { padding: var(--space-2); border: 1px solid var(--hairline); border-radius: 12px; background: var(--tint); }
-.aha-box[data-kind="result"] { border-color: rgb(34 86 61 / 0.35); background: var(--good-wash); }
-.aha-box p { margin: 0; }
-.aha-box-label { color: var(--ink-muted); font-size: 0.85rem; font-weight: 700; }
-.aha-box[data-kind="result"] .aha-box-label { color: var(--good); }
-.aha-belief { margin-bottom: var(--space-2); color: var(--ink-muted); }
-.aha-belief s { color: var(--ink); text-decoration-color: var(--bad); text-decoration-thickness: 2px; }
-.aha-body .aha-line {
-  max-width: 28ch;
-  color: var(--action);
-  font-family: var(--font-display);
-  font-size: clamp(1.6rem, 1.8vw + 1rem, 2.2rem);
-  font-weight: 600;
-  line-height: 1.18;
-  letter-spacing: -0.02em;
-  animation: aha-in 600ms var(--ease-out);
-}
-@keyframes aha-in { from { opacity: 0; transform: translateY(10px); } }
-
-/* Lists the guide can light: a little inner room, so the gold edge never touches the words */
-.takeaway-list, .exercise-steps {
-  margin-inline: -0.85rem;
-  padding: 0.85rem;
-  border-radius: var(--radius-surface);
-  transition: box-shadow var(--duration-base) var(--ease-out), background-color var(--duration-base) var(--ease-out);
-}
-.takeaway-list { display: grid; gap: 0.8rem; margin-block: 0; list-style: none; }
-.takeaway-list li { position: relative; max-width: var(--measure); padding-left: 2.1rem; font-size: 1.08rem; line-height: 1.55; }
-.takeaway-list li::before {
-  content: "✓";
-  position: absolute;
-  left: 0;
-  top: 0.12rem;
+/* The letter key on a quick check's tile; it fills with the tile's colour once picked or graded */
+.choice-key {
   display: grid;
+  flex: none;
   place-items: center;
-  width: 1.45rem;
-  height: 1.45rem;
-  border-radius: 50%;
-  background: var(--good-wash);
-  color: var(--good);
-  font-size: 0.8rem;
-  font-weight: 800;
-}
-
-.exercise-time { color: var(--ink-muted); font-size: var(--text-small); font-weight: 600; }
-.exercise-steps { display: grid; gap: 0.7rem; margin-block: 0 var(--space-3); list-style: none; counter-reset: exercise; }
-.exercise-steps li { position: relative; max-width: var(--measure); padding-left: 2.3rem; counter-increment: exercise; }
-.exercise-steps li::before {
-  content: counter(exercise);
-  position: absolute;
-  left: 0;
-  top: 0.05rem;
-  display: grid;
-  place-items: center;
-  width: 1.6rem;
-  height: 1.6rem;
+  width: 2rem;
+  height: 2rem;
   border-radius: 50%;
   background: var(--tint);
-  color: var(--action);
-  font-size: 0.8rem;
-  font-weight: 800;
+  box-shadow: inset 0 0 0 1px var(--hairline);
+  color: var(--ink);
+  font-size: var(--text-small);
+  font-weight: 700;
+  transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out);
 }
-.prompt-box { border: 1px solid var(--control-line); border-radius: var(--radius-surface); background: var(--raised); overflow: hidden; }
-.prompt-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.5rem 0.5rem 0.5rem var(--space-2); border-bottom: 1px solid var(--hairline); background: var(--tint); }
-.prompt-label { margin: 0; color: var(--ink-muted); font-size: 0.88rem; font-weight: 700; }
-.prompt-copy { min-height: 44px; padding: 0.4rem 0.9rem; font-size: 0.92rem; }
-.prompt-text { max-width: none; margin: 0; padding: var(--space-2); white-space: pre-line; font-size: 1rem; line-height: 1.6; }
-.prompt-status { margin: 0; padding: 0 var(--space-2); color: var(--good); font-size: var(--text-small); font-weight: 600; }
-.prompt-status:not(:empty) { padding-bottom: 0.75rem; }
+.choice[aria-pressed="true"] .choice-key { background: var(--button-fill); color: var(--on-button); box-shadow: none; }
+.choice[data-state="right"] .choice-key { background: var(--good); color: var(--on-button); box-shadow: none; }
+.choice[data-state="wrong"] .choice-key { background: var(--bad); color: var(--on-button); box-shadow: none; }
 
-.reflect-list { display: grid; gap: 0.6rem; padding-left: 1.4rem; }
-.reflect-list li { max-width: var(--measure); padding-left: 0.3rem; font-size: 1.05rem; }
-.reflect-list li::marker { color: var(--action); font-weight: 700; }
+/* The mark at the end of a graded tile: an icon, then the word (never colour alone). The icon
+   is the left part of the same mark, cut out by a mask, so it always sits with its word. */
+.choice[data-best="true"]::before, .choice[data-state="right"]::before, .choice[data-state="wrong"]::before {
+  content: "Correct";
+  flex: none;
+  order: 1;
+  margin-left: auto;
+  padding-left: 1.45em;
+  color: var(--good);
+  font-size: var(--text-small);
+  font-weight: 700;
+  background: linear-gradient(currentColor, currentColor) left center / 1.15em 1.15em no-repeat;
+  -webkit-mask: var(--icon-tick) left center / 1.15em 1.15em no-repeat, linear-gradient(var(--c-000000), var(--c-000000)) right center / calc(100% - 1.45em) 100% no-repeat;
+  mask: var(--icon-tick) left center / 1.15em 1.15em no-repeat, linear-gradient(var(--c-000000), var(--c-000000)) right center / calc(100% - 1.45em) 100% no-repeat;
+}
+.choice[data-state="wrong"]::before {
+  content: "Not quite";
+  color: var(--bad);
+  -webkit-mask-image: var(--icon-cross), linear-gradient(var(--c-000000), var(--c-000000));
+  mask-image: var(--icon-cross), linear-gradient(var(--c-000000), var(--c-000000));
+}
+.choice-small { min-height: 44px; padding: 0.625rem 0.875rem; font-size: var(--text-ui); }
 
-.lesson-sources .lesson-section-title { font-size: 1.3rem; }
-.source-list { display: grid; gap: 0.6rem; padding-left: 1.1rem; color: var(--ink-muted); font-size: 0.92rem; }
-.source-list li { overflow-wrap: anywhere; }
+/* Quick check: the question as the heading, then the lettered tiles. The Check button grades them. */
+.check-choices { gap: 0.75rem; margin-bottom: 0; }
+.check-choices .choice { min-height: 60px; padding-left: 0.75rem; }
+
+/* Right pops, wrong shakes: once, as the answer is graded */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .step-area .choice[data-state="right"] { animation: tile-right 480ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+  html:not([data-motion="off"]) .step-area .choice[data-state="wrong"] { animation: tile-wrong 420ms var(--ease-out); }
+}
+@keyframes tile-right {
+  0% { transform: scale(0.97); }
+  55% { transform: scale(1.025); }
+  100% { transform: none; }
+}
+@keyframes tile-wrong {
+  0%, 100% { transform: none; }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(2px); }
+}
+
+/* ==========================================================================
+   5. Try it, the key idea and the closing cards
+   ========================================================================== */
+/* Try it: one sunken practice well inside the card, so it reads as the place you do things */
+.lesson-try .try-holder {
+  padding: var(--space-4);
+  border-radius: var(--radius-surface);
+  background: color-mix(in srgb, var(--page) 72%, transparent);
+  box-shadow: inset 0 0 0 1px var(--lesson-rule), inset 0 2px 8px -4px var(--c-17110f-a12);
+}
+
+/* The key idea: your guess beside what really happens, the broken belief, then the line to keep */
+.aha-locked { margin: 0; padding: 1.25rem var(--space-3); border-radius: var(--radius-surface); background: var(--tint); color: var(--ink-muted); }
+.aha-body { border-radius: var(--radius-surface); transition: box-shadow var(--duration-base) var(--ease-out); }
+.aha-compare { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--space-2); margin-bottom: var(--space-4); }
+.aha-box { padding: 1.25rem; border-radius: var(--radius-surface); background: var(--tint); box-shadow: inset 0 0 0 1px var(--lesson-rule); }
+.aha-box[data-kind="result"] { background: var(--good-wash); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--good) 22%, transparent); }
+.aha-box p { margin: 0; }
+.aha-box .aha-box-label { margin-bottom: 0.25rem; color: var(--ink-muted); font-size: var(--text-small); font-weight: 600; }
+.aha-box[data-kind="result"] .aha-box-label { color: var(--good); }
+.aha-belief { margin-bottom: var(--space-3); color: var(--ink-muted); }
+.aha-belief s { color: var(--ink); text-decoration-color: var(--bad); text-decoration-thickness: 1.5px; }
+/* The line to keep: a warm lit panel, the one thing in the lesson set this large */
+.aha-body .aha-line {
+  max-width: none;
+  margin: 0;
+  padding: var(--space-4);
+  border-radius: var(--radius-surface);
+  background:
+    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--pale-gold) 75%, transparent), transparent 60%),
+    var(--accent-wash);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 40%, transparent), 0 12px 28px -20px var(--c-17110f-a30);
+  color: var(--ink);
+  font-size: var(--text-h2);
+  font-weight: 600;
+  letter-spacing: -0.024em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+/* The exercise and its prompt to copy */
+.exercise-steps { margin-bottom: var(--space-4); }
+.prompt-box { border-radius: var(--radius-surface); background: var(--raised); box-shadow: inset 0 0 0 1px var(--hairline); overflow: hidden; }
+.prompt-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1); padding: var(--space-1) var(--space-1) var(--space-1) 1.25rem; border-bottom: 1px solid var(--lesson-rule); background: var(--tint); }
+.prompt-label { margin: 0; color: var(--ink-muted); font-size: var(--text-small); font-weight: 600; }
+.prompt-copy { min-height: 40px; }
+.prompt-text { max-width: none; margin: 0; padding: 1.25rem; white-space: pre-line; font-size: var(--text-body); line-height: 1.6; }
+.prompt-status { margin: 0; padding: 0 1.25rem; color: var(--good); font-size: var(--text-small); font-weight: 600; }
+.prompt-status:not(:empty) { padding-bottom: var(--space-2); }
+
+/* Reflect and sources */
+.lesson-reflect .lesson-text { margin-bottom: var(--space-3); }
+.source-list { display: grid; gap: 0.75rem; margin: 0; padding-left: 1.125rem; color: var(--ink-muted); font-size: var(--text-ui); line-height: 1.5; }
+.source-list li { max-width: none; overflow-wrap: anywhere; }
 .citation i { font-style: italic; }
 
-/* Finish: a short summary of the lesson, then the real next step */
-.finish-box { display: grid; gap: var(--space-3); }
-.finish-summary { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
-.finish-summary li { display: flex; align-items: center; gap: 0.6rem; max-width: none; color: var(--ink); font-weight: 600; }
-.finish-summary .status-icon { display: grid; place-items: center; flex: none; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--tint); color: var(--ink-muted); font-size: 0.85rem; font-weight: 800; }
+/* Finish: what you did in this lesson, then the real next step */
+.finish-box { display: grid; gap: var(--space-4); }
+/* The lesson's sources: one quiet line under the next step, opening them on the References page */
+.finish-sources { margin: calc(-1 * var(--space-2)) 0 0; font-size: var(--text-small); }
+.finish-sources a { color: var(--ink); text-decoration-color: var(--action); }
+.finish-sources a:hover { color: var(--ink); }
+.finish-summary li { color: var(--ink); font-size: var(--text-ui); }
+.finish-summary .status-icon { display: grid; place-items: center; width: 1.875rem; height: 1.875rem; border-radius: 50%; background: var(--tint); color: var(--ink-muted); }
 .finish-summary .status-done .status-icon { background: var(--good-wash); color: var(--good); }
+.finish-summary li.status-todo { color: var(--ink-muted); }
 .next-card {
   display: grid;
-  gap: 0.15rem;
+  gap: 0.25rem;
   width: 100%;
   min-height: 44px;
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--control-line);
-  border-radius: 14px;
+  padding: 1.25rem var(--space-3);
+  border: 0;
+  border-radius: var(--radius-surface);
   background: var(--raised);
   color: var(--ink);
   text-decoration: none;
-  transition: border-color var(--duration-quick), background-color var(--duration-quick);
+  box-shadow: inset 0 0 0 1px var(--hairline), var(--shadow-button);
+  transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
 }
-.next-card:hover { border-color: var(--action); background: var(--tint); color: var(--ink); }
-.next-card-label { color: var(--ink-muted); font-size: 0.85rem; font-weight: 700; }
-.next-card-title { font-family: var(--font-display); font-size: 1.25rem; font-weight: 600; }
-.lesson-results { display: grid; justify-items: center; gap: var(--space-3); width: 100%; padding: var(--space-4); border-radius: 28px; background: var(--raised); box-shadow: var(--shadow-lift); text-align: center; }
-.lesson-results-title { margin: 0; font-size: clamp(2rem, 3vw + 1rem, 2.8rem); font-weight: 800; letter-spacing: -0.04em; }
-.lesson-results .figures dd { font-size: 1.6rem; }
+@media (hover: hover) and (pointer: fine) {
+  .next-card:hover { color: var(--ink); transform: translateY(-2px); box-shadow: inset 0 0 0 1px var(--control-line), var(--shadow-lift); }
+}
+.next-card:active { transform: scale(0.98); transition-duration: var(--duration-press); }
+.next-card-label { color: var(--ink-muted); font-size: var(--text-small); }
+.next-card-title { font-size: var(--text-lead); font-weight: 600; letter-spacing: -0.008em; }
+.lesson-results { display: grid; justify-items: center; gap: var(--space-3); width: 100%; padding: var(--space-5) var(--space-4); border-radius: var(--radius-stage); background: var(--glass-strong); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); box-shadow: var(--shadow-glass); text-align: center; }
+.lesson-results-title { margin: 0; font-size: var(--text-h1); line-height: 1.08; font-weight: 600; letter-spacing: -0.03em; text-wrap: balance; }
+.lesson-results .figures dd { font-size: var(--text-h2); letter-spacing: -0.024em; line-height: 1.12; font-variant-numeric: tabular-nums; }
 .lesson-results .aha-card, .finish-box .aha-card { min-height: 0; }
 
-.helpful { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem var(--space-2); margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--hairline); }
-.helpful-question { margin: 0; font-weight: 600; }
-.helpful-buttons { display: flex; gap: 0.5rem; }
-.helpful .card-note { flex-basis: 100%; }
-
 @media (max-width: 44.99em) {
-  .lesson-try .try-holder { padding: var(--space-3) var(--space-2); border-radius: var(--radius-surface); }
-  .aha-body:has(.aha-line) { padding: var(--space-3) var(--space-2); }
-  .lesson-text { font-size: 1.06rem; }
-  .guess-choices .choice { flex-basis: 100%; min-height: 56px; }
+  .lesson-try .try-holder { padding: var(--space-3) 1.25rem; }
+  .guess-choices .choice { flex-basis: 100%; min-height: 60px; }
+  .objective-list li, .exercise-steps li, .reflect-list li, .takeaway-list li, .finish-summary li { grid-template-columns: 2.5rem minmax(0, 1fr); }
+  .aha-body .aha-line { padding: var(--space-3); font-size: var(--text-title); line-height: 1.25; }
 }
 
 /* ==========================================================================
    6. Try-it engines (js/tryit.js)
    ========================================================================== */
 .tryit { display: grid; gap: var(--space-2); }
+/* "Practice example written by our team, not a live AI." as a quiet chip */
 .practice-label {
   justify-self: start;
+  max-width: none;
   margin: 0;
-  padding: 0.25rem 0.7rem;
-  border: 1px solid rgb(236 176 62 / 0.4);
-  border-radius: var(--radius-pill);
-  background: rgb(236 176 62 / 0.08);
-  color: #6B4500;
-  font-size: 0.82rem;
-  font-weight: 700;
+  padding: 0.375rem 0.75rem;
+  border-radius: var(--radius-control);
+  background: var(--tint);
+  color: var(--ink-muted);
+  font-size: var(--text-small);
+  font-weight: 500;
+  line-height: 1.4;
 }
 .tryit-instructions { margin: 0; }
-.tryit-progress { margin: 0; color: var(--ink-muted); font-size: var(--text-small); font-weight: 600; }
+.tryit-progress { margin: 0; color: var(--ink-muted); font-size: var(--text-small); font-variant-numeric: tabular-nums; }
 .tryit-progress:empty { display: none; }
+.tryit-body { display: grid; gap: var(--space-2); }
+.tryit-body > * { margin: 0; }
 .tryit-feedback { min-height: 1.6em; margin: 0; }
 .tryit-feedback[data-kind="right"] strong { color: var(--good); }
 .tryit-feedback[data-kind="wrong"] strong { color: var(--bad); }
-.tryit-feedback[data-kind="info"] strong { color: var(--action); }
+.tryit-feedback[data-kind="info"] strong { color: var(--ink); }
+.tryit-feedback[data-kind="right"] strong::before, .tryit-feedback[data-kind="wrong"] strong::before {
+  content: "";
+  display: inline-block;
+  width: 1.05em;
+  height: 1.05em;
+  margin-right: 0.3em;
+  vertical-align: -0.18em;
+  background: currentColor;
+  -webkit-mask: var(--icon-tick) center / contain no-repeat;
+  mask: var(--icon-tick) center / contain no-repeat;
+}
+.tryit-feedback[data-kind="wrong"] strong::before { width: 0.9em; height: 0.9em; -webkit-mask-image: var(--icon-cross); mask-image: var(--icon-cross); }
 .tryit-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .tryit-actions:empty { display: none; }
-.tryit-done { padding: var(--space-2) var(--space-3); border: 1px solid rgb(34 86 61 / 0.35); border-radius: 12px; background: var(--good-wash); }
+.tryit-done {
+  padding: var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--good) 22%, transparent);
+  border-radius: var(--radius-stage);
+  background: linear-gradient(160deg, var(--good-wash), color-mix(in srgb, var(--good-wash) 40%, var(--raised)));
+  box-shadow: var(--shadow-lift);
+}
 .tryit-done p { margin: 0 0 0.25rem; }
-.tryit-done-title { color: var(--good); font-weight: 800; }
+.tryit-done p:last-child { margin-bottom: 0; }
+.tryit-done-title { display: flex; align-items: center; gap: var(--space-1); margin-bottom: var(--space-1) !important; color: var(--good); font-size: var(--text-lead); font-weight: 700; }
+.tryit-done-title::before { content: ""; width: 1.1em; height: 1.1em; background: currentColor; -webkit-mask: var(--icon-tick) center / contain no-repeat; mask: var(--icon-tick) center / contain no-repeat; }
+
+/* pick-reveal: after a pick, your tile and the best one are marked */
+.tryit-body:has(.odds-chart) .choice[data-best="true"]::after { content: "Most likely"; }
+.tryit-body:not(:has(.odds-chart)) .choice[data-picked="true"]:not([data-best]) { background: var(--bad-wash); box-shadow: inset 0 0 0 1.5px var(--bad); }
+.tryit-body:has(.odds-chart) .choice[data-picked="true"]:not([data-best])::after { content: "Your pick"; flex: none; order: 1; margin-left: auto; color: var(--action); font-size: var(--text-small); font-weight: 600; }
 
 /* pick-reveal: the odds bars and the creativity slider */
-.odds-chart { display: grid; gap: 0.45rem; margin: var(--space-2) 0; }
-.odds-row { display: grid; grid-template-columns: minmax(5rem, 9rem) minmax(0, 1fr) 3.5rem; align-items: center; gap: 0.75rem; }
-.odds-word { font-weight: 600; overflow-wrap: anywhere; }
-.odds-bar { height: 12px; border-radius: var(--radius-pill); background: rgb(105 81 72 / 0.08); overflow: hidden; }
-.odds-fill { display: block; height: 100%; border-radius: inherit; background: var(--ink-muted); transition: width 300ms var(--ease-out); }
-.odds-row[data-best="true"] .odds-fill { background: linear-gradient(90deg, var(--action), var(--gold)); }
+.odds-chart { display: grid; gap: var(--space-1); margin: var(--space-1) 0; }
+.odds-row { display: grid; grid-template-columns: minmax(5rem, 9rem) minmax(0, 1fr) 3.5rem; align-items: center; gap: 0.75rem; font-size: var(--text-ui); }
+.odds-word { font-weight: 500; overflow-wrap: anywhere; }
+.odds-bar { height: 6px; border-radius: var(--radius-pill); background: var(--tint); overflow: hidden; }
+.odds-fill { display: block; width: 100%; height: 100%; background: var(--control-line); transform: scaleX(var(--odds, 0)); transform-origin: 0 50%; transition: transform 300ms var(--ease-out); }
+.odds-row[data-best="true"] .odds-fill { background: var(--action); }
 .odds-value { color: var(--ink-muted); font-variant-numeric: tabular-nums; text-align: right; }
-.creativity-lab { display: grid; gap: 0.6rem; margin-top: var(--space-2); padding: var(--space-3); border: 1px solid var(--hairline); border-radius: 14px; background: var(--tint); }
+/* The creativity lab: a quiet well inside the card with the sentence and its blank, a slider
+   from Predictable to Surprising (the track fills in ink up to the knob; --heat, 0 to 1, is set
+   by tryit.js), the odds bars, and "Let it pick a word": a light runs down the words and lands
+   on the pick, which drops into the sentence. The trail keeps the last eight picks.
+   Orange means "surprising": a pick that isn't the top word. */
+/* In the last round the lab's own chart replaces the round's chart, so the odds show once */
+.tryit-body:has(> .creativity-lab) > .odds-chart { display: none; }
+.creativity-lab {
+  --heat: 0.32;
+  --knob: 24px;
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-stage);
+  background: color-mix(in srgb, var(--tint) 55%, var(--raised));
+}
 .creativity-lab p { margin: 0; }
-.creativity-label { font-weight: 800; }
-.creativity-lab input[type="range"] { width: 100%; max-width: 24rem; accent-color: var(--action); }
-.creativity-setting { color: var(--ink-muted); font-size: var(--text-small); }
-.creativity-lab .button { justify-self: start; }
-.creativity-picks { font-weight: 600; }
+.creativity-intro { color: var(--ink-muted); font-size: var(--text-ui); }
+/* The sentence: the blank is a slot; a picked word drops into it */
+.lab-sentence { font-size: var(--text-title); font-weight: 600; line-height: 1.35; letter-spacing: -0.012em; text-wrap: balance; }
+.lab-slot {
+  display: inline-block;
+  min-width: 4.5ch;
+  padding: 0 0.35em;
+  border-radius: 0.35em;
+  color: var(--ink-muted);
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1px var(--hairline), inset 0 -2px 0 var(--control-line);
+  text-align: center;
+}
+.lab-slot[data-filled="true"] { color: var(--ink); box-shadow: inset 0 0 0 1px var(--hairline), inset 0 -2px 0 var(--ink); }
+.lab-slot[data-surprise="true"] { background: var(--accent-wash); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--action) 30%, transparent), inset 0 -2px 0 var(--action); }
+.lab-slot.is-new { animation: lab-drop 280ms var(--ease-out); }
+@keyframes lab-drop { from { opacity: 0; transform: translateY(-6px); } }
 
-/* compare: two versions side by side */
+/* The head: the label, then the setting in words and as a number */
+.lab-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem var(--space-2); margin-top: var(--space-1); }
+.creativity-label { font-weight: 600; }
+.creativity-status { display: inline-flex; align-items: center; gap: var(--space-1); min-width: 0; margin-left: auto; }
+.creativity-setting { color: var(--ink-muted); font-size: var(--text-small); text-align: right; text-wrap: balance; }
+.creativity-value {
+  min-width: 3.25rem;
+  padding: 0.125rem var(--space-1);
+  border-radius: 8px;
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+  color: var(--ink);
+  font-size: var(--text-ui);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* The slider: a recessed groove that fills in ink up to a plain white knob, and one small mark
+   under the track at 1.0. The fill is drawn on the track so it always meets the knob's centre. */
+.lab-dial { position: relative; padding-bottom: var(--space-1); }
+.creativity-range {
+  --fill: calc(var(--heat) * (100% - var(--knob)) + var(--knob) / 2);
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: var(--knob);
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.creativity-range:focus-visible { outline: none; }
+.creativity-range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--ink) var(--fill), var(--tint-strong) var(--fill));
+  box-shadow: inset 0 1px 1px color-mix(in srgb, var(--ink) 12%, transparent);
+}
+.creativity-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: var(--knob);
+  height: var(--knob);
+  margin-top: calc((6px - var(--knob)) / 2);
+  border-radius: 50%;
+  background: var(--raised);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent), 0 1px 2px color-mix(in srgb, var(--ink) 18%, transparent), 0 4px 12px -2px color-mix(in srgb, var(--ink) 22%, transparent);
+  transition: transform 120ms var(--ease-out);
+}
+.creativity-range:active::-webkit-slider-thumb { transform: scale(1.1); }
+.creativity-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--raised), 0 0 0 5px var(--ink); }
+.creativity-range::-moz-range-track { height: 6px; border-radius: var(--radius-pill); background: var(--tint-strong); }
+.creativity-range::-moz-range-progress { height: 6px; border-radius: var(--radius-pill); background: var(--ink); }
+.creativity-range::-moz-range-thumb {
+  width: var(--knob);
+  height: var(--knob);
+  border: 0;
+  border-radius: 50%;
+  background: var(--raised);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent), 0 1px 2px color-mix(in srgb, var(--ink) 18%, transparent), 0 4px 12px -2px color-mix(in srgb, var(--ink) 22%, transparent);
+}
+.creativity-range:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(--raised), 0 0 0 5px var(--ink); }
+/* The mark at 1.0: (1.0 - 0.3) / 2.2 of the way along, measured between the knob's two end stops */
+.lab-detent {
+  position: absolute;
+  bottom: 0;
+  left: calc(0.318 * (100% - var(--knob)) + var(--knob) / 2);
+  width: 2px;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--control-line);
+  translate: -50% 0;
+  pointer-events: none;
+}
+.lab-ends { display: flex; justify-content: space-between; margin-top: calc(-1 * var(--space-1)); color: var(--ink-muted); font-size: var(--text-small); font-weight: 500; }
+
+/* The lab's bars glide to their new odds; the row the light is on gets an orange ring;
+   the top word's bar is orange, the rest are grey, as in the round's own chart */
+.lab-chart { gap: 0.25rem; margin: var(--space-1) 0 0; }
+.lab-chart .odds-row { padding: 0.3rem 0.6rem; border-radius: var(--radius-control); transition: background-color 120ms var(--ease-out), box-shadow 120ms var(--ease-out); }
+.lab-chart .odds-row[data-lit="true"] { background: var(--raised); box-shadow: inset 0 0 0 1.5px var(--action); }
+.lab-chart .odds-bar { height: 8px; background: var(--tint-strong); }
+.lab-chart .odds-fill { background: var(--control-line); transition: transform 320ms var(--ease-out); }
+.lab-chart .odds-row[data-best="true"] .odds-fill { background: var(--action); }
+.lab-chart .odds-value { color: var(--ink); font-weight: 600; }
+
+.lab-pick-button { justify-self: start; margin-top: var(--space-1); }
+.lab-pick-button[disabled] { color: var(--on-button); background: var(--button-fill); cursor: progress; }
+/* The trail: the last picks as small tokens, newest first; surprising words in orange */
+.lab-trail { display: flex; flex-wrap: wrap; gap: 0.375rem; min-height: 2rem; margin: 0; padding: 0; list-style: none; }
+.lab-pick {
+  max-width: none;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--radius-pill);
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+  color: var(--ink);
+  font-size: var(--text-small);
+  font-weight: 600;
+  animation: lab-pop 220ms var(--ease-out);
+}
+.lab-pick[data-surprise="true"] { background: var(--accent-wash); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--action) 30%, transparent); color: var(--action-edge); }
+.lab-pick:not(:first-child) { animation: none; }
+@keyframes lab-pop { from { opacity: 0; transform: scale(0.9); } }
+/* Phones: a slimmer well, and the word column narrows so the bars keep their length */
+@media (max-width: 44.99em) {
+  .creativity-lab { padding: var(--space-2); }
+  .odds-row { grid-template-columns: 4.25rem minmax(0, 1fr) 2.5rem; gap: var(--space-1); }
+  .lab-chart .odds-row { padding-inline: var(--space-1); }
+}
+
+/* compare: two versions side by side, as two quiet panels */
 .compare-context { color: var(--ink-muted); }
-.compare-question { font-weight: 800; font-size: 1.15rem; }
+.compare-question { font-size: var(--text-lead); font-weight: 600; letter-spacing: -0.008em; }
 .compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: var(--space-2); }
-.compare-panel { display: grid; align-content: start; gap: 0.6rem; padding: var(--space-3); border: 1px solid var(--control-line); border-radius: 14px; background: var(--tint); }
+.compare-panel { display: grid; grid-template-rows: auto 1fr auto; gap: 0.75rem; padding: 1.25rem; border-radius: var(--radius-control); background: var(--tint); box-shadow: inset 0 0 0 1px transparent; transition: background-color var(--duration-base) var(--ease-out), box-shadow var(--duration-base) var(--ease-out); }
 .compare-panel p { margin: 0; }
-.compare-name { color: var(--ink-muted); font-size: var(--text-small); font-weight: 800; }
+.compare-name { display: flex; align-items: center; gap: 0.375rem; color: var(--ink-muted); font-size: var(--text-small); font-weight: 600; }
 .compare-text { white-space: pre-line; }
-.compare-panel[data-answer="true"] { border-color: var(--good); background: var(--good-wash); }
-.compare-panel[data-picked="true"]:not([data-answer="true"]) { border-color: var(--bad); }
+.compare-pick { justify-self: start; }
+.compare-panel[data-answer="true"] { background: var(--good-wash); box-shadow: inset 0 0 0 1.5px var(--good); }
+.compare-panel[data-picked="true"]:not([data-answer="true"]) { background: var(--bad-wash); box-shadow: inset 0 0 0 1.5px var(--bad); }
+.compare-panel[data-answer="true"] .compare-name::after { content: "Correct"; margin-left: auto; color: var(--good); }
+.compare-panel[data-picked="true"]:not([data-answer="true"]) .compare-name::after { content: "Not quite"; margin-left: auto; color: var(--bad); }
 
 /* tap-sentence: tap the sentence that isn't backed up */
-.tap-passage { padding: var(--space-3); border: 1px solid var(--hairline); border-radius: 14px; background: var(--tint); }
-.tap-heading { color: var(--ink-muted); font-size: var(--text-small); font-weight: 700; }
-.tap-text { margin: 0; line-height: 2; }
+.tap-passage { padding: 1.25rem var(--space-3); border-radius: var(--radius-control); background: var(--tint); }
+.tap-heading { margin: 0 0 var(--space-1); color: var(--ink-muted); font-size: var(--text-small); font-weight: 600; }
+.tap-text { max-width: none; margin: 0; line-height: 2; }
 .tap-sentence {
   display: inline;
-  padding: 0.15rem 0.2rem;
+  padding: 0.125rem 0.25rem;
   border: 0;
   border-radius: 6px;
   background: none;
   color: var(--ink);
   font: inherit;
   text-align: left;
-  text-decoration: underline dotted rgb(105 81 72 / 0.35);
+  text-decoration: underline dotted var(--control-line);
   text-underline-offset: 0.3em;
   cursor: pointer;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
+  transition: background-color var(--duration-quick) var(--ease-out);
 }
-.tap-sentence:hover:not(:disabled) { background: #FFFFFF; box-shadow: inset 0 0 0 1.5px var(--gold); text-decoration-color: var(--action); }
+.tap-sentence:hover:not(:disabled) { background: var(--accent-wash); text-decoration-color: var(--action); }
 .tap-sentence:disabled { cursor: default; }
-.tap-sentence[data-state="found"] { background: var(--bad-wash); color: var(--ink); text-decoration: line-through 2px var(--bad); }
+.tap-sentence[data-state="found"] { background: var(--bad-wash); color: var(--ink); text-decoration: line-through 1.5px var(--bad); }
 .tap-sentence[data-state="fine"] { background: var(--good-wash); color: var(--ink); text-decoration: none; }
 
 /* sort: one card, two or three bins */
-.sort-card {
-  padding: var(--space-3);
-  border: 1px solid var(--control-line);
-  border-radius: 14px;
-  background: var(--tint);
-  font-size: 1.15rem;
-  font-weight: 700;
+.sort-card { padding: 1.25rem var(--space-3); border-radius: var(--radius-control); background: var(--tint); font-size: var(--text-lead); font-weight: 600; letter-spacing: -0.008em; }
+.sort-bins { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.sort-bin[data-answer="true"] { background: var(--good-wash); box-shadow: inset 0 0 0 1.5px var(--good); }
+.sort-bin[data-picked="true"]:not([data-answer="true"]) { background: var(--bad-wash); box-shadow: inset 0 0 0 1.5px var(--bad); }
+.sort-bin[data-answer="true"]::after, .sort-bin[data-picked="true"]:not([data-answer="true"])::after {
+  content: "";
+  width: 1em;
+  height: 1em;
+  background: var(--good);
+  -webkit-mask: var(--icon-tick) center / contain no-repeat;
+  mask: var(--icon-tick) center / contain no-repeat;
 }
-.sort-bins { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.sort-bin[data-answer="true"] { border-color: var(--good); background: var(--good-wash); }
-.sort-bin[data-picked="true"]:not([data-answer="true"]) { border-color: var(--bad); background: var(--bad-wash); }
-.sort-bin:disabled { opacity: 1; cursor: default; }
+.sort-bin[data-picked="true"]:not([data-answer="true"])::after { background: var(--bad); -webkit-mask-image: var(--icon-cross); mask-image: var(--icon-cross); }
+.button.sort-bin[disabled][data-answer="true"] { color: var(--ink); background: var(--good-wash); box-shadow: inset 0 0 0 1.5px var(--good); }
+.button.sort-bin[disabled][data-picked="true"]:not([data-answer="true"]) { color: var(--ink); background: var(--bad-wash); box-shadow: inset 0 0 0 1.5px var(--bad); }
+/* The privacy lesson's practice permission request: a small floating dialog */
 .permission-card {
   max-width: 26rem;
-  padding: var(--space-3);
-  border: 1px solid var(--control-line);
-  border-radius: 18px;
-  background: #2A211C;
-  color: #F9F4F0;
-  box-shadow: 0 16px 40px rgb(105 81 72 / 0.22);
+  padding: 1.25rem var(--space-3);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-surface);
+  background: var(--raised);
+  box-shadow: var(--shadow-float);
 }
-.permission-card p { color: #F9F4F0; }
-.permission-app { margin-bottom: 0.4rem; color: #DFC3AF !important; font-size: var(--text-small); font-weight: 600; }
-.permission-request { margin: 0; font-size: 1.2rem; font-weight: 800; }
+.permission-card p { margin: 0; }
+.permission-card .permission-app { margin-bottom: 0.375rem; color: var(--ink-muted); font-size: var(--text-small); font-weight: 600; }
+.permission-request { font-size: var(--text-lead); font-weight: 600; letter-spacing: -0.008em; }
 
 /* build: pick a part for each slot and watch the prompt grow */
-.build-preview { padding: var(--space-3); border: 1px solid rgb(165 42 32 / 0.35); border-radius: 14px; background: var(--tint); }
-.build-preview-label { margin-bottom: 0.25rem; color: var(--ink-muted); font-size: var(--text-small); font-weight: 700; }
-.build-preview-text { margin: 0; font-size: 1.08rem; font-weight: 600; }
-.guess-board-label { margin-bottom: 0.4rem; color: var(--ink-muted); font-size: var(--text-small); font-weight: 700; }
-.guess-notes { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0; padding: 0; list-style: none; }
+.build-preview { padding: 1.25rem var(--space-3); border-radius: var(--radius-control); background: var(--tint); }
+.build-preview-label { margin: 0 0 0.25rem; color: var(--ink-muted); font-size: var(--text-small); font-weight: 600; }
+.build-preview-text { max-width: none; margin: 0; font-size: var(--text-body); font-weight: 600; }
+.guess-board-label { margin: 0 0 var(--space-1); color: var(--ink-muted); font-size: var(--text-small); font-weight: 600; }
+.guess-notes { display: flex; flex-wrap: wrap; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
 .guess-note {
-  max-width: 15rem;
-  padding: 0.6rem 0.8rem;
-  border-radius: 6px;
-  background: #FFE7A8;
-  color: #4A3500;
-  font-size: 0.95rem;
-  font-weight: 600;
-  box-shadow: 0 4px 10px rgb(90 56 40 / 0.22);
-  transform: rotate(-1.5deg);
-  transition: opacity 300ms var(--ease-out), transform 300ms var(--ease-out);
+  max-width: none;
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--radius-pill);
+  background: var(--tint);
+  color: var(--ink);
+  font-size: var(--text-small);
+  font-weight: 500;
+  transition: opacity var(--duration-base) var(--ease-out), color var(--duration-base) var(--ease-out);
 }
-.guess-note:nth-child(even) { transform: rotate(1.5deg); }
-.guess-note[data-gone="true"] { opacity: 0.35; transform: rotate(0) scale(0.96); text-decoration: line-through; }
-.build-slots { display: grid; gap: var(--space-2); }
-.build-slot { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; padding: var(--space-2); border: 1px solid var(--hairline); border-radius: 14px; }
-.build-slot legend { padding: 0 0.4rem; font-weight: 800; }
-.build-slot .choice { width: auto; flex: 1 1 14rem; }
+.guess-note[data-gone="true"] { opacity: 0.55; color: var(--ink-muted); text-decoration: line-through; }
+.build-slots { display: grid; gap: var(--space-3); }
+.build-slot { display: flex; flex-wrap: wrap; gap: var(--space-1); min-width: 0; margin: 0; padding: var(--space-2) 0 0; border: 0; border-top: 1px solid var(--hairline); }
+.build-slot legend { float: left; width: 100%; margin-bottom: 0.25rem; padding: 0; font-size: var(--text-ui); font-weight: 600; }
+.build-slot .choice { flex: 1 1 14rem; width: auto; }
 
 /* ==========================================================================
    7. The Training Lab (quiz styles live in css/quiz.css)
    ========================================================================== */
-.activity-card { display: grid; gap: var(--space-2); padding: var(--space-4); border: 1px solid var(--hairline); border-radius: var(--radius-surface); background: var(--raised); }
+.activity-card { display: grid; gap: var(--space-2); }
+.activity-card > h2 { margin: 0; font-size: var(--text-h2); font-weight: 600; letter-spacing: -0.024em; line-height: 1.12; text-wrap: balance; }
+.activity-card > p { margin: 0; }
 .activity-card h2:focus { outline: none; }
-.step-number { margin: 0; color: var(--ink-muted); font-weight: 600; }.step-buttons { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); margin-top: var(--space-3); }
+.step-number { margin: 0; color: var(--ink-muted); font-weight: 600; }
+.step-buttons { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); margin-top: var(--space-5); padding-top: var(--space-3); border-top: 1px solid var(--hairline); }
 
-.activity-part { display: grid; gap: var(--space-2); padding-top: var(--space-3); border-top: 1px solid var(--hairline); }
-.activity-part h3 { margin: 0; }
-.pick-counter { margin: 0; font-weight: 700; }
-.training-pool { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.6rem; margin: 0; padding: 0; list-style: none; }
+.activity-part { display: grid; gap: var(--space-2); margin-top: var(--space-3); padding-top: var(--space-4); border-top: 1px solid var(--hairline); }
+.activity-part h3 { margin: 0; font-size: var(--text-title); font-weight: 600; letter-spacing: -0.016em; line-height: 1.2; text-wrap: balance; }
+.activity-part > p { margin: 0; }
+.activity-part > .button { justify-self: start; }
+.pick-counter { margin: 0; color: var(--ink-on-sky); font-size: var(--text-ui); font-variant-numeric: tabular-nums; }
+.training-pool { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 0.625rem; margin: 0; padding: 0; list-style: none; }
+.training-pool li { max-width: none; }
 .pool-item {
   display: grid;
-  gap: 0.4rem;
+  align-content: space-between;
+  gap: var(--space-1);
   width: 100%;
   height: 100%;
-  padding: 0.75rem;
-  border: 1px solid var(--control-line);
-  border-radius: 12px;
-  background: var(--tint);
+  padding: 0.875rem var(--space-2);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--raised);
   color: var(--ink);
   font: inherit;
-  font-size: 0.95rem;
+  font-size: var(--text-ui);
+  line-height: 1.45;
   text-align: left;
   cursor: pointer;
+  box-shadow: inset 0 0 0 1px var(--hairline);
+  transition-property: transform, background-color, box-shadow;
+  transition-duration: var(--duration-quick);
+  transition-timing-function: var(--ease-out);
 }
-.pool-item:hover { border-color: rgb(165 42 32 / 0.6); }
-.pool-item[aria-pressed="true"] { border-color: var(--action); background: #FFFFFF; box-shadow: inset 0 0 0 1.5px var(--action); }
-.pool-item[aria-pressed="true"] .pool-tag::before { content: "✓ In training, "; }
-.pool-tag { justify-self: start; padding: 0.1rem 0.5rem; border-radius: var(--radius-pill); background: rgb(105 81 72 / 0.08); color: var(--ink-muted); font-size: 0.8rem; font-weight: 700; }
+@media (hover: hover) and (pointer: fine) {
+  .pool-item:hover { box-shadow: inset 0 0 0 1px var(--control-line); }
+}
+.pool-item:active { transform: scale(0.97); transition-duration: var(--duration-press); }
+.pool-item[aria-pressed="true"] { background: var(--accent-wash); box-shadow: inset 0 0 0 1.5px var(--action); }
+.pool-item[aria-pressed="true"] .pool-tag::before { content: "In training, "; }
+.pool-tag { justify-self: start; padding: 0.125rem var(--space-1); border-radius: var(--radius-pill); background: var(--tint); color: var(--ink-muted); font-size: var(--text-micro); font-weight: 600; }
+.pool-item[aria-pressed="true"] .pool-tag { background: var(--raised); color: var(--action-edge); }
 .training-results { display: grid; gap: var(--space-2); }
 .training-results:empty { display: none; }
-.learned { padding: var(--space-2) var(--space-3); border-radius: 12px; background: var(--tint); }
-.learned-row { margin: 0 0 0.3rem; }
-.test-results { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
-.test-results li { max-width: none; padding: 0.75rem 1rem; border: 1px solid rgb(34 86 61 / 0.35); border-radius: 10px; background: var(--good-wash); }
-.test-results li[data-right="false"] { border-color: rgb(113 57 31 / 0.35); background: var(--bad-wash); }
+.training-results > .button { justify-self: start; }
+.learned { display: grid; gap: 0.375rem; padding: 1.25rem var(--space-3); border-radius: var(--radius-control); background: var(--tint); }
+.learned p { margin: 0; }
+.learned-row { font-size: var(--text-ui); }
+.test-results { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.test-results li { max-width: none; padding: 0.875rem 1.125rem; border-radius: var(--radius-control); background: var(--good-wash); }
+.test-results li[data-right="false"] { background: var(--bad-wash); }
 .test-results p { margin: 0; }
 .test-text { font-weight: 600; }
-.test-summary { font-size: 1.1rem; }
+.test-results .test-verdict { margin-top: 0.25rem; color: var(--good); font-size: var(--text-ui); }
+.test-results li[data-right="false"] .test-verdict { color: var(--bad); }
+.test-summary { margin: 0; font-size: var(--text-body); }
 .activity-done:empty { display: none; }
-.activity-done { display: grid; gap: 0.5rem; justify-items: start; padding: var(--space-3); border-radius: 14px; background: var(--good-wash); }
+.activity-done { display: grid; gap: var(--space-1); justify-items: start; margin-top: var(--space-3); }
 .activity-done p { margin: 0; }
 
 /* ==========================================================================
-   8. Home warm-up and the Toolkit
+   8. The Toolkit: filter chips, then one glass card per workflow. Each card: a tile in its
+      category's colour, the name and when it helps, then "Your job" and "Limits" as two soft
+      blocks, the lesson it comes from, and the example prompt in a chat-style panel
    ========================================================================== */
-.warmup-card { display: grid; gap: var(--space-2); max-width: 44rem; padding: var(--space-4); border: 1px solid var(--hairline); border-radius: var(--radius-surface); background: var(--raised); }
-.warmup-card p { margin: 0; }
-.filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: var(--space-3); }
+.filters { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-bottom: var(--space-4); }
 .filter-button {
-  min-height: 44px;
-  padding: 0.45rem 1rem;
-  border: 1px solid var(--control-line);
+  min-height: 40px;
+  padding: 0.375rem var(--space-2);
+  border: 0;
   border-radius: var(--radius-pill);
-  background: transparent;
+  background: var(--tint);
   color: var(--ink);
   font: inherit;
-  font-weight: 700;
+  font-size: var(--text-small);
+  font-weight: 500;
   cursor: pointer;
+  transition: background-color var(--duration-quick) var(--ease-out), box-shadow var(--duration-quick) var(--ease-out), transform var(--duration-quick) var(--ease-out);
 }
-.filter-button:hover { background: var(--raised); }
-.filter-button[aria-pressed="true"] { border-color: var(--action); background: var(--action); color: var(--on-action); }
+.filter-button:hover { background: var(--tint-strong); }
+.filter-button:active { transform: scale(0.97); transition-duration: var(--duration-press); }
+.filter-button[aria-pressed="true"] { background: var(--accent-wash); box-shadow: inset 0 0 0 1.5px var(--action); }
 .workflow-list { display: grid; gap: var(--space-3); }
-.workflow-card { display: grid; gap: var(--space-1); max-width: 52rem; padding: var(--space-4); border: 1px solid var(--hairline); border-radius: var(--radius-surface); background: var(--raised); }
+.workflow-card {
+  --way-a: var(--unit-3-a);
+  --way-b: var(--unit-3-b);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  grid-template-areas: "head example" "details example" "link example";
+  grid-template-rows: auto auto 1fr;
+  gap: var(--space-3) var(--space-5);
+  padding: var(--space-4);
+  border: 0;
+  border-radius: var(--radius-stage);
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-glass);
+}
+.workflow-card[data-category="Practice"] { --way-a: var(--unit-2-a); --way-b: var(--unit-2-b); }
+.workflow-card[data-category="Check"] { --way-a: var(--unit-5-a); --way-b: var(--unit-5-b); }
 .workflow-card[hidden] { display: none; }
-.workflow-card h3 { margin: 0; font-size: 1.4rem; }
-.workflow-category { margin: 0; color: var(--ink-muted); font-size: var(--text-small); font-weight: 700; }
-.workflow-example { display: grid; gap: 0.5rem; justify-items: start; padding: var(--space-3); border-radius: 12px; background: var(--tint); }
-.workflow-example p { margin: 0; }
-.workflow-example-text { white-space: pre-wrap; }
-.copy-status { min-height: 1.2em; color: var(--good); font-weight: 700; }
-.workflow-details dt { margin-top: var(--space-1); font-weight: 800; }
-.workflow-details dd { margin: 0; color: var(--ink-muted); }
+.workflow-head { grid-area: head; display: grid; gap: var(--space-1); }
+.workflow-top { display: flex; align-items: center; gap: 0.625rem; margin-bottom: 0.25rem; }
+.workflow-tile {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 28%;
+  color: var(--on-action);
+  background: linear-gradient(180deg, var(--way-a), var(--way-b));
+  box-shadow: inset 0 1px 0 var(--white-50), 0 6px 14px -8px color-mix(in srgb, var(--way-b) 75%, transparent);
+}
+.workflow-tile-icon { width: 18px; height: 18px; }
+.workflow-category { margin: 0; color: var(--ink-muted); font-size: var(--text-small); font-weight: 600; }
+.workflow-head h3 { margin: 0; font-size: var(--text-title); font-weight: 600; letter-spacing: -0.016em; line-height: 1.2; }
+.workflow-when { margin: 0; color: var(--ink); line-height: 1.55; }
+/* The example prompt: a soft panel like a message you'd send, with Copy in its top row */
+.workflow-example { grid-area: example; display: grid; align-self: start; border-radius: 20px; background: color-mix(in srgb, var(--way-a) 12%, var(--raised)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--way-b) 14%, transparent); }
+.workflow-example-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-1); padding: var(--space-1) var(--space-1) var(--space-1) 1.25rem; }
+.workflow-example-label { display: inline-flex; align-items: center; gap: 0.375rem; margin: 0; color: var(--ink-muted); font-size: var(--text-small); font-weight: 600; }
+.workflow-example-icon { width: 16px; height: 16px; }
+.workflow-example-text { max-width: none; margin: 0; padding: 0 1.25rem 1.25rem; color: var(--ink); white-space: pre-wrap; line-height: 1.6; }
+.copy-status { min-height: 0; margin: 0; padding: 0 1.25rem; color: var(--good); font-size: var(--text-small); font-weight: 600; }
+.copy-status:not(:empty) { padding-bottom: var(--space-2); }
+/* Your job and Limits: two soft blocks, no rules */
+.workflow-details { grid-area: details; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-1); margin: 0; }
+.workflow-detail { padding: 0.75rem var(--space-2); border-radius: 14px; background: color-mix(in srgb, var(--ink) 3.5%, transparent); }
+.workflow-details dt { display: flex; align-items: center; gap: 0.375rem; margin: 0 0 0.25rem; color: var(--ink); font-size: var(--text-small); font-weight: 600; }
+.workflow-detail-icon { width: 15px; height: 15px; color: var(--ink-muted); }
+.workflow-details dd { margin: 0; color: var(--ink-muted); font-size: var(--text-small); line-height: 1.5; }
+/* The lesson it comes from: a quiet pill with an arrow */
+.workflow-link {
+  grid-area: link;
+  align-self: end;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 40px;
+  padding: 0.375rem 0.875rem;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+  color: var(--ink);
+  font-size: var(--text-small);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color var(--duration-quick) var(--ease-out);
+}
+.workflow-link:hover { background: color-mix(in srgb, var(--ink) 9%, transparent); color: var(--ink); text-decoration: none; }
+.workflow-link-icon { flex: none; width: 15px; height: 15px; transition: transform var(--duration-quick) var(--ease-out); }
+.workflow-link:hover .workflow-link-icon { transform: translateX(2px); }
+
+@media (max-width: 56em) {
+  .workflow-card { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "example" "details" "link"; grid-template-rows: none; }
+}
+@media (max-width: 479px) {
+  .workflow-details { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 639px) {
+  .workflow-card { padding: var(--space-3) 1.25rem; }
+  .odds-row { grid-template-columns: minmax(4rem, 6rem) minmax(0, 1fr) 3rem; }
+}
 
 /* ==========================================================================
-   9. Evolution scene: a celebration, so it may glow
+   9. Evolution scene (js/phoenix.js): Ember grows a stage
    ========================================================================== */
 .evolution-dialog { text-align: center; }
-.evolution-dialog h2 { font-size: 1.8rem; }
+.evolution-dialog h2 { font-size: var(--text-h2); letter-spacing: -0.024em; line-height: 1.12; text-wrap: balance; }
 .evolution-dialog .dialog-actions { justify-content: center; }
 .evolution-art { width: 220px; margin: 0 auto var(--space-2); }
 .evolution-art .ember { width: 100%; }
-.evolution-dialog::backdrop { background: radial-gradient(circle at 50% 45%, rgb(165 42 32 / 0.35), rgb(8 5 4 / 0.9) 60%); }
 
-@media (max-width: 639px) {
-  .activity-card, .warmup-card, .workflow-card { padding: var(--space-3); }
-  .odds-row { grid-template-columns: minmax(4rem, 6rem) minmax(0, 1fr) 3rem; }
+/* ==========================================================================
+   10. Reduced motion: the device setting or our Animations switch. Card motion in
+       js/lesson-player.js checks the same setting and simply swaps the card.
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .focus-progress-fill, .odds-fill, .choice, .pool-item, .next-card, .filter-button { transition: none; }
+  .lab-slot.is-new, .lab-pick, .lab-chart .odds-row { animation: none; transition: none; }
+  .focus-reward, .focus-bar[data-tone] .focus-feedback { animation: none; }
 }
+html[data-motion="off"] .focus-progress-fill, html[data-motion="off"] .odds-fill { transition: none; }
+html[data-motion="off"] .lab-slot.is-new, html[data-motion="off"] .lab-pick { animation: none; }
+html[data-motion="off"] .focus-reward, html[data-motion="off"] .focus-bar[data-tone] .focus-feedback { animation: none; }

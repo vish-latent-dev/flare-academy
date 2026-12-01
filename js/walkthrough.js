@@ -1,6 +1,10 @@
-// walkthrough.js: the guided tour. The page zooms toward one part at a time,
-// everything else dims, and Ember explains that part on a caption card. A bar at
-// the bottom lists every stop, with "Skip the walkthrough" at its end.
+// walkthrough.js: the guided tour. Everything but one part of the page dims a little,
+// a soft light sits on that part, and a paper caption card beside it, with Ember, explains
+// it ("1 of 6", Back, Next and Skip). The light and the card glide from stop to stop.
+// Ember sits in the card: at each stop he turns toward the lit part, plays a reaction and
+// says one line, often built from the student's first-visit answers. Press him and he answers.
+// The first tour of Your path is required (no Skip) and ends with Ember's suggestion of
+// which units to start with, based on those same answers.
 // Owner: Member A.
 //
 // Start one:   startWalkthrough("path", { onFinish(completed) { ... } })
@@ -13,75 +17,103 @@
 const WALKTHROUGH_TOURS = {
   path: [
     {
-      target: '[data-tour="stats"]', tab: "Stats", label: "Your stats", pose: "welcome",
-      title: "Your XP and your streak",
-      text: "You earn XP as you go: 10 for a lesson, 20 for an activity and 50 the first time you pass a module quiz. Your streak counts the days in a row you've learned something."
+      target: '[data-tour="stats"]',
+      title: "Your streak and XP",
+      text: "The flame counts the days in a row you learned something, and the ring fills toward today’s goal. A lesson earns 10 XP, an activity 20 and a first quiz pass 50, plus 2 for each quick check right on the first try.",
+      ember: "hop",
+      say: sayGoalLine
     },
     {
-      target: '[data-tour="unit"]', tab: "Units", label: "Units", pose: "guide",
+      target: '[data-tour="unit"]',
       title: "Each unit is one module",
-      text: "The banner says what the unit covers. Its colour runs down the path below it, so you always know which unit you're in."
+      text: "Its heading says what it covers, and the bar shows how many of its steps you’ve finished.",
+      ember: "wave",
+      say: sayReasonLine
     },
     {
-      target: '[data-tour="next"]', tab: "Up next", label: "Up next", pose: "guide",
-      title: "Your next step glows",
-      text: "Press the glowing circle to pick up where you left off. Finished steps turn gold, and the path shows what comes after."
+      target: '[data-tour="next"]',
+      title: "Your next step",
+      text: "The ringed step is where you left off. Press it to start. Finished steps get a tick, and you can open any step early.",
+      ember: "happy",
+      say: sayExperienceLine
     },
     {
-      target: '[data-tour="ember"]', tab: "Ember", label: "Ember", pose: "correct",
-      title: "This is Ember, your guide",
-      text: "Ember walks the path with you and cheers each step. Ember is scripted by our team, not a chatbot."
+      target: '[data-tour="chest"]',
+      title: "Key ideas",
+      text: "Finish a unit’s lessons to open its key idea cards. They’re yours to review any time.",
+      ember: "amazed",
+      say: sayChestLine
     },
     {
-      target: '[data-tour="chest"]', tab: "Chests", label: "Chests", pose: "guide",
-      title: "Chests hold your key ideas",
-      text: "Finish the lessons before a chest to open it. Inside are the key idea cards from those lessons, ready to review any time."
+      target: '[data-tour="goals"]',
+      title: "Today’s goal",
+      text: "Pick how much XP to earn each day. It starts fresh every day, and missing it costs you nothing.",
+      ember: "happy",
+      say: () => "Busy week? Pick a smaller goal here. Your XP never goes down."
     },
     {
-      target: '[data-tour="goals"]', tab: "Daily goals", label: "Daily goals", pose: "guide",
-      title: "Small goals for today",
-      text: "Pick how much XP you want to earn each day and tick off today's goals. They start fresh every day, and missing one costs you nothing."
-    },
-    {
-      target: '[data-tour="growth"]', tab: "Growth", label: "Ember's growth", pose: "lessonComplete",
-      title: "Help Ember grow",
-      text: "Your XP grows Ember through five stages: Spark at 0, Hatchling at 120, Fledgling at 240, Firebird at 410 and Phoenix at 590, the whole course."
+      target: '[data-tour="growth"]',
+      title: "Ember’s growth",
+      text: "Your XP grows Ember through five stages: Spark at 0, Hatchling at 120, Fledgling at 240, Firebird at 410 and Phoenix at 590, the whole course. Ember is scripted by our team, not a chatbot.",
+      ember: "hop",
+      sparks: true,
+      say: sayGrowthLine
     }
   ],
   lesson: [
     {
-      target: "#focus-top", tab: "Top bar", label: "The top bar", pose: "welcome",
+      target: "#focus-top",
       title: "Your lesson, start to finish",
-      text: "The bar fills as you go, one card at a time. The X takes you back to your path, and Outline lists every card. Your streak and XP sit on the right."
+      text: "The bar fills as you go, one card at a time. The X takes you back to your path, and Outline lists every card. Your streak and XP sit on the right.",
+      ember: "wave",
+      say: () => "Let’s look around before you start."
     },
     {
-      target: ".lesson-card:not([hidden])", tab: "The card", label: "One card", pose: "guide",
+      target: ".lesson-card:not([hidden])",
       title: "One idea at a time",
-      text: "Each card holds one thing: your goal, your guess, a short part with a diagram, a quick check or the Try it. Read it, then move on."
+      text: "Each card holds one thing: your goal, your guess, a short part with a diagram, a quick check or the Try it. Read it, then move on.",
+      ember: "happy",
+      say: () => "Take your time. Nothing in a lesson is timed."
     },
     {
-      target: "#focus-primary", tab: "Check", label: "The big button", pose: "guide",
+      target: "#focus-primary",
       title: "Check, then Continue",
-      text: "On a quick check, pick an answer and press Check. Green means right; amber shows why, and you can try again. Enter presses it too."
+      text: "On a quick check, pick an answer and press Check. If it’s not quite right, you see why and can try again. Enter presses it too.",
+      ember: "hop",
+      say: () => "A wrong answer here is just a clue. Try again."
     },
     {
-      target: "#focus-ember", tab: "Ember", label: "Ember", pose: "correct",
-      title: "Ember explains each card",
-      text: "Ember says what to notice on every card and reacts when you answer. Ember is scripted by our team, not a chatbot."
+      target: "#focus-ember",
+      title: "Ember, your guide",
+      text: "Ember stays beside you for the whole lesson. He points out what to notice and explains why every answer is right or not quite. Our team wrote every line; Ember is not a chatbot.",
+      ember: "amazed",
+      say: () => "That’s me! Press me any time to say hi."
     },
     {
-      target: "#focus-outline-button", tab: "Outline", label: "Outline", pose: "lessonComplete",
+      target: "#focus-outline-button",
       title: "Jump to any card",
-      text: "Open the outline to jump back to a card or to another step in this module. Finish the lesson for 10 XP, plus a bonus for every quick check you get right on the first try."
+      text: "Open the outline to jump back to a card or to another step in this unit. Finish the lesson for 10 XP, plus a bonus for every quick check you get right on the first try.",
+      ember: "happy",
+      say: () => "Bonus XP needs the first try, so read each check closely."
     }
   ]
 };
 
-const TOUR_MOVE_MS = 700;           // how long the camera takes to fly to the next part
-const TOUR_LEAVE_MS = 520;          // how long the tour takes to fade away at the end
+const TOUR_MOVE_MS = 480;           // how long the light and the card take to glide to the next part
+const TOUR_LEAVE_MS = 180;          // how long the tour takes to fade away at the end
 const TOUR_MARGIN = 24;             // space kept between the tour's pieces and the screen edge
-const TOUR_GAP = 28;                // space between the lit part and the caption card
-const TOUR_SPOT_PAD = 12;           // how far the light reaches past the part's edges
+const TOUR_GAP = 24;                // space between the lit part and the caption card
+const TOUR_SPOT_PAD = 10;           // how far the light reaches past the part's edges
+const TOUR_TAP_REST_MS = 2800;      // how long Ember's answer to a press stays before his stop line comes back
+const TOUR_LEANS = { right: "left", left: "right", below: "up", above: "down" };   // card side: the way Ember turns
+
+// What Ember says when pressed during a tour. DRAFT: rewrite in our own words.
+const TOUR_TAP_LINES = [
+  "Hehe, that tickles! Next is on the right.",
+  "I’ll be in every lesson too, right beside you.",
+  "Our team wrote all my lines. I just point at things.",
+  "Ready when you are."
+];
 
 let activeTour = null;              // the tour on screen, or null
 
@@ -111,11 +143,6 @@ function tourButton(className, text, onClick) {
 // Keeps a number between a low and a high limit.
 function tourClamp(value, low, high) {
   return Math.min(high, Math.max(low, value));
-}
-
-// Writes a stop number with two digits, like 01.
-function tourNumber(index) {
-  return String(index + 1).padStart(2, "0");
 }
 
 // Finds a stop's part on the page, or null when it's missing or hidden.
@@ -160,15 +187,14 @@ function measureInRoot(target, root) {
   };
 }
 
-// Measures the screen, the caption card and the bottom bar.
+// Measures the screen and the caption card.
 function measureTourScreen(tour) {
   const width = document.documentElement.clientWidth;
   const height = window.innerHeight;
-  const barTop = tour.ui.bar.getBoundingClientRect().top || height;
   return {
     width,
     height,
-    floor: Math.min(height, barTop) - 12,            // nothing lit or placed goes below the bar
+    floor: height - 16,                              // nothing lit or placed goes below this line
     cardWidth: tour.ui.card.offsetWidth,
     cardHeight: tour.ui.card.offsetHeight,
     topInset: getTourTopInset(tour),
@@ -266,7 +292,7 @@ function scrollPartIntoView(tour, target, screen, done) {
     done();
   };
   const wait = () => { clearTimeout(settle); settle = setTimeout(finish, 110); };
-  const limit = setTimeout(finish, 900);
+  const limit = setTimeout(finish, 1400);   // long scrolls; followTourScroll fixes anything later
   window.addEventListener("scroll", wait, { passive: true });
   settle = setTimeout(finish, 160);
 }
@@ -316,21 +342,15 @@ function placeTourCard(tour, spot, screen, preferredSide) {
     if (tourBoxesOverlap(dockBox, spot) && spot.top > h + TOUR_MARGIN * 2) place.top = TOUR_MARGIN;
   }
 
-  card.style.left = Math.round(place.left) + "px";
-  card.style.top = Math.round(place.top) + "px";
+  card.style.transform = "translate(" + Math.round(place.left) + "px, " + Math.round(place.top) + "px)";   // moved by transform, never left/top
   card.dataset.side = side;
-
-  // Ember peeks over the card's top edge only when nothing lit is just above it.
-  const roomAbove = { left: place.left, top: place.top - 56, width: w, height: 56 };
-  card.dataset.perch = place.top > 70 && !tourBoxesOverlap(roomAbove, spot) ? "edge" : "inside";
   return place;
 }
 
-// Lights the part: the shade covers everything else and a gold ring traces the light.
+// Lights the part: the soft shade covers everything else and a thin paper ring traces the light.
 function placeTourSpot(tour, spot, radius) {
   const ring = tour.ui.spot;
-  ring.style.left = Math.round(spot.left) + "px";
-  ring.style.top = Math.round(spot.top) + "px";
+  ring.style.transform = "translate(" + Math.round(spot.left) + "px, " + Math.round(spot.top) + "px)";
   ring.style.width = Math.round(spot.width) + "px";
   ring.style.height = Math.round(spot.height) + "px";
   ring.style.borderRadius = radius;
@@ -342,43 +362,19 @@ function getSpotRadius(target, scale) {
   return Math.round(Math.min(40, radius * scale + TOUR_SPOT_PAD)) + "px";
 }
 
-// Plays one of Ember's poses on the tour's Ember and turns its eyes toward the lit part.
-function cueTourEmber(tour, step, spot) {
-  const ember = tour.ui.ember;
-  if (!ember) return;
-  delete ember.dataset.pose;
-  void ember.offsetWidth;                                   // lets the same pose play again
-  ember.dataset.pose = tourMotionAllowed() ? (step.pose || "guide") : "idle";
-  if (typeof setEmberLook !== "function") return;
-  const face = ember.getBoundingClientRect();
-  const dx = spot.left + spot.width / 2 - (face.left + face.width / 2);
-  const dy = spot.top + spot.height / 2 - (face.top + face.height / 2);
-  const distance = Math.hypot(dx, dy) || 1;
-  setEmberLook(ember, dx / distance, dy / distance);
-}
-
-// Fills the caption card and the bar for the stop being shown.
+// Fills the caption card for the stop being shown: "2 of 6", the title, the words and the buttons.
 function fillTourCard(tour, index) {
   const step = tour.steps[index];
   const last = index === tour.steps.length - 1;
   const ui = tour.ui;
-  ui.label.textContent = tourNumber(index) + " · " + step.label;
+  const line = getTourLine(step);
+  ui.count.textContent = (index + 1) + " of " + tour.steps.length;
   ui.title.textContent = step.title;
   ui.text.textContent = step.text;
+  showTourLine(tour, line);
   ui.back.disabled = index === 0;
   ui.next.textContent = last ? tour.options.finishLabel : "Next";
-  ui.card.dataset.swap = String((Number(ui.card.dataset.swap) || 0) % 2 + 1);   // replays the text's arrival
-
-  ui.tabs.forEach((tab, tabIndex) => {
-    tab.dataset.state = tabIndex < index ? "done" : tabIndex === index ? "current" : "upcoming";
-    if (tabIndex === index) tab.setAttribute("aria-current", "step");
-    else tab.removeAttribute("aria-current");
-  });
-  const current = ui.tabs[index];
-  if (current && ui.tabList.scrollWidth > ui.tabList.clientWidth) {
-    ui.tabList.scrollTo({ left: current.offsetLeft - ui.tabList.clientWidth / 2 + current.offsetWidth / 2, behavior: tour.instant ? "auto" : "smooth" });
-  }
-  ui.live.textContent = "Step " + (index + 1) + " of " + tour.steps.length + ". " + step.title + ". " + step.text;
+  ui.live.textContent = "Step " + (index + 1) + " of " + tour.steps.length + ". " + step.title + ". " + step.text + (line ? " Ember says: " + line : "");
 }
 
 // Shows one stop: fills the card, then flies the camera (or scrolls) to the part and lights it.
@@ -402,7 +398,7 @@ function showTourStep(tour, index, direction) {
     applyCamera(tour, plan.camera);
     placeTourSpot(tour, plan.spot, getSpotRadius(target, plan.camera.scale));
     placeTourCard(tour, plan.spot, screen, plan.cardSide);
-    cueTourEmber(tour, step, plan.spot);
+    cueTourEmber(tour, plan.spot, step);
     return;
   }
 
@@ -413,78 +409,40 @@ function showTourStep(tour, index, direction) {
     const spot = spotFromTarget(target);
     placeTourSpot(tour, spot, getSpotRadius(target, 1));
     placeTourCard(tour, spot, measureTourScreen(tour), screen.wide ? null : "below");
-    cueTourEmber(tour, step, spot);
+    cueTourEmber(tour, spot, step);
   };
   if (tour.camera.scale !== 1) setTimeout(() => scrollPartIntoView(tour, target, screen, light), tour.instant ? 0 : TOUR_MOVE_MS);
   else scrollPartIntoView(tour, target, screen, light);
 }
 
-// Builds the bottom bar: one tab per stop (with a line that fills), then Skip.
-function buildTourBar(tour) {
-  const bar = tourElement("nav", "tour-bar");
-  bar.setAttribute("aria-label", "Walkthrough stops");
-  const list = tourElement("ol", "tour-tabs");
-  const tabs = tour.steps.map((step, index) => {
-    const item = tourElement("li", "tour-tab-item");
-    const tab = tourButton("tour-tab", "", () => showTourStep(tour, index, index < tour.index ? -1 : 1));
-    tab.append(
-      tourElement("span", "tour-tab-number", tourNumber(index)),
-      tourElement("span", "tour-tab-name", step.tab || step.label),
-      tourElement("span", "tour-tab-line")
-    );
-    tab.setAttribute("aria-label", "Stop " + (index + 1) + ": " + (step.tab || step.label));
-    item.append(tab);
-    list.append(item);
-    return tab;
-  });
-  const skip = tourButton("tour-skip", "Skip the walkthrough", () => endWalkthrough(false));
-  bar.append(list, skip);
-  return { bar, list, tabs, skip };
-}
-
-// Builds the caption card: Ember, the numbered label, the title, the words, Back and Next.
+// Builds the caption card: "1 of 6" and Skip on top, then the title, the words, Back and Next.
 function buildTourCard(tour) {
   const card = tourElement("div", "tour-card");
-  const head = tourElement("div", "tour-card-head");
-  const perch = tourElement("div", "tour-ember-perch");
-  let ember = null;
-  try {
-    if (typeof createEmber === "function") ember = createEmber();
-    else if (typeof createEmberArt === "function") {
-      ember = tourElement("div", "ember");
-      ember.setAttribute("aria-hidden", "true");
-      ember.dataset.pose = "idle";
-      ember.dataset.stage = "3";
-      ember.append(createEmberArt());
-    }
-  } catch (error) {
-    ember = null;                                           // the tour still works without Ember
-  }
-  if (ember) {
-    ember.classList.add("tour-ember");
-    perch.append(ember);
-    head.append(perch);
-  } else {
-    card.dataset.ember = "none";
-  }
+  const top = tourElement("div", "tour-card-top");
+  const count = tourElement("p", "tour-count");
+  const skip = tourButton("tour-skip", "Skip tour", () => endWalkthrough(false));
+  top.append(count, skip);
 
-  const words = tourElement("div", "tour-card-words");
-  const label = tourElement("p", "tour-label");
   const title = tourElement("h2", "tour-title");
   title.id = "tour-title";
+  const says = tourElement("p", "tour-says");
+  const words = tourElement("div", "tour-head-words");
+  words.append(title, says);
+  const ember = makeTourEmber(true);
+  const head = tourElement("div", "tour-head");
+  head.append(ember, words);
   const text = tourElement("p", "tour-text");
-  words.append(label, title, text);
-  head.append(words);
 
   const actions = tourElement("div", "tour-actions");
   const back = tourButton("tour-button tour-button-quiet", "Back", () => showTourStep(tour, tour.index - 1, -1));
   const next = tourButton("tour-button tour-button-primary", "Next", () => showTourStep(tour, tour.index + 1, 1));
   actions.append(back, next);
-  card.append(head, actions);
-  return { card, ember, label, title, text, back, next };
+  card.append(top, head, text, actions);
+  listenForTourTaps(tour, ember);
+  return { card, count, skip, title, says, ember, text, back, next };
 }
 
-// Builds the whole tour layer: the light, the caption card, the bar and the screen-reader line.
+// Builds the whole tour layer: the light, the caption card and the screen-reader line.
 function buildTourOverlay(tour) {
   const overlay = tourElement("div", "tour");
   overlay.setAttribute("role", "dialog");
@@ -494,16 +452,10 @@ function buildTourOverlay(tour) {
   const spot = tourElement("div", "tour-spot");
   spot.setAttribute("aria-hidden", "true");
   const cardParts = buildTourCard(tour);
-  const barParts = buildTourBar(tour);
   const live = tourElement("p", "tour-sr");
   live.setAttribute("aria-live", "polite");
-  overlay.append(spot, cardParts.card, barParts.bar, live);
-  tour.ui = {
-    overlay, spot, live,
-    card: cardParts.card, ember: cardParts.ember, label: cardParts.label, title: cardParts.title,
-    text: cardParts.text, back: cardParts.back, next: cardParts.next,
-    bar: barParts.bar, tabList: barParts.list, tabs: barParts.tabs, skip: barParts.skip
-  };
+  overlay.append(spot, cardParts.card, live);
+  tour.ui = Object.assign({ overlay, spot, live }, cardParts);
 }
 
 // Stops the page scrolling under the tour, keeping the scrollbar's space so nothing shifts.
@@ -552,14 +504,14 @@ function restorePinnedInRoot(tour) {
 
 // Lists the buttons inside the tour that can take focus, in order.
 function getTourFocusables(tour) {
-  return Array.from(tour.ui.overlay.querySelectorAll("button")).filter((button) => !button.disabled);
+  return Array.from(tour.ui.overlay.querySelectorAll("button, [role=\"button\"][tabindex=\"0\"]")).filter((control) => !control.disabled && !control.hidden);
 }
 
 // Arrow keys move between stops, Escape skips, and Tab stays inside the tour.
 function handleTourKeys(event) {
   const tour = activeTour;
   if (!tour) return;
-  if (event.key === "Escape") { event.preventDefault(); endWalkthrough(false); return; }
+  if (event.key === "Escape") { event.preventDefault(); if (!tour.required) endWalkthrough(false); return; }
   if (event.key === "ArrowRight") { event.preventDefault(); showTourStep(tour, tour.index + 1, 1); return; }
   if (event.key === "ArrowLeft") { event.preventDefault(); if (tour.index > 0) showTourStep(tour, tour.index - 1, -1); return; }
   if (event.key !== "Tab") return;
@@ -584,28 +536,45 @@ function handleTourResize() {
   }, 120);
 }
 
+// Puts the light and the caption card back on the current stop's part, without scrolling.
+// A long smooth scroll (say from deep in the path back up to the side cards) can still be
+// moving after scrollPartIntoView stops waiting; this catches the page where it ends up.
+function relightTourStep(tour) {
+  if (tour.camera.scale !== 1 || tour.camera.x || tour.camera.y) return;   // the zooming camera places its own light
+  const step = tour.steps[tour.index];
+  const target = step && findTourTarget(step);
+  if (!target) return;
+  const screen = measureTourScreen(tour);
+  const spot = spotFromTarget(target);
+  placeTourSpot(tour, spot, getSpotRadius(target, 1));
+  placeTourCard(tour, spot, screen, screen.wide ? null : "below");
+}
+
+// Waits until the page stops scrolling, then puts the light back on its part.
+function followTourScroll() {
+  const tour = activeTour;
+  if (!tour) return;
+  clearTimeout(tour.followTimer);
+  tour.followTimer = setTimeout(() => { if (activeTour === tour) relightTourStep(tour); }, 120);
+}
+
 // Turns the tour's movement off for a moment (used while resizing and at the start).
 function setTourInstant(tour, on) {
   tour.instant = on;
   tour.ui.overlay.dataset.instant = String(on);
-  if (tour.root) tour.root.style.transition = on || !tour.zoom ? "none" : "transform " + TOUR_MOVE_MS + "ms cubic-bezier(0.65, 0, 0.35, 1)";
-}
-
-// Lights the whole screen, so the light can shrink onto the first part as the tour opens.
-function spotWholeScreen(tour) {
-  placeTourSpot(tour, { left: -TOUR_SPOT_PAD, top: -TOUR_SPOT_PAD, width: window.innerWidth + TOUR_SPOT_PAD * 2, height: window.innerHeight + TOUR_SPOT_PAD * 2 }, "0px");
+  if (tour.root && tour.zoom) tour.root.style.transition = on ? "none" : "transform " + TOUR_MOVE_MS + "ms cubic-bezier(0.77, 0, 0.175, 1)";
 }
 
 // Starts a tour by name (or from a list of stops). Options:
 //   onFinish(completed)  called when the tour closes: true after the last stop, false when skipped
 //   startAt              the stop to open on (0 is the first)
-//   zoomRoot             the part of the page that zooms (default "main")
-//   maxZoom              how far the camera may zoom in (default 1.3)
+//   zoomRoot             the part of the page that zooms, if zooming is on (default "main")
+//   maxZoom              how far the page may zoom in; 1 (the default) keeps it still and only scrolls
 //   finishLabel          the last stop's Next label (default "Done")
 // Returns a small controller { next(), back(), goTo(index), end() }, or null when no stop is on the page.
 function startWalkthrough(tourId, options) {
   if (activeTour) endWalkthrough(false, true);
-  const settings = Object.assign({ onFinish: null, startAt: 0, zoomRoot: "main", maxZoom: 1.3, finishLabel: "Done" }, options || {});
+  const settings = Object.assign({ onFinish: null, startAt: 0, zoomRoot: "main", maxZoom: 1, finishLabel: "Done" }, options || {});
   const steps = (Array.isArray(tourId) ? tourId : WALKTHROUGH_TOURS[tourId] || []).filter((step) => findTourTarget(step));
   if (!steps.length) {
     if (typeof settings.onFinish === "function") settings.onFinish(false);
@@ -614,10 +583,12 @@ function startWalkthrough(tourId, options) {
 
   const tour = {
     id: tourId, steps, options: settings, index: 0, saved: {}, camera: { scale: 1, x: 0, y: 0 },
-    root: document.querySelector(settings.zoomRoot), zoom: tourMotionAllowed(),
+    required: settings.required === undefined ? isFirstPathTour(tourId) : Boolean(settings.required),
+    root: document.querySelector(settings.zoomRoot), zoom: tourMotionAllowed() && settings.maxZoom > 1,
     previousFocus: document.activeElement
   };
   buildTourOverlay(tour);
+  tour.ui.skip.hidden = tour.required;                     // the first tour of the path can't be skipped
   activeTour = tour;
   document.body.append(tour.ui.overlay);
   document.documentElement.dataset.tour = "open";
@@ -629,16 +600,16 @@ function startWalkthrough(tourId, options) {
     tour.root.style.willChange = "transform";
   }
   setTourInstant(tour, true);
-  spotWholeScreen(tour);
   setPageInert(tour, true);
   document.addEventListener("keydown", handleTourKeys, true);
   window.addEventListener("resize", handleTourResize);
+  window.addEventListener("scroll", followTourScroll, { passive: true });
 
   const startIndex = tourClamp(Number(settings.startAt) || 0, 0, steps.length - 1);
-  void tour.ui.overlay.offsetWidth;                         // draws the starting look once, so the moves below animate from it
-  tour.ui.overlay.dataset.open = "true";                    // fades the shade in
-  setTourInstant(tour, false);
-  showTourStep(tour, startIndex, 1);
+  showTourStep(tour, startIndex, 1);                        // the first stop is placed at once, still invisible
+  void tour.ui.overlay.offsetWidth;                         // draws that look once, so the fade below starts from it
+  tour.ui.overlay.dataset.open = "true";                    // the shade and the card fade in where they are
+  requestAnimationFrame(() => requestAnimationFrame(() => { if (activeTour === tour) setTourInstant(tour, false); }));
   tour.ui.next.focus({ preventScroll: true });
 
   return {
@@ -649,19 +620,22 @@ function startWalkthrough(tourId, options) {
   };
 }
 
-// Closes the tour: the camera flies back, the light opens out, and the page is handed back.
-// completed is true when the student reached the end, false when they skipped.
+// Closes the tour the way it came: the shade and the card fade out where they are, and the
+// page is handed back. completed is true when the student reached the end, false when they skipped.
 function endWalkthrough(completed, immediately) {
   const tour = activeTour;
   if (!tour) return;
   activeTour = null;
   document.removeEventListener("keydown", handleTourKeys, true);
   window.removeEventListener("resize", handleTourResize);
+  window.removeEventListener("scroll", followTourScroll);
+  clearTimeout(tour.followTimer);
   clearTimeout(tour.resizeTimer);
+  clearTimeout(tour.emberTimer);
+  clearTimeout(tour.tapTimer);
 
   const animate = tourMotionAllowed() && !immediately;
   if (tour.root && tour.zoom) applyCamera(tour, { scale: 1, x: 0, y: 0 });
-  spotWholeScreen(tour);
   tour.ui.overlay.dataset.open = "false";
 
   const cleanUp = () => {
@@ -679,9 +653,230 @@ function endWalkthrough(completed, immediately) {
     const back = tour.previousFocus;
     if (back && back.isConnected && typeof back.focus === "function") back.focus({ preventScroll: true });
     if (typeof tour.options.onFinish === "function") tour.options.onFinish(Boolean(completed));
+    if (completed && tour.id === "path") showStartRecommendation();
   };
   if (animate) setTimeout(cleanUp, Math.max(TOUR_LEAVE_MS, tour.camera.scale !== 1 ? TOUR_MOVE_MS : 0));
   else cleanUp();
+}
+
+/* ---------- Ember in the caption, and the first tour ---------- */
+
+// Makes the Ember that stands beside each caption's title (js/phoenix.js), or an empty spot.
+// An interactive one can be pressed, petted and picked up, like Ember everywhere else.
+function makeTourEmber(interactive) {
+  const spot = tourElement("div", "tour-ember");
+  if (typeof createEmber !== "function") return spot;
+  const ember = createEmber();
+  spot.append(ember);
+  if (interactive && typeof attachEmberInteractions === "function") attachEmberInteractions(ember);
+  return spot;
+}
+
+/* ---------- Ember's part in the tour: turning, reacting and talking ---------- */
+
+// Writes Ember's line into an element one word at a time (css/walkthrough.css brings the
+// words in one after another). Plain text, so screen readers read the whole line.
+function writeSpokenLine(element, text) {
+  element.replaceChildren();
+  (text || "").split(" ").filter(Boolean).forEach((word, index) => {
+    if (index) element.append(" ");
+    const piece = tourElement("span", "spoken-word", word);
+    piece.style.setProperty("--word", String(index));
+    element.append(piece);
+  });
+}
+
+// Ember's line for one stop, from the stop's say() and the student's saved answers, or "".
+function getTourLine(step) {
+  if (typeof step.say !== "function" || typeof loadState !== "function") return "";
+  const state = loadState();
+  try {
+    return step.say(state.profile || {}, state) || "";
+  } catch (error) {
+    return "";                       // a line that can't be built is simply left out
+  }
+}
+
+// Shows Ember's line in the card (or hides his bubble when the stop has none).
+function showTourLine(tour, line) {
+  tour.line = line;
+  clearTimeout(tour.tapTimer);
+  tour.ui.says.hidden = !line;
+  writeSpokenLine(tour.ui.says, line);
+}
+
+// Once the card arrives: Ember turns toward the lit part, looks at it and plays the stop's reaction.
+function cueTourEmber(tour, spot, step) {
+  const holder = tour.ui.ember;
+  holder.dataset.lean = TOUR_LEANS[tour.ui.card.dataset.side] || "";
+  clearTimeout(tour.emberTimer);
+  tour.emberTimer = setTimeout(() => {
+    if (activeTour !== tour) return;
+    if (typeof trackEmberPointer === "function") trackEmberPointer({ clientX: spot.left + spot.width / 2, clientY: spot.top + spot.height / 2 });
+    const ember = holder.querySelector(".ember");
+    if (!ember || !tourMotionAllowed()) return;
+    if (typeof playEmberMood === "function") playEmberMood(ember, step.ember || "happy");
+    if (step.sparks && typeof burstEmberFx === "function") burstEmberFx(ember, "spark", 8);
+  }, tour.instant ? 60 : TOUR_MOVE_MS);
+}
+
+// A press on Ember (click, Enter or Space) gets a short answer in his bubble; then his stop line comes back.
+function listenForTourTaps(tour, holder) {
+  const ember = holder.querySelector(".ember");
+  if (!ember) return;
+  let taps = 0;
+  const answer = () => {
+    if (ember.dataset.justDragged === "true") return;   // the end of a drag isn't a press
+    tour.ui.says.hidden = false;
+    writeSpokenLine(tour.ui.says, TOUR_TAP_LINES[taps % TOUR_TAP_LINES.length]);
+    taps += 1;
+    clearTimeout(tour.tapTimer);
+    tour.tapTimer = setTimeout(() => { if (activeTour === tour) showTourLine(tour, tour.line); }, TOUR_TAP_REST_MS);
+  };
+  ember.addEventListener("click", answer);
+  ember.addEventListener("keydown", (event) => { if ((event.key === "Enter" || event.key === " ") && !event.repeat) answer(); });
+}
+
+/* ---------- Ember's lines on the path tour, built from the first-visit answers. DRAFT: our words. ---------- */
+
+// The streak stop: the daily goal the student picked, in lessons.
+function sayGoalLine(profile, state) {
+  const goal = getDailyGoal(state);
+  const named = typeof ONBOARDING_GOALS !== "undefined" ? ONBOARDING_GOALS.find((item) => item.xp === goal) : null;
+  const lessons = Math.max(1, Math.round(goal / XP_PER_LESSON));
+  return "You picked " + (named ? named.name + ", " : "") + goal + " XP a day. That’s about " + lessons + (lessons === 1 ? " lesson." : " lessons.");
+}
+
+// The unit stop: why the student came, and the unit that fits it.
+function sayReasonLine(profile) {
+  const pick = START_BY_REASON[profile.reason];
+  const module = pick && MODULES.find((item) => item.id === pick.module);
+  if (!module) return "Every unit is open. Press any heading to jump in.";
+  return pick.said + ", so keep an eye on Unit " + module.number + ", " + module.title + ".";
+}
+
+// The next-step stop: how much the student has used AI.
+function sayExperienceLine(profile) {
+  const lines = {
+    new: "You’re new to AI, so take the steps in order. No experience needed.",
+    some: "You’ve tried AI, so some of this will feel familiar. It still has surprises.",
+    often: "You use AI a lot. Jump ahead if you like, but the early steps show why it slips up."
+  };
+  return lines[profile.experience] || "Start with the ringed step. It’s always where you left off.";
+}
+
+// The key idea stop: how many lessons until the first unfinished unit's cards open.
+function sayChestLine(profile, state) {
+  const module = MODULES.find((item) => item.lessons.some((lesson) => !isLessonDone(state, item.id, lesson.id)));
+  if (!module) return "You’ve opened every card. Review them any time.";
+  const left = module.lessons.filter((lesson) => !isLessonDone(state, module.id, lesson.id)).length;
+  return "Unit " + module.number + "’s cards open after " + left + (left === 1 ? " more lesson." : " more lessons.");
+}
+
+// The growth stop: Ember's stage now and the XP to the next one.
+function sayGrowthLine(profile, state) {
+  const stage = getStage(state);
+  if (!getNextStage(state)) return "I’m a " + stage.name + " now, fully grown. Thank you!";
+  return "I’m a " + stage.name + " right now. " + getNextStageText(state) + ". Press me to say hi!";
+}
+
+// True for the path tour when this student has never finished it, so it can't be skipped.
+function isFirstPathTour(tourId) {
+  if (tourId !== "path" || typeof loadState !== "function") return false;
+  const profile = loadState().profile || {};
+  return !profile.tourSeen;
+}
+
+/* ---------- Where to start: Ember's suggestion after the path tour ---------- */
+
+// Which unit suits each first-visit answer, and why, in one plain line. DRAFT: our words.
+const START_BY_EXPERIENCE = {
+  new: { module: "foundations", why: "You’re new to AI, so start with how a chatbot really writes an answer." },
+  some: { module: "framework", why: "You’ve tried AI, so start with the four skills that make it useful." },
+  often: { module: "discernment", why: "You use AI a lot, so checking its answers is the skill that matters most." }
+};
+const START_BY_REASON = {
+  school: { module: "delegation", said: "You’re here for schoolwork", why: "For schoolwork, decide what AI may do and what stays your job." },
+  curious: { module: "foundations", said: "You’re curious how AI works", why: "Curious how it works? Unit 1 opens up the machine." },
+  results: { module: "description", said: "You want better results from AI", why: "For better results, learn to tell AI exactly what you need." },
+  teach: { module: "diligence", said: "You want to help others use AI well", why: "To help others, learn to use AI safely, honestly and fairly." }
+};
+
+// Picks two units to start with from the saved answers: one for experience, one for the reason.
+function getStartRecommendation(profile) {
+  const picks = [START_BY_EXPERIENCE[profile.experience] || START_BY_EXPERIENCE.new, START_BY_REASON[profile.reason] || START_BY_REASON.curious];
+  const units = [];
+  picks.forEach((pick) => {
+    const module = MODULES.find((item) => item.id === pick.module);
+    if (module && !units.some((unit) => unit.module === module)) units.push({ module, why: pick.why });
+  });
+  if (units.length < 2) {
+    const next = MODULES.find((item) => !units.some((unit) => unit.module === item));
+    if (next) units.push({ module: next, why: "Then keep going in order: each unit builds on the one before." });
+  }
+  return units.slice(0, 2);
+}
+
+// Builds one suggested unit: its number and title, the reason, and a link to its first lesson.
+function makeStartChoice(unit, index) {
+  const lesson = unit.module.lessons[0];
+  const link = tourElement("a", "start-choice");
+  link.href = typeof getStepAddress === "function" ? getStepAddress(unit.module.id, lesson.id) : "module.html?id=" + unit.module.id + "&step=" + lesson.id;
+  link.append(
+    tourElement("span", "start-choice-number", index === 0 ? "Start here" : "Then"),
+    tourElement("span", "start-choice-title", "Unit " + unit.module.number + ": " + unit.module.title),
+    tourElement("span", "start-choice-why", unit.why)
+  );
+  return link;
+}
+
+// Opens Ember's suggestion: two units to start with, each a link, and a way to explore instead.
+function showStartRecommendation() {
+  if (typeof MODULES === "undefined" || typeof loadState !== "function") return;
+  const units = getStartRecommendation(loadState().profile || {});
+  if (!units.length) return;
+  const dialog = tourElement("dialog", "start-pick");
+  dialog.setAttribute("aria-labelledby", "start-pick-title");
+  const head = tourElement("div", "tour-head");
+  const title = tourElement("h2", "start-pick-title", "Where to start");
+  title.id = "start-pick-title";
+  const says = tourElement("p", "tour-says");
+  writeSpokenLine(says, "From your answers, here’s where I’d start.");
+  const words = tourElement("div", "tour-head-words");
+  words.append(title, says);
+  const ember = makeTourEmber(true);
+  head.append(ember, words);
+  const list = tourElement("div", "start-pick-list");
+  units.forEach((unit, index) => list.append(makeStartChoice(unit, index)));
+  const note = tourElement("p", "start-pick-note", "Every unit is open, so you can start anywhere.");
+  const explore = tourButton("button button-quiet", "Explore the path myself", () => dialog.close());
+  const actions = tourElement("div", "dialog-actions");
+  actions.append(explore);
+  dialog.append(head, list, note, actions);
+  dialog.addEventListener("close", () => dialog.remove());
+  document.body.append(dialog);
+  dialog.showModal();
+  list.querySelector("a").focus();
+  cheerStartPick(ember);
+}
+
+// Ember hops with a few sparks as his suggestion opens (only when animation is allowed).
+function cheerStartPick(holder) {
+  const ember = holder.querySelector(".ember");
+  if (!ember || !tourMotionAllowed()) return;
+  setTimeout(() => {
+    if (typeof playEmberMood === "function") playEmberMood(ember, "hop");
+    if (typeof burstEmberFx === "function") burstEmberFx(ember, "spark", 8);
+  }, 280);
+}
+
+// A student who set up the site earlier but never finished the path tour gets it on their
+// next visit to Your path (not with a test seed, and not while setup is open).
+function requireFirstPathTour() {
+  if (document.body.dataset.page !== "learn" || !isFirstPathTour("path")) return;
+  if (new URLSearchParams(window.location.search).has("seed") || activeTour || document.querySelector("dialog[open]")) return;
+  if (!(loadState().profile || {}).onboarded) return;     // brand-new students get setup first, then this tour
+  if (typeof startPathTour === "function") startPathTour();
 }
 
 // Test hook: ?walkthrough=path&walkthroughStep=3 opens a tour once the page has drawn.
@@ -695,3 +890,4 @@ function startWalkthroughFromAddress() {
 
 if (document.readyState === "complete") startWalkthroughFromAddress();
 else window.addEventListener("load", startWalkthroughFromAddress);
+window.addEventListener("load", () => setTimeout(requireFirstPathTour, 600));

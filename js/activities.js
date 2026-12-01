@@ -10,7 +10,7 @@ let lab = null;   // the Training Lab on screen: its data, picks, trained sorter
 
 // Draws a module's activity. Modules without activity data show the step placeholder instead.
 function renderActivity(area, module, step) {
-  if (!module.activity.pool) {
+  if (!module.activity || !module.activity.pool) {
     renderStepPlaceholder(area, module, step);
     return;
   }
@@ -122,7 +122,7 @@ function togglePick(item, button) {
     lab.picked.push(item);
     button.setAttribute("aria-pressed", "true");
   } else {
-    lab.parts.counter.textContent = "You've picked " + lab.data.pickCount + ". Unpick one to swap it.";
+    lab.parts.counter.textContent = "You’ve picked " + lab.data.pickCount + ". Unpick one to swap it.";
     return;
   }
   updatePickCounter();
@@ -163,14 +163,15 @@ function showTestResults() {
     row.dataset.right = String(isRight);
     row.append(
       makeElement("p", "test-text", test.text),
-      makeElement("p", "test-verdict", (isRight ? "✓ Right: " : "✗ Wrong: ") + "the sorter said " + categoryLabel(guess) + "; it's really " + categoryLabel(test.category) + ".")
+      makeElement("p", "test-verdict", (isRight ? "Right: " : "Wrong: ") + "the sorter said " + categoryLabel(guess) + "; it’s really " + categoryLabel(test.category) + ".")
     );
+    if (typeof makeIcon === "function") row.lastChild.prepend(makeIcon(isRight ? "tick" : "cross", "verdict-icon"));
     list.append(row);
   });
 
   const summary = makeElement("p", "test-summary");
   if (right < lab.data.tests.length) {
-    summary.append(makeElement("strong", "", "It only knows what you showed it. "), makeElement("span", "", "The sorter got " + right + " of " + lab.data.tests.length + ". Look at which categories had few examples: that's where it went wrong."));
+    summary.append(makeElement("strong", "", "It only knows what you showed it. "), makeElement("span", "", "The sorter got " + right + " of " + lab.data.tests.length + ". Look at which categories had few examples: that’s where it went wrong."));
     setPhoenixState("guide");
   } else {
     summary.append(makeElement("strong", "", "All " + right + " right. "), makeElement("span", "", "Now pick a lopsided set, like mostly one category, and test again. Watch what breaks."));
@@ -206,7 +207,7 @@ function checkLabDone() {
     lab.parts.done.append(buildRewardPanel(before, {
       heading: "Training Lab: done",
       detail: summary,
-      emberSays: isNew ? "" : "You've finished this lab before, so your XP stays the same.",
+      emberSays: isNew ? "" : "You’ve finished this lab before, so your XP stays the same.",
       next: { label: nextLink.textContent, href: nextLink.getAttribute("href") }
     }));
   } else {

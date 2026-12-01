@@ -1,6 +1,6 @@
 // m1-foundations.js: Module 1, How AI Works. Three lessons on what AI is and
 // how a chatbot writes, how a model is trained, and what AI can and can't do,
-// plus the Training Lab activity, the module's 8 quiz questions and the new
+// plus the Training Lab activity, the module's 12 quiz questions and the new
 // sources they cite.
 // Loads after js/curriculum.js and js/sources.js (see the load order there).
 // DRAFT: rewrite in our own words
@@ -12,12 +12,12 @@ registerModule({
     competency: null,
     title: "How AI Works",
     tagline: "To use AI well, you need to know what it really does when it answers you.",
-    objective: "By the end of this module, you can explain how AI writes, learns and goes wrong.",
+    objective: "By the end of this unit, you can explain how AI writes, learns and goes wrong.",
     badge: { id: "ai-explorer", name: "AI Explorer" },
     lessons: [
       {
         id: "lesson-1",
-        title: "The world's best guesser",
+        title: "The world’s best guesser",
         topic: "AI, machine learning and generative AI",
         minutes: 12,
         competency: null,
@@ -31,13 +31,15 @@ registerModule({
         bet: {
           question: "Finish this: \"Peanut butter and ___.\"",
           choices: ["jelly", "pickles", "homework"],
-          result: "You didn't look anything up. You guessed from patterns you've seen, and a chatbot writes the same way."
+          // DRAFT: rewrite in our own words. "why" says what the guess is for, under the answers.
+          why: "Chatbots play this exact game. Your guess will show you how.",
+          result: "You didn’t look anything up. You guessed from patterns you’ve seen. A chatbot writes in a similar way, with tokens instead of words."
         },
         sections: [
           {
             heading: "Three circles, one inside the next",
             body: [
-              "Artificial intelligence, or AI, is the biggest circle. It's a broad field: computer systems that do tasks linked to human thinking. That includes seeing, understanding language and making recommendations. Some AI simply follows rules that people wrote by hand.",
+              "Artificial intelligence, or AI, is the biggest circle. It’s a broad field: computer systems that do tasks linked to human thinking. That includes seeing, understanding language and making recommendations. Some AI simply follows rules that people wrote by hand.",
               "Machine learning is one part of AI. Instead of following hand-written rules, it learns patterns from examples. A spam filter studies thousands of emails labeled \"spam\" or \"not spam.\" Then it can sort new emails on its own.",
               "Generative AI is one kind of machine learning. It uses learned patterns to create new content, like text, images or code. Large language models, or LLMs, are generative AI trained on huge amounts of text. Chatbots run on LLMs."
             ],
@@ -55,8 +57,8 @@ registerModule({
             check: {
               question: "A music app learns from millions of playlists, then suggests songs you might like. Which circle fits it best?",
               choices: [
-                { text: "Machine learning, but not generative AI", why: "It learns from examples, so it's machine learning. But it picks songs that already exist instead of creating new ones." },
-                { text: "Generative AI", why: "It doesn't create a new song. It chooses from songs that already exist, so it isn't generative." },
+                { text: "Machine learning, but not generative AI", why: "It learns from examples, so it’s machine learning. But it picks songs that already exist instead of creating new ones." },
+                { text: "Generative AI", why: "It doesn’t create a new song. It chooses from songs that already exist, so it isn’t generative." },
                 { text: "Not AI at all", why: "Learning patterns from examples is machine learning, and machine learning is part of AI." }
               ],
               answer: 0
@@ -65,8 +67,8 @@ registerModule({
           {
             heading: "Words become tokens",
             body: [
-              "An LLM doesn't read words the way you do. It breaks text into small pieces called tokens. A token can be a whole word, part of a word, or even a single character.",
-              "Tokens are the model's units of work. It reads your message as tokens and writes its answer one token at a time. Even its memory limit is measured in tokens, as lesson 1.3 explains."
+              "An LLM doesn’t read words the way you do. It breaks text into small pieces called tokens. A token can be a whole word, part of a word, or even a single character.",
+              "Tokens are the model’s units of work. It reads your message as tokens and writes its answer one token at a time. Even its memory limit is measured in tokens, as lesson 1.3 explains."
             ],
             callout: {
               kind: "example",
@@ -77,8 +79,10 @@ registerModule({
             heading: "One likely token at a time",
             body: [
               "In training, the model practiced one job: predicting what comes next. When you send a message, it reads all your tokens. It scores every possible next token by how likely it is. Then it picks one, adds it, and repeats.",
-              "That loop runs until the answer is finished. Nobody wrote the answer ahead of time. Each pick depends on everything before it. That's why \"pizza\" is unlikely after \"we packed up our\" but likely after \"the cafeteria smelled like.\"",
-              "A setting called temperature controls how bold the picks are. Low temperature sticks to the most likely tokens. High temperature lets less likely tokens win more often. That's one reason the same question can get different answers."
+              "That loop runs until the answer is finished. Nobody wrote the answer ahead of time. Each pick depends on everything before it. That’s why \"pizza\" is unlikely after \"we packed up our\" but likely after \"the cafeteria smelled like.\"",
+              "A setting called temperature controls how bold the picks are. Low temperature sticks to the most likely tokens. High temperature lets less likely tokens win more often. That’s one reason the same question can get different answers.",
+              // DRAFT: rewrite in our own words
+              "This explains how an answer gets written. It doesn’t tell you whether a particular answer is true, or how much the model understands. You still judge each answer by checking it."
             ],
             visual: {
               type: "cycle",
@@ -100,7 +104,7 @@ registerModule({
             check: {
               question: "You ask a chatbot for a poem title twice and get two different titles. What does that tell you?",
               choices: [
-                { text: "It searched different websites each time.", why: "Unless it's connected to search, it isn't looking anything up. The difference comes from how it picks tokens." },
+                { text: "It searched different websites each time.", why: "Unless it’s connected to search, it isn’t looking anything up. The difference comes from how it picks tokens." },
                 { text: "The first title was a mistake that it fixed.", why: "Neither title is a mistake. Both are likely-sounding picks, so either one could come out." },
                 { text: "Its picks include some randomness, so less likely words sometimes win.", why: "Each pick is based on odds, not a stored answer. A little randomness lets a new try take a new path." }
               ],
@@ -108,11 +112,12 @@ registerModule({
             }
           },
           {
-            heading: "Generating isn't looking up",
+            heading: "Generating isn’t looking up",
             body: [
-              "A search engine finds pages that already exist and shows you links. A chatbot on its own does something different. It writes new text from patterns it learned in training. It isn't opening a book or website to check.",
-              "Some chatbots can use tools, like web search or files you upload. Then they can pull in real information before writing. Even then, the writing itself is still prediction. So it helps to know whether your tool searched or just wrote.",
-              "This explains both the magic and the risk. Chatbots are great at explaining, drafting and rewording. They can also produce a fact, quote or source that sounds perfect but was never checked. Prediction makes text sound likely, not necessarily true."
+              "A search engine finds pages that already exist and shows you links. A chatbot on its own does something different. It writes new text from patterns it learned in training. It isn’t opening a book or website to check.",
+              // DRAFT: rewrite in our own words
+              "Some chatbots can use tools, like web search or files you upload. Then they can pull in real information before writing. Even then, the writing itself is still prediction, so open the source it points to and check it. It helps to know whether your tool searched or just wrote.",
+              "This explains both the magic and the risk. Chatbots are great at explaining, drafting and rewording. They can also produce a fact, quote, source or even a web link that sounds perfect but was never checked. A chatbot can write a link it never opened. Prediction makes text sound likely, not necessarily true."
             ],
             visual: {
               type: "columns",
@@ -125,11 +130,11 @@ registerModule({
               ]
             },
             check: {
-              question: "A chatbot with no search tool gives you a quote from a famous inventor. What's the best way to think about it?",
+              question: "A chatbot with no search tool gives you a quote from a famous inventor. What’s the best way to think about it?",
               choices: [
-                { text: "It's real, because chatbots copy quotes from a database.", why: "Chatbots don't pull quotes from a database. They generate text from patterns, so a quote can be invented." },
-                { text: "It's a likely-sounding sentence that might not be a real quote.", why: "Without search, the quote came from predicted text. It could be real, mixed up or invented, so check a real source." },
-                { text: "It's fake, because chatbots can't know anything real.", why: "Chatbots learned many real facts from their training text. The trouble is that you can't tell which parts are real without checking." }
+                { text: "It’s real, because chatbots copy quotes from a database.", why: "Chatbots don’t pull quotes from a database. They generate text from patterns, so a quote can be invented." },
+                { text: "It’s a likely-sounding sentence that might not be a real quote.", why: "Without search, the quote came from predicted text. It could be real, mixed up or invented, so check a real source." },
+                { text: "It’s fake, because chatbots can’t know anything real.", why: "Chatbots learned many real facts from their training text. The trouble is that you can’t tell which parts are real without checking." }
               ],
               answer: 1
             }
@@ -154,7 +159,7 @@ registerModule({
             {
               prompt: "The bell rang, so we packed up our bags and ___",
               options: [
-                { text: "left", odds: 45, why: "Leaving is what usually happens next, so it's the strongest pattern." },
+                { text: "left", odds: 45, why: "Leaving is what usually happens next, so it’s the strongest pattern." },
                 { text: "walked", odds: 30, why: "A close second. It fits the sentence and shows up often in stories like this." },
                 { text: "sang", odds: 2, why: "It fits the grammar, but it rarely follows packing up bags." }
               ],
@@ -192,7 +197,7 @@ registerModule({
           "AI is the big field. Machine learning learns from examples. Generative AI creates new content.",
           "Large language models read and write text as tokens, one token at a time.",
           "Temperature adds randomness, so the same question can get different answers.",
-          "A chatbot generates text from patterns. It only looks things up when it's connected to a tool like search."
+          "A chatbot generates text from patterns. It only looks things up when it’s connected to a tool like search."
         ],
         exercise: {
           title: "Catch the guesser at work",
@@ -201,7 +206,8 @@ registerModule({
           steps: [
             "Paste the prompt below into the AI tool and read its five endings.",
             "Start a new chat and paste the same prompt again. Compare the two lists. Which endings changed?",
-            "Ask the tool whether it looked anything up or predicted the endings. Does its answer match what you learned?",
+            // DRAFT: rewrite in our own words
+            "Ask the tool whether it looked anything up or predicted the endings. Does its answer match what you learned? Remember that a chatbot’s answer about itself can be wrong too.",
             "Write one sentence explaining why the two lists were different."
           ],
           prompt: "Finish this sentence in five different ways, from most predictable to most surprising: \"The bell rang, so we...\" Then explain in two sentences why some endings are more likely than others."
@@ -212,7 +218,7 @@ registerModule({
         ],
         sources: ["src-google-ai-vs-ml", "src-google-ml-intro", "src-aif-terms", "src-claude-glossary"],
         ember: {
-          start: "Let's play a guessing game. Pick the word you think comes next.",
+          start: "Let’s play a guessing game. Pick the word you think comes next.",
           aha: "You just wrote like a chatbot. One likely word at a time!"
         }
       },
@@ -226,11 +232,13 @@ registerModule({
           "Describe what a model learns during pre-training.",
           "Explain how fine-tuning and human feedback turn a word predictor into an assistant.",
           "Name the three ingredients that made modern LLMs possible.",
-          "Explain why your chat doesn't retrain the model."
+          "Explain why your chat doesn’t retrain the model."
         ],
         belief: "Someone programmed the answers into it.",
         bet: {
           question: "How does a chatbot \"know\" that Paris is the capital of France?",
+          // DRAFT: our words. "why" says what the guess is for.
+          why: "Your answer shows how you think a chatbot gets its facts. The lesson puts that to the test.",
           choices: ["Someone typed that fact into it", "It saw the pattern in lots of text it read", "It searches the web every single time"],
           result: "Nobody typed it in. It read \"Paris\" next to \"capital of France\" so often that Paris became the likely next word."
         },
@@ -239,13 +247,13 @@ registerModule({
             heading: "Step 1: reading (pre-training)",
             body: [
               "First, a model reads a huge amount of text, like books and web pages. It plays one game, billions of times. It sees part of a passage, guesses the next token, then checks the real one.",
-              "Every wrong guess nudges the model's parameters, the billions of numbers inside it. Over time, those numbers capture patterns: grammar, writing styles, and facts that appear often. Nobody types in a single answer. What it knows is spread across all those numbers.",
-              "The result is called a base model. It's amazing at continuing text, and that's all it does. Ask it a question, and it might just write more questions, like a quiz page would."
+              "Every wrong guess nudges the model’s parameters, the billions of numbers inside it. Over time, those numbers capture patterns: grammar, writing styles, and facts that appear often. Nobody types in a single answer. What it knows is spread across all those numbers.",
+              "The result is called a base model. It’s amazing at continuing text, and that’s all it does. Ask it a question, and it might just write more questions, like a quiz page would."
             ],
             visual: {
               type: "cycle",
               caption: "The pre-training game, repeated billions of times",
-              alt: "A loop of three steps. See part of a passage. Guess the next token. Check the real token and nudge the model's numbers. Then repeat.",
+              alt: "A loop of three steps. See part of a passage. Guess the next token. Check the real token and nudge the model’s numbers. Then repeat.",
               steps: [
                 { label: "See", note: "Part of a passage from the training text" },
                 { label: "Guess", note: "Predict the next token" },
@@ -256,7 +264,7 @@ registerModule({
               question: "A base model, with no coaching, reads: \"Write a poem about rain.\" What is it most likely to do?",
               choices: [
                 { text: "Write a poem, because it understands requests", why: "Following requests is a skill that coaching adds later. A base model just continues the pattern." },
-                { text: "Search online for a rain poem", why: "Pre-training doesn't give a model search. It only learned patterns from text." },
+                { text: "Search online for a rain poem", why: "Pre-training doesn’t give a model search. It only learned patterns from text." },
                 { text: "Continue the text, maybe with more writing prompts", why: "A base model continues text the way its training text usually went. A list of prompts is a very common pattern." }
               ],
               answer: 2
@@ -267,7 +275,7 @@ registerModule({
             body: [
               "Next comes fine-tuning: more training on carefully chosen examples. People write sample replies to all kinds of requests. The model trains on them and starts acting like an assistant, not a page of text.",
               "Then people rate its replies. They compare two or more answers and rank which is better. The model is trained to prefer answers like the top-ranked ones. This is called reinforcement learning from human feedback, or RLHF.",
-              "Coaching teaches the model to follow instructions, be helpful, and avoid harmful content. It doesn't teach the model to check facts. A coached model can still be confidently wrong."
+              "Coaching teaches the model to follow instructions, be helpful, and avoid harmful content. It doesn’t teach the model to check facts. A coached model can still be confidently wrong."
             ],
             visual: {
               type: "flow",
@@ -282,7 +290,7 @@ registerModule({
             },
             callout: {
               kind: "example",
-              text: "A 2022 study compared a coached model with a base model more than 100 times bigger. People preferred the coached model's replies. Size alone didn't make the base model helpful."
+              text: "A 2022 study compared a coached model with a base model more than 100 times bigger. People preferred the coached model’s replies. Size alone didn’t make the base model helpful."
             },
             check: {
               question: "A coached assistant answers your history question politely and clearly, but one date is wrong. How can both be true?",
@@ -297,9 +305,10 @@ registerModule({
           {
             heading: "Why now? Three ingredients",
             body: [
-              "Language models existed for years before today's chatbots. Then three ingredients came together. The first was a design called the transformer, introduced in 2017.",
-              "A transformer handles a whole stretch of text at once instead of word by word. It also pays attention to how words relate, even when they're far apart. That helps it track meaning across long passages.",
-              "The other two ingredients are data and computing power. As models grew and trained on more text with more computers, they improved in steady patterns. Some new abilities appeared only at larger sizes, without anyone programming them in."
+              "Language models existed for years before today’s chatbots. Then three ingredients came together. The first was a design called the transformer, introduced in 2017.",
+              // DRAFT: rewrite in our own words
+              "A transformer can take in a whole stretch of text at once instead of word by word. It still writes its answer one token at a time. It also pays attention to how words relate, even when they’re far apart. That helps it track meaning across long passages.",
+              "The other two ingredients are data and computing power. As models grew and trained on more text with more computers, they improved in steady patterns. Some abilities seemed to show up mainly in larger models. Researchers still debate how sudden that change really is."
             ],
             visual: {
               type: "grid",
@@ -314,20 +323,20 @@ registerModule({
             }
           },
           {
-            heading: "Your chat doesn't retrain it",
+            heading: "Your chat doesn’t retrain it",
             body: [
-              "Training is finished before you ever type. While you chat, the model's numbers stay fixed. Your messages go into its context window, the information it can consider right now. Think of it as working memory, not new learning.",
-              "So if you correct a mistake, the fix lives only in your chat. The model itself hasn't changed. In a new chat, or in a friend's chat, the old mistake can come right back.",
-              "Two catches. Some apps have memory features that save notes about you for later chats. That's stored notes, not retraining. Also, some companies may use saved chats to train future models, depending on your settings."
+              "Training is finished before you ever type. While you chat, the model’s numbers stay fixed. Your messages go into its context window, the information it can consider right now. Think of it as working memory, not new learning.",
+              "So if you correct a mistake, the fix lives only in your chat. The model itself hasn’t changed. In a new chat, or in a friend’s chat, the old mistake can come right back.",
+              "Two catches. Some apps have memory features that save notes about you for later chats. That’s stored notes, not retraining. Also, some companies may use saved chats to train future models, depending on your settings."
             ],
             visual: {
               type: "columns",
               caption: "Learning happens in training, not in your chat",
               pairing: "contrast",
-              alt: "Two columns. Training, before you chat: reads huge amounts of text, changes the model's numbers, and is finished before release. Your chat, right now: your words fill the context window, the model's numbers don't change, and corrections stay in that chat.",
+              alt: "Two columns. Training, before you chat: reads huge amounts of text, changes the model’s numbers, and is finished before release. Your chat, right now: your words fill the context window, the model’s numbers don’t change, and corrections stay in that chat.",
               columns: [
-                { label: "Training (before you chat)", points: ["Reads huge amounts of text", "Changes the model's numbers", "Finished before the model is released"] },
-                { label: "Your chat (right now)", points: ["Your words fill the context window", "The model's numbers don't change", "Corrections stay in that chat"] }
+                { label: "Training (before you chat)", points: ["Reads huge amounts of text", "Changes the model’s numbers", "Finished before the model is released"] },
+                { label: "Your chat (right now)", points: ["Your words fill the context window", "The model’s numbers don’t change", "Corrections stay in that chat"] }
               ]
             },
             callout: {
@@ -335,11 +344,11 @@ registerModule({
               text: "Never type private details into a chat because you think the model will \"forget.\" Chats can be saved, and some settings let them train future models."
             },
             check: {
-              question: "You correct a chatbot's wrong date in one chat. Next week, a friend asks the same question in their own chat. What will most likely happen?",
+              question: "You correct a chatbot’s wrong date in one chat. Next week, a friend asks the same question in their own chat. What will most likely happen?",
               choices: [
-                { text: "It gives the right date, because it learned from you.", why: "Chatting doesn't retrain the model on the spot. Your fix stayed in your own conversation." },
-                { text: "It might repeat the same wrong date.", why: "Your correction lived in your chat's context window. The model's training didn't change, so your friend's chat starts fresh." },
-                { text: "It refuses to answer, because the topic was flagged.", why: "Nothing got flagged. The model simply doesn't carry your correction into other people's chats." }
+                { text: "It gives the right date, because it learned from you.", why: "Chatting doesn’t retrain the model on the spot. Your fix stayed in your own conversation." },
+                { text: "It might repeat the same wrong date.", why: "Your correction lived in your chat’s context window. The model’s training didn’t change, so your friend’s chat starts fresh." },
+                { text: "It refuses to answer, because the topic was flagged.", why: "Nothing got flagged. The model simply doesn’t carry your correction into other people’s chats." }
               ],
               answer: 1
             }
@@ -359,7 +368,7 @@ registerModule({
                 { name: "Reply B", text: "The capital of France is Paris." }
               ],
               answer: 1,
-              why: "Reply A treated your question like the start of a quiz page and kept writing questions. That's what a model does after reading alone. Reply B answers you, a skill that came from coaching."
+              why: "Reply A treated your question like the start of a quiz page and kept writing questions. That’s what a model does after reading alone. Reply B answers you, a skill that came from coaching."
             },
             {
               context: "Someone types: \"Write a short thank-you note to my science teacher.\"",
@@ -382,30 +391,32 @@ registerModule({
               why: "Reply A continues the text like a cleaning website. Reply B answers clearly and warns about a real danger. Coaching taught the assistant to be helpful and to avoid harm."
             }
           ],
-          summary: "All the replies came from the same kind of word predictor. Reading lots of text taught it patterns. Coaching taught it to follow instructions, help and avoid harm. Nobody typed in the answers."
+          // DRAFT: rewrite in our own words
+          summary: "All the replies came from the same kind of word predictor. Reading lots of text taught it patterns. Coaching taught it to follow instructions, help and avoid harm. Nobody typed in the answers. In real life, one reply is only a clue. It can’t prove how a model was trained."
         },
         aha: "Reading made it a word predictor. Coaching made it an assistant.",
         takeaways: [
           "Pre-training: the model learns patterns by predicting the next token in huge amounts of text.",
           "Fine-tuning and human feedback coach it to follow instructions and be helpful.",
           "The transformer design, huge data and powerful computers made modern LLMs possible.",
-          "Your chat doesn't retrain the model. A correction stays in that conversation."
+          "Your chat doesn’t retrain the model. A correction stays in that conversation."
         ],
         exercise: {
           title: "Test what a chat can change",
           time: "10 min",
-          intro: "Find out what a chat can and can't teach a model. Use an AI tool your school allows, and never share personal information.",
+          intro: "Find out what a chat can and can’t teach a model. Use an AI tool your school allows, and never share personal information.",
           steps: [
             "In a new chat, invent a word and define it. For example: \"In this chat, flarnish means to study with a friend.\" Use it in a sentence and see if the AI follows along.",
             "Open a brand-new chat and ask what flarnish means. Write down what happens.",
-            "If it remembered, check whether your tool has a memory feature. That's saved notes, not retraining.",
-            "Paste the prompt below. Compare its explanation with this lesson, and note one thing it got right and one thing it left out."
+            "If it remembered, check whether your tool has a memory feature. That’s saved notes, not retraining.",
+            // DRAFT: rewrite in our own words
+            "Paste the prompt below. Compare its explanation with this lesson, and note one thing it got right and one thing it left out. A chatbot’s description of itself can be wrong or out of date."
           ],
           prompt: "Explain in three short steps how a chatbot like you went from reading text to answering questions. Use words a 9th grader knows. Then tell me whether our conversation changes your training."
         },
         reflection: [
           "How is learning from huge numbers of examples like the way you learned to talk?",
-          "People rated the model's answers during coaching. Why might it matter who those people were?"
+          "People rated the model’s answers during coaching. Why might it matter who those people were?"
         ],
         sources: ["src-aif-terms", "src-aif-course", "src-ouyang-2022", "src-anthropic-consumer-terms"],
         ember: {
@@ -415,8 +426,8 @@ registerModule({
       },
       {
         id: "lesson-3",
-        title: "Confident isn't correct",
-        topic: "What AI can and can't do",
+        title: "Confident isn’t correct",
+        topic: "What AI can and can’t do",
         minutes: 14,
         competency: null,
         objectives: [
@@ -425,9 +436,11 @@ registerModule({
           "Describe five limits: knowledge cutoff, context window, changing answers, reasoning slips and bias.",
           "Decide when an AI answer needs checking."
         ],
-        belief: "If it sounds sure, it's right.",
+        belief: "If it sounds sure, it’s right.",
         bet: {
           question: "Which of these three sentences sounds most trustworthy? (Our team made one of them up.)",
+          // DRAFT: our words. "why" says what the guess is for.
+          why: "Your pick shows what makes an answer feel trustworthy to you. The lesson tests that feeling.",
           choices: [
             "Octopuses have three hearts.",
             "Some students say music helps them focus.",
@@ -439,7 +452,7 @@ registerModule({
           {
             heading: "What AI is genuinely good at",
             body: [
-              "Let's be fair first. Generative AI handles a huge range of language tasks. It can explain a hard idea several ways, summarize a long reading, brainstorm, draft and reword. It can switch between those jobs in seconds.",
+              "Let’s be fair first. Generative AI handles a huge range of language tasks. It can explain a hard idea several ways, summarize a long reading, brainstorm, draft and reword. It can switch between those jobs in seconds.",
               "It also keeps a conversation going, so you can ask follow-up questions. Some tools connect to search, files or other apps. The best results come from mixing its speed with your judgment, creativity and values."
             ],
             visual: {
@@ -454,9 +467,9 @@ registerModule({
               ]
             },
             check: {
-              question: "Which request plays to AI's strengths with the least risk?",
+              question: "Which request plays to AI’s strengths with the least risk?",
               choices: [
-                { text: "Tell me last night's game score. (The tool has no search.)", why: "Without search, recent events are past its knowledge. It might guess a score with confidence." },
+                { text: "Tell me last night’s game score. (The tool has no search.)", why: "Without search, recent events are past its knowledge. It might guess a score with confidence." },
                 { text: "Give me five ways to explain photosynthesis to a younger student.", why: "Explaining ideas in new ways is a core strength. You can also judge the results yourself." },
                 { text: "Quote exactly what a scientist said in a famous speech.", why: "Exact quotes are risky. AI can produce a quote that sounds right but was never said." }
               ],
@@ -466,7 +479,7 @@ registerModule({
           {
             heading: "Why AI can be confidently wrong",
             body: [
-              "Remember how a chatbot writes: it predicts likely text. Likely and true usually overlap, but not always. When the model lacks good information, it can still produce smooth, sure-sounding sentences. It may not signal that it's unsure.",
+              "Remember how a chatbot writes: it predicts likely text. Likely and true usually overlap, but not always. When the model lacks good information, it can still produce smooth, sure-sounding sentences. It may not signal that it’s unsure.",
               "These confident mistakes are called hallucinations. A hallucination might be a wrong date, a made-up quote, or a study that never happened. It sounds exactly like a correct answer. So tone and detail tell you nothing about accuracy."
             ],
             callout: {
@@ -477,7 +490,7 @@ registerModule({
               question: "Two AI answers to the same question sound equally sure. One is right and one is a hallucination. How can you tell them apart?",
               choices: [
                 { text: "Pick the one with more specific numbers.", why: "Specific details can be invented too. Precision makes an answer feel trustworthy without making it true." },
-                { text: "Ask the AI which one is right.", why: "The AI may defend either one with the same confidence. Its own word isn't evidence." },
+                { text: "Ask the AI which one is right.", why: "The AI may defend either one with the same confidence. Its own word isn’t evidence." },
                 { text: "Check the claims against a source you can open.", why: "Both sound equally confident. Only outside evidence separates the true answer from the false one." }
               ],
               answer: 2
@@ -486,9 +499,10 @@ registerModule({
           {
             heading: "Limits of time and memory",
             body: [
-              "Knowledge cutoff: a model's built-in knowledge ends when its training data ends. Ask about anything newer and it may not know. Unless it can search, it might still answer with confidence.",
+              "Knowledge cutoff: a model’s built-in knowledge ends when its training data ends. Ask about anything newer and it may not know. Unless it can search, it might still answer with confidence.",
               "Context window: the model can only consider so much at once, counted in tokens. That includes your messages, its replies and any files you share. In a very long chat, it can lose track of early details.",
-              "Changing answers: each token is picked with some randomness, so one prompt can give several answers. That's great for brainstorming. For facts, an answer that changes when you ask again is a clue to check."
+              // DRAFT: rewrite in our own words
+              "Changing answers: each token is picked with some randomness, so one prompt can give several answers. That’s great for brainstorming. For facts, an answer that changes when you ask again is a clue to check. An answer that stays the same isn’t proof, either."
             ],
             visual: {
               type: "stack",
@@ -503,10 +517,10 @@ registerModule({
               ]
             },
             check: {
-              question: "You ask a chatbot with no search who won a contest held last week. It names a winner right away. What's the most likely problem?",
+              question: "You ask a chatbot with no search who won a contest held last week. It names a winner right away. What’s the most likely problem?",
               choices: [
                 { text: "The contest came after its knowledge cutoff, so it may be guessing.", why: "Without search, it only knows its training data. A confident answer about last week may be invented." },
-                { text: "Its context window is full.", why: "One short question won't fill the context window. The issue is timing: the contest is newer than its training." },
+                { text: "Its context window is full.", why: "One short question won’t fill the context window. The issue is timing: the contest is newer than its training." },
                 { text: "Nothing. Chatbots are always up to date on recent events.", why: "Recent events are where built-in knowledge is weakest. Check a news source." }
               ],
               answer: 0
@@ -515,8 +529,9 @@ registerModule({
           {
             heading: "Reasoning slips and bias",
             body: [
-              "Reasoning slips: AI can stumble on problems with many steps. It might skip a step, mix up a number, or assume something you never said. A neat final answer can hide broken steps behind it.",
-              "Bias: models learn from human-written text, and that text contains unfair patterns. So AI can favor some groups or viewpoints and leave others out. It isn't choosing to be unfair. It's repeating patterns from its training data."
+              // DRAFT: rewrite in our own words
+              "Reasoning slips: AI can stumble on problems with many steps. It might skip a step, mix up a number, or assume something you never said. A neat final answer can hide broken steps behind it. Showing its work doesn’t prove the work is right, so check each step yourself.",
+              "Bias: models learn from human-written text, and that text contains unfair patterns. So AI can favor some groups or viewpoints and leave others out. It isn’t choosing to be unfair. It’s repeating patterns from its training data."
             ],
             visual: {
               type: "flow",
@@ -531,7 +546,7 @@ registerModule({
             check: {
               question: "An AI tool writes ten short stories about scientists. Almost every scientist is a man. What best explains this?",
               choices: [
-                { text: "The tool believes only men can be scientists.", why: "AI doesn't hold beliefs. It repeats patterns it learned, including unfair ones." },
+                { text: "The tool believes only men can be scientists.", why: "AI doesn’t hold beliefs. It repeats patterns it learned, including unfair ones." },
                 { text: "Its training text had more stories about male scientists, and it repeated that pattern.", why: "Bias often reflects patterns in training data. Spotting it is part of checking AI work." },
                 { text: "The prompt must have asked for male scientists.", why: "The prompt only said \"scientists.\" The pattern came from the data the model learned from." }
               ],
@@ -564,7 +579,7 @@ registerModule({
             {
               heading: "Practice answer 3: Music and studying",
               sentences: [
-                { text: "Many students listen to music while they study.", flag: false, why: "A plain, everyday statement. It doesn't claim more than people commonly report." },
+                { text: "Many students listen to music while they study.", flag: false, why: "A plain, everyday statement. It doesn’t claim more than people commonly report." },
                 { text: "A 2019 study from a top Ivy League university found that classical music raises math scores by 37.4%.", flag: true, why: "Fake. We invented this study for this game. Made-up sources often look like this: a famous school, a year and a very precise number." },
                 { text: "Some say music helps them focus, and others say it distracts them.", flag: false, why: "Careful and fair. It reports what people say without claiming a result." }
               ]
@@ -578,7 +593,7 @@ registerModule({
           "AI can sound completely sure and still be wrong. These mistakes are called hallucinations.",
           "Knowledge cutoffs, context windows and randomness limit what it gets right.",
           "Multi-step reasoning can slip, and bias in training data can show up in answers.",
-          "Confidence isn't evidence. Check claims that matter in a source you can open."
+          "Confidence isn’t evidence. Check claims that matter in a source you can open."
         ],
         exercise: {
           title: "Run a confidence audit",
@@ -588,7 +603,7 @@ registerModule({
             "Paste the prompt below into the AI tool.",
             "Check each answer yourself. Use a trusted reference for question 1 and a news site for question 2. Work out question 3 on your own.",
             "Compare its confidence ratings with what you found. Did a high rating ever go with a wrong or unchecked answer?",
-            "Write one rule for yourself about when an AI answer needs checking. Remember: its own rating isn't proof either."
+            "Write one rule for yourself about when an AI answer needs checking. Remember: its own rating isn’t proof either."
           ],
           prompt: "Answer these three questions. After each answer, rate how sure you are from 1 to 5. 1) How many bones are in an adult human body? 2) What was the biggest news story yesterday? 3) A bus leaves at 7:45 a.m. The ride takes 1 hour and 35 minutes, then I walk for 12 minutes. When do I arrive?"
         },
@@ -599,7 +614,7 @@ registerModule({
         sources: ["src-aif-course", "src-aif-terms", "src-claude-glossary"],
         ember: {
           start: "Each answer hides one false sentence. Can you find them all?",
-          aha: "The fake sounded the most sure. Sounding sure isn't proof."
+          aha: "The fake sounded the most sure. Sounding sure isn’t proof."
         }
       }
     ],
@@ -620,7 +635,7 @@ registerModule({
         { id: "t3", text: "Cross-country practice starts at the track. Coach will time every runner.", category: "sports" },
         { id: "t4", text: "Volleyball tryouts are Thursday in the gym. New players should bring sneakers.", category: "sports" },
         { id: "t5", text: "Tennis season starts next week. Join the team at practice on the courts.", category: "sports" },
-        { id: "t6", text: "Cheer on our baseball team at Friday's home game on the field.", category: "sports" },
+        { id: "t6", text: "Cheer on our baseball team at Friday’s home game on the field.", category: "sports" },
         { id: "t7", text: "Drama club auditions for the spring play are on the auditorium stage.", category: "arts" },
         { id: "t8", text: "Art club will paint a hallway mural. Bring a brush and an old shirt.", category: "arts" },
         { id: "t9", text: "Choir rehearsal is in the music room. Bring sheet music for the spring concert.", category: "arts" },
@@ -655,24 +670,26 @@ registerModule({
       summary: "The sorter only knew the words in the examples you picked. Lopsided examples led to lopsided guesses. Real AI is far more complex, but it also learns from its training data, gaps and all."
     }
   },
+  // DRAFT: rewrite in our own words. All 12 questions were drafted by Claude Code (AI)
+  // on 2026-11-30 and stay review: "draft" until two teammates review each one.
   questions: [
     {
       id: "Q-FND-01",
       module: "foundations",
       lesson: "lesson-1",
-      objective: "Explain how a chatbot writes its answers",
+      objective: "Tell machine learning, generative AI and large language models apart",
       competency: null,
       difficulty: "medium",
-      type: "scenario",
-      text: "A classmate says, \"Chatbots are just fast search engines.\" Which reply is most accurate?",
+      type: "concept",
+      text: "In the nested circles of AI, what separates generative AI from the rest of machine learning?",
       choices: [
-        { id: "a", text: "True. A chatbot looks up each answer in a giant database.", explanation: "Not quite. On its own, a chatbot isn't looking anything up. It writes from patterns it learned in training." },
-        { id: "b", text: "Not really. On its own, a chatbot writes new text by predicting likely next tokens.", explanation: "Correct. Language models are pretrained to predict what comes next. A chatbot builds its reply that way, one token at a time." },
-        { id: "c", text: "True. It copies a whole answer from the best website.", explanation: "Not quite. A chatbot generates new text instead of copying a page. It only uses web pages if it has a search tool." },
-        { id: "d", text: "Not really. A person types each reply in real time.", explanation: "Not quite. No person writes the replies. The model generates them." }
+        { id: "a", text: "It learns patterns from examples instead of following rules people wrote by hand.", explanation: "Not quite. That describes all of machine learning, the circle around generative AI. A spam filter learns from examples too, yet it only sorts emails and creates nothing new." },
+        { id: "b", text: "It is trained on huge amounts of text and reads and writes in tokens.", explanation: "Not quite. That describes large language models, the smallest circle. Generative AI is wider: an image generator is generative too, but it isn’t a language model." },
+        { id: "c", text: "It uses the patterns it learned to create new content, like text, images or code.", explanation: "Correct. Every machine learning system learns from examples. Generative AI is the kind that uses those patterns to make something new, instead of sorting or recommending things that already exist." },
+        { id: "d", text: "It does tasks linked to human thinking, like seeing or understanding language.", explanation: "Not quite. That’s the broad definition of AI, the outermost circle. A song recommender counts as AI too, and it creates nothing new." }
       ],
-      answer: "b",
-      source: { id: "src-claude-glossary", section: "Pretraining" },
+      answer: "c",
+      source: { id: "src-google-ml-intro", section: "Types of ML systems: Generative AI" },
       origin: "original-source-aligned",
       license: null,
       review: "draft"
@@ -681,19 +698,19 @@ registerModule({
       id: "Q-FND-02",
       module: "foundations",
       lesson: "lesson-1",
-      objective: "Tell machine learning and generative AI apart",
+      objective: "Explain what tokens are",
       competency: null,
-      difficulty: "medium",
-      type: "scenario",
-      text: "A spam filter learns from thousands of labeled emails and sorts new ones. A chatbot writes new paragraphs. Which statement is accurate?",
+      difficulty: "easy",
+      type: "concept",
+      text: "A chatbot playground reports that your last message \"used 46 tokens.\" What was it counting?",
       choices: [
-        { id: "a", text: "Only the chatbot uses machine learning.", explanation: "Not quite. The spam filter learned from examples too, and that is machine learning." },
-        { id: "b", text: "The spam filter is generative AI, because it learned from data.", explanation: "Not quite. Learning from data makes it machine learning. It sorts emails instead of creating content, so it isn't generative AI." },
-        { id: "c", text: "Both use machine learning, but only the chatbot is generative AI.", explanation: "Correct. Both learned from data. Sorting emails into categories is classification, while creating new text is generative AI." },
-        { id: "d", text: "Neither one uses machine learning.", explanation: "Not quite. Both systems learned patterns from data instead of following only hand-written rules." }
+        { id: "a", text: "The small pieces of text, like words or parts of words, that it read", explanation: "Correct. A token can be a whole word, part of a word or even a single character. The model reads your message and writes its reply as tokens, so apps count them." },
+        { id: "b", text: "The numbers inside the model that changed while it read your message", explanation: "Not quite. Those numbers are parameters, and they stay fixed while you chat. Training set them before you ever typed, so this mixes up the model’s numbers with the text it reads." },
+        { id: "c", text: "The earlier messages the model can still look back on in this chat", explanation: "Not quite. That’s the context window. It is measured in tokens, but it’s the limit that tokens fill, not the tokens themselves." },
+        { id: "d", text: "How bold the model was allowed to be when choosing each word", explanation: "Not quite. That’s temperature, a setting for how often less likely tokens win. It doesn’t count anything in your message." }
       ],
-      answer: "c",
-      source: { id: "src-google-ml-intro", section: "Types of ML systems: Supervised learning (classification); Generative AI" },
+      answer: "a",
+      source: { id: "src-claude-glossary", section: "Tokens" },
       origin: "original-source-aligned",
       license: null,
       review: "draft"
@@ -702,19 +719,19 @@ registerModule({
       id: "Q-FND-03",
       module: "foundations",
       lesson: "lesson-1",
-      objective: "Explain why the same prompt can give different answers",
+      objective: "Explain what temperature does and doesn’t change",
       competency: null,
-      difficulty: "medium",
+      difficulty: "hard",
       type: "scenario",
-      text: "You want a chatbot's replies to be predictable and focused, with fewer surprising word choices. Which setting should be lower?",
+      text: "Jonah is making AP Biology flashcards in a chatbot playground with a temperature slider. His teacher allows AI-made flashcards only if every card is checked against the textbook. Jonah sets the temperature to 0 and says, \"Now it can’t make anything up, so I’ll skip the checking.\" What is the flaw in his reasoning?",
       choices: [
-        { id: "a", text: "Temperature", explanation: "Correct. Turning temperature down makes the model stick to its likeliest words. Turning it up adds variety." },
-        { id: "b", text: "Context window", explanation: "Not quite. The context window is how much the model can consider at once. It doesn't control how bold the word choices are." },
-        { id: "c", text: "Knowledge cutoff date", explanation: "Not quite. The cutoff is when the model's built-in knowledge ends. It isn't a setting for focused answers." },
-        { id: "d", text: "Parameters", explanation: "Not quite. Parameters are the numbers the model learned in training. They aren't a dial for focus." }
+        { id: "a", text: "Temperature sets how much text the model can consider, not what it writes.", explanation: "Not quite. That describes the context window. Temperature does change the writing: it controls how often less likely tokens get picked." },
+        { id: "b", text: "A low temperature turns on web search, which can still find bad pages.", explanation: "Not quite. Temperature has nothing to do with searching. It only changes how the model picks among the tokens it predicts, so the text is still generated, not looked up." },
+        { id: "c", text: "Temperature was fixed during training, so the slider can’t change replies.", explanation: "Not quite. That describes parameters, the numbers set in training. Temperature is a setting used while the model writes, so moving the slider does change the replies." },
+        { id: "d", text: "Low temperature favors the most likely tokens, and likely text can still be false.", explanation: "Correct. A low temperature makes replies more predictable, not more accurate. If the model’s likeliest answer is wrong, it can repeat that wrong answer steadily, so the teacher’s check still matters." }
       ],
-      answer: "a",
-      source: { id: "src-aif-terms", section: "AI Technical Concepts: Temperature" },
+      answer: "d",
+      source: { id: "src-claude-glossary", section: "Temperature" },
       origin: "original-source-aligned",
       license: null,
       review: "draft"
@@ -722,80 +739,25 @@ registerModule({
     {
       id: "Q-FND-04",
       module: "foundations",
-      lesson: "lesson-2",
-      objective: "Tell a pre-trained-only reply from a fine-tuned one",
-      competency: null,
-      difficulty: "hard",
-      type: "scenario",
-      text: "You type, \"What is the capital of France?\" Reply A lists more quiz questions about capitals. Reply B says Paris. Which reply most likely came from a model that was only pre-trained?",
-      choices: [
-        { id: "a", text: "Reply B, because it gives a short answer", explanation: "Not quite. Answering the question is the skill that fine-tuning adds." },
-        { id: "b", text: "Both, because every model answers the same way", explanation: "Not quite. A pre-trained-only model and a fine-tuned one behave very differently." },
-        { id: "c", text: "Neither, because pre-trained models can't write text", explanation: "Not quite. Pre-trained models write fluent text. They just don't follow instructions yet." },
-        { id: "d", text: "Reply A, because it continues the text instead of answering", explanation: "Correct. A model that has only been pre-trained continues the pattern. Following instructions comes from fine-tuning." }
-      ],
-      answer: "d",
-      source: { id: "src-aif-terms", section: "AI Technical Concepts: Pre-training; Fine-tuning" },
-      origin: "original-source-aligned",
-      license: null,
-      review: "draft"
-    },
-    {
-      id: "Q-FND-05",
-      module: "foundations",
-      lesson: "lesson-2",
-      objective: "Explain why chatting doesn't retrain the model",
+      lesson: "lesson-1",
+      objective: "Tell the difference between generating an answer and looking one up",
       competency: null,
       difficulty: "medium",
-      type: "scenario",
-      text: "You correct a chatbot's wrong date during your chat. A week later, a friend asks the same question in a new chat. What is most likely?",
+      type: "exhibit",
+      text: "This chatbot has no search or browsing tool turned on. Which description of its reply is most accurate?",
+      exhibit: {
+        kind: "chat",
+        label: "Practice example written by our team, not a live AI.",
+        lines: [
+          { speaker: "You", text: "Find me a real article about whether bees can recognize human faces, and include the link." },
+          { speaker: "AI", text: "Sure! Read \"Bees Never Forget a Face\" from Pollinator Science Weekly (2021) at www.pollinatorscienceweekly.org/bees-faces. It explains how researchers trained bees to match photos of faces with sugar rewards." }
+        ]
+      },
       choices: [
-        { id: "a", text: "It gives your friend the right date, because it learned from you.", explanation: "Not quite. Chatting doesn't retrain the model. Your correction stayed in your own conversation." },
-        { id: "b", text: "It might repeat the wrong date, because your fix only lived in your chat's context window.", explanation: "Correct. The context window is working memory for one conversation. It's separate from the training that shaped the model." },
-        { id: "c", text: "It refuses to answer, because the question was flagged.", explanation: "Not quite. Nothing was flagged. The model simply doesn't carry your chat into other chats." },
-        { id: "d", text: "It deletes the topic from its training data.", explanation: "Not quite. A chat can't edit the model's training data or the numbers it learned." }
-      ],
-      answer: "b",
-      source: { id: "src-claude-glossary", section: "Context window" },
-      origin: "original-source-aligned",
-      license: null,
-      review: "draft"
-    },
-    {
-      id: "Q-FND-06",
-      module: "foundations",
-      lesson: "lesson-3",
-      objective: "Explain the knowledge cutoff",
-      competency: null,
-      difficulty: "easy",
-      type: "scenario",
-      text: "A chatbot with no web search tells you the score of last night's game. Why should you double-check it?",
-      choices: [
-        { id: "a", text: "Chatbots are not allowed to talk about sports", explanation: "Not quite. Sports aren't off-limits. The problem is timing." },
-        { id: "b", text: "Scores are too short for it to remember", explanation: "Not quite. Length isn't the issue. The game happened after its training." },
-        { id: "c", text: "Its built-in knowledge stops at a cutoff date, so it may be guessing", explanation: "Correct. Without search, it knows nothing about events after its training, but it may still answer confidently." },
-        { id: "d", text: "It always refuses questions about the news", explanation: "Not quite. It might answer anyway, which is exactly why you check." }
-      ],
-      answer: "c",
-      source: { id: "src-aif-terms", section: "AI Technical Concepts: Knowledge cutoff date" },
-      origin: "original-source-aligned",
-      license: null,
-      review: "draft"
-    },
-    {
-      id: "Q-FND-07",
-      module: "foundations",
-      lesson: "lesson-3",
-      objective: "Decide what to do with an AI claim you can't confirm",
-      competency: null,
-      difficulty: "medium",
-      type: "evidence",
-      text: "An AI answer includes a quote from a famous scientist. You search and can't find the quote anywhere else. What is the best conclusion?",
-      choices: [
-        { id: "a", text: "The quote is real, because the scientist is famous", explanation: "Not quite. A famous name proves nothing. AI can attach real names to made-up quotes." },
-        { id: "b", text: "It might be a hallucination, so leave it out until a real source confirms it", explanation: "Correct. AI can state false things confidently. If no real source has the quote, don't use it." },
-        { id: "c", text: "The quote is real, because the AI sounded sure", explanation: "Not quite. AI sounds just as sure when it's wrong." },
-        { id: "d", text: "Use it, but change a few of the words", explanation: "Not quite. Changing the words doesn't make an unconfirmed quote true." }
+        { id: "a", text: "It copied the title and link from a page it opened while it was writing.", explanation: "Not quite. Without a search or browsing tool, it can’t open pages. Treating a chatbot like a search engine is the misconception here." },
+        { id: "b", text: "It predicted a likely-looking title and link that may lead to no real page.", explanation: "Correct. On its own, a chatbot writes text that fits learned patterns, and a link is just more text. It can write a link it never opened, so open the link and check the page before you trust it." },
+        { id: "c", text: "It recalled the link from its training data, so it worked as of its cutoff.", explanation: "Not quite. Training leaves patterns in the model’s numbers, not a saved list of links. A knowledge cutoff tells you when its knowledge ends, not that what it writes is real." },
+        { id: "d", text: "It hallucinated, so the bee research it describes must also be false.", explanation: "Not quite. A made-up citation doesn’t make every claim false. The research idea could be real even if the title and link are invented, and only a real source can tell you which." }
       ],
       answer: "b",
       source: { id: "src-aif-terms", section: "AI Technical Concepts: Hallucination" },
@@ -804,21 +766,184 @@ registerModule({
       review: "draft"
     },
     {
+      id: "Q-FND-05",
+      module: "foundations",
+      lesson: "lesson-2",
+      objective: "Tell a pre-trained-only reply from a coached one",
+      competency: null,
+      difficulty: "easy",
+      type: "exhibit",
+      text: "This practice reply reads like the next post in an online forum instead of an answer. Which training step does the model behind it most likely still lack?",
+      exhibit: {
+        kind: "chat",
+        label: "Practice example written by our team, not a live AI.",
+        lines: [
+          { speaker: "You", text: "My history essay on the Great Depression is due tomorrow and I haven’t started. Any tips?" },
+          { speaker: "AI", text: "Same here lol. Mine is on the New Deal and it’s due Friday. Did anyone find good sources?? Posted 2 hours ago, 3 replies" }
+        ]
+      },
+      choices: [
+        { id: "a", text: "Pre-training on huge amounts of text, so it can predict the next token", explanation: "Not quite. Fluent, pattern-following text like this is exactly what pre-training produces. Here the model copied the shape of a forum thread like the ones it read." },
+        { id: "b", text: "Fine-tuning on example replies and human feedback, so it follows requests", explanation: "Correct. A model that has only been pre-trained continues text the way its training pages usually went, here like a forum thread. Coaching is what teaches it to treat your message as a request to answer." },
+        { id: "c", text: "A larger context window, so it can keep the whole request in mind", explanation: "Not quite. Your message is two short sentences, which fit easily. The problem is how the model behaves, not how much it can read." },
+        { id: "d", text: "A lower temperature, so it sticks to the most likely next tokens", explanation: "Not quite. For an uncoached model, another forum post is the likely continuation, so a lower temperature would probably give more of the same. Temperature can’t teach it to answer." }
+      ],
+      answer: "b",
+      source: { id: "src-claude-glossary", section: "Pretraining" },
+      origin: "original-source-aligned",
+      license: null,
+      review: "draft"
+    },
+    {
+      id: "Q-FND-06",
+      module: "foundations",
+      lesson: "lesson-2",
+      objective: "Explain how human feedback coaches a model",
+      competency: null,
+      difficulty: "medium",
+      type: "concept",
+      text: "During coaching, a model first trains on sample replies that people wrote. What does the next step, reinforcement learning from human feedback (RLHF), add?",
+      choices: [
+        { id: "a", text: "More sample answers that people wrote for the model to imitate closely", explanation: "Not quite. That’s the step before RLHF: training on replies people wrote. RLHF works from people’s judgments of the model’s own replies instead." },
+        { id: "b", text: "A fact-checking pass in which people correct every false claim it makes", explanation: "Not quite. Raters judge which reply is better overall, but coaching doesn’t give the model a way to check facts. Coached models still make confident mistakes." },
+        { id: "c", text: "Live updates in which every user’s thumbs-up changes the model right away", explanation: "Not quite. Training is finished before you chat, so a rating you give doesn’t change the model on the spot. That’s the \"my chat retrains it\" misconception." },
+        { id: "d", text: "Rankings of its own replies, so it learns to prefer the kind people rate higher", explanation: "Correct. People compare two or more of the model’s replies and rank them. The model is then trained to prefer replies like the top-ranked ones, which helps it follow instructions and be helpful." }
+      ],
+      answer: "d",
+      source: { id: "src-ouyang-2022", section: "Abstract" },
+      origin: "original-source-aligned",
+      license: null,
+      review: "draft"
+    },
+    {
+      id: "Q-FND-07",
+      module: "foundations",
+      lesson: "lesson-2",
+      objective: "Name the three ingredients that made modern LLMs possible",
+      competency: null,
+      difficulty: "hard",
+      type: "concept",
+      text: "The transformer, a design introduced in 2017, was one of the three ingredients behind modern LLMs. Which best describes what the transformer itself contributed?",
+      choices: [
+        { id: "a", text: "A way to take in a stretch of text at once and track how distant words relate", explanation: "Correct. A transformer reads a whole passage together and pays attention to how words connect, even far apart. That helps it follow meaning across long text." },
+        { id: "b", text: "A way to write a whole answer at once instead of one token at a time", explanation: "Not quite. A transformer can take in text all at once, but it still writes its answer one token at a time. Mixing up how it reads with how it writes is the trap here." },
+        { id: "c", text: "The huge amount of digital text that a model learns all its patterns from", explanation: "Not quite. That’s the data ingredient. The transformer is a design for the model itself, not the text it trains on." },
+        { id: "d", text: "The powerful computers that made it possible to train very large models", explanation: "Not quite. That’s the compute ingredient. It mattered alongside the transformer and data, but it’s a separate ingredient." }
+      ],
+      answer: "a",
+      source: { id: "src-aif-terms", section: "AI Technical Concepts: Transformer architecture; Scaling laws" },
+      origin: "original-source-aligned",
+      license: null,
+      review: "draft"
+    },
+    {
       id: "Q-FND-08",
+      module: "foundations",
+      lesson: "lesson-2",
+      objective: "Explain why chatting doesn’t retrain the model",
+      competency: null,
+      difficulty: "medium",
+      type: "scenario",
+      text: "Leo’s Spanish teacher allows a chatbot for writing practice. Leo wants help writing a Spanish invitation to a friend’s surprise party and starts pasting in the friend’s home address and phone number, reasoning, \"Chatting doesn’t retrain the model, so it will forget all this.\" Which response is most accurate?",
+      choices: [
+        { id: "a", text: "He’s wrong: the model updates its numbers as he types and will learn the address.", explanation: "Not quite. Chatting doesn’t change the model’s numbers on the spot. The privacy risk is real, but it doesn’t come from instant learning." },
+        { id: "b", text: "He’s right: the chat sits in a context window that is erased for good later.", explanation: "Not quite. The context window is what the model can consider right now, but the app can still save the chat itself. The model not learning isn’t the same as the chat being deleted." },
+        { id: "c", text: "He’s half right: the model won’t change now, but saved chats may train later models.", explanation: "Correct. The model’s numbers stay fixed while he chats, but apps can save conversations, and depending on settings some companies use saved chats to train future models. The details don’t belong in the chat." },
+        { id: "d", text: "He’s half right: the app’s memory feature is how chats become training data.", explanation: "Not quite. A memory feature saves notes about you for later chats. That’s stored notes, not training. Whether saved chats help train future models is a separate question, set by the company’s policy and your settings." }
+      ],
+      answer: "c",
+      source: { id: "src-anthropic-consumer-terms", section: "What’s changing?" },
+      origin: "original-source-aligned",
+      license: null,
+      review: "draft"
+    },
+    {
+      id: "Q-FND-09",
+      module: "foundations",
+      lesson: "lesson-3",
+      objective: "Explain the context window limit",
+      competency: null,
+      difficulty: "medium",
+      type: "scenario",
+      text: "Sam’s history teacher lets students use a chatbot to quiz themselves on their own notes. In his first message, Sam writes, \"Always give the page number from my notes with each answer.\" Two hours and dozens of pasted pages later, the answers stop including page numbers. What is the most likely cause?",
+      choices: [
+        { id: "a", text: "His notes are newer than its knowledge cutoff, so it can’t read them.", explanation: "Not quite. The cutoff limits the model’s built-in knowledge. Text you paste into the chat is right there for it to use, however new it is." },
+        { id: "b", text: "The long chat retrained the model, and his newer notes replaced the rule.", explanation: "Not quite. Chatting doesn’t retrain the model. Everything here happens inside one conversation’s context window." },
+        { id: "c", text: "Its temperature crept up during the chat, so its replies got more random.", explanation: "Not quite. Temperature is a setting, and it doesn’t rise as a chat gets longer. Randomness also wouldn’t explain one specific rule disappearing." },
+        { id: "d", text: "The chat grew so long that his first instruction may have slipped out of view.", explanation: "Correct. The context window holds a limited number of tokens, counting every message, pasted page and reply. In a very long chat, the model can lose track of early details, so restate the rules that matter." }
+      ],
+      answer: "d",
+      source: { id: "src-claude-glossary", section: "Context window" },
+      origin: "original-source-aligned",
+      license: null,
+      review: "draft"
+    },
+    {
+      id: "Q-FND-10",
+      module: "foundations",
+      lesson: "lesson-3",
+      objective: "Spot a reasoning slip in a multi-step answer",
+      competency: null,
+      difficulty: "hard",
+      type: "exhibit",
+      text: "What is the biggest problem with this practice reply?",
+      exhibit: {
+        kind: "chat",
+        label: "Practice example written by our team, not a live AI.",
+        lines: [
+          { speaker: "You", text: "Our robotics club has $300. Each robot kit costs $45, and shipping is $25 per order. How many kits can we buy?" },
+          { speaker: "AI", text: "Each kit costs $45 + $25 shipping = $70. $300 divided by $70 is about 4.3, so you can buy 4 kits and will have $20 left over." }
+        ]
+      },
+      choices: [
+        { id: "a", text: "It added shipping to every kit, though you said shipping is per order.", explanation: "Correct. Each calculation checks out, but the first step assumes something you never said. Paying shipping once leaves $275 for kits, enough for 6. A neat answer can rest on a broken step." },
+        { id: "b", text: "Its division is wrong, since $300 divided by $70 isn’t about 4.3.", explanation: "Not quite. That division is right, which is exactly what makes this slip easy to miss. The problem is an assumption made before any math." },
+        { id: "c", text: "Kit prices may have changed since its knowledge cutoff, so it’s outdated.", explanation: "Not quite. You gave it the prices, so its built-in knowledge doesn’t matter here. The cutoff limits what it knows, not how it uses numbers you provide." },
+        { id: "d", text: "Nothing, because it showed each step and every calculation checks out.", explanation: "Not quite. Showing work doesn’t prove the work is right. Checking each step means checking its assumptions too, not just its arithmetic." }
+      ],
+      answer: "a",
+      source: { id: "src-aif-course", section: "Capabilities and limitations" },
+      origin: "original-source-aligned",
+      license: null,
+      review: "draft"
+    },
+    {
+      id: "Q-FND-11",
+      module: "foundations",
+      lesson: "lesson-3",
+      objective: "Explain why a confident or repeated answer still needs checking",
+      competency: null,
+      difficulty: "medium",
+      type: "scenario",
+      text: "Wei writes news briefs for her journalism class, and her teacher allows AI drafts only if every fact is confirmed in a real source. She asks a chatbot with no search tool what a new state law on phones in schools, passed last month, requires. It gives the same summary in three new chats, so she decides it must be right. What is the flaw in her reasoning?",
+      choices: [
+        { id: "a", text: "There is none, since a hallucination would come out different every time.", explanation: "Not quite. A wrong answer can be the model’s most likely guess, and then it can repeat it. Hallucinations aren’t always random, so matching answers aren’t proof." },
+        { id: "b", text: "Asking in three new chats retrained the model to settle on one answer.", explanation: "Not quite. New chats don’t retrain anything. Each one starts fresh from the same trained model." },
+        { id: "c", text: "The law came after its knowledge cutoff, and a repeated guess is still a guess.", explanation: "Correct. Without search, its built-in knowledge stops at its cutoff, yet it may still answer confidently. Getting the same answer again isn’t proof; a source she can open is." },
+        { id: "d", text: "Its context window filled up, so it kept repeating its very first answer.", explanation: "Not quite. Each new chat starts with an empty context window, so nothing carried over. The real issue is timing: the law is newer than its training." }
+      ],
+      answer: "c",
+      source: { id: "src-aif-terms", section: "AI Technical Concepts: Knowledge cutoff date" },
+      origin: "original-source-aligned",
+      license: null,
+      review: "draft"
+    },
+    {
+      id: "Q-FND-12",
       module: "foundations",
       lesson: "lesson-3",
       objective: "Explain where AI bias comes from",
       competency: null,
-      difficulty: "medium",
+      difficulty: "easy",
       type: "scenario",
-      text: "An image tool is asked for pictures of \"a doctor\" and shows mostly men. What is the best explanation?",
+      text: "For a world history project, Malik’s teacher allows AI for brainstorming as long as every name is verified in the library database. He asks a chatbot for twenty important inventors, and eighteen of them are from Europe or North America. What best explains this pattern?",
       choices: [
-        { id: "a", text: "The tool has its own opinion about doctors", explanation: "Not quite. AI doesn't hold opinions. It repeats patterns." },
-        { id: "b", text: "This can't happen, because computers are always fair", explanation: "Not quite. AI can be unfair when the data it learned from is unfair." },
-        { id: "c", text: "The prompt asked for men", explanation: "Not quite. The prompt only said \"a doctor.\" The pattern came from training data." },
-        { id: "d", text: "It repeats patterns from its training data, including unfair ones", explanation: "Correct. Bias in AI often reflects patterns in the data it learned from." }
+        { id: "a", text: "The model has decided that inventors from other regions matter less.", explanation: "Not quite. AI doesn’t hold opinions or make judgments like that. It repeats patterns, which is why a skew like this can go unnoticed." },
+        { id: "b", text: "Its training text features some regions’ inventors far more, and it repeated that.", explanation: "Correct. Models learn from human-written text, and that text can over-represent some groups. Noticing the skew and asking for a wider range is part of checking AI work." },
+        { id: "c", text: "Inventors from other regions came after its knowledge cutoff, so it can’t know them.", explanation: "Not quite. Plenty of inventors from every region lived long before any model’s cutoff. The skew comes from what the training text emphasizes, not from timing." },
+        { id: "d", text: "A list of twenty is too long for its context window, so some names were cut.", explanation: "Not quite. Twenty names fit easily in a context window. The imbalance comes from patterns in the training data, not from a size limit." }
       ],
-      answer: "d",
+      answer: "b",
       source: { id: "src-aif-terms", section: "AI Technical Concepts: Bias" },
       origin: "original-source-aligned",
       license: null,

@@ -1,0 +1,100 @@
+/* help.css: the Help page (help.html). Owner: Member C.
+   A calm reference page on the paper: an "On this page" list pinned on the left on wide
+   screens, and the answers on the right as plain sections with a hairline between them
+   (no boxes). Lists get small accent dots instead of browser bullets; the XP list reads as
+   a rate table (what you did, then the XP in a pill); Ember's five stages are a short track.
+   On narrower screens the contents list is dropped. Tokens come from css/styles.css. */
+
+.help { gap: 0; padding-top: var(--space-4); }
+.help p { margin: 0; }
+.help li { max-width: none; }
+
+/* The contents list on the left and the answers on the right */
+.help-layout { display: grid; grid-template-columns: minmax(0, 14rem) minmax(0, 1fr); gap: var(--space-5); align-items: start; }
+.help-toc { position: sticky; top: calc(var(--header-height, 0px) + var(--space-4)); }
+.help .help-toc-title { margin: 0 0 var(--space-1) 14px; color: var(--ink); font-size: var(--text-small); font-weight: 600; }
+.help-toc ol { display: grid; margin: 0; padding: 0; list-style: none; border-left: 2px solid var(--hairline); }
+.help-toc a {
+  display: block;
+  margin-left: -2px;
+  padding: 0.375rem var(--space-1) 0.375rem 12px;
+  border-left: 2px solid transparent;
+  color: var(--ink-muted);
+  font-size: var(--text-small);
+  font-weight: 500;
+  line-height: 1.35;
+  text-decoration: none;
+  transition: color var(--duration-quick) var(--ease-out), border-color var(--duration-quick) var(--ease-out);
+}
+.help-toc a:hover { color: var(--ink); border-left-color: var(--control-line); text-decoration: none; }
+.help-toc a:focus-visible { outline: 3px solid var(--action); outline-offset: 1px; border-radius: 4px; }
+
+.help-sections { display: grid; min-width: 0; }
+/* Each answer is a plain section; a hairline separates one from the next */
+.help-item { display: grid; gap: var(--space-2); padding: var(--space-5) 0; border-top: 1px solid var(--hairline); }
+.help-item:first-child { padding-top: 0; border-top: 0; }
+.help-item > h2 {
+  margin: 0;
+  font-size: var(--text-title);
+  line-height: 1.2;
+  letter-spacing: -0.016em;
+  scroll-margin-top: calc(var(--header-height, 0px) + var(--space-4));
+}
+.help-answer { display: grid; gap: var(--space-2); min-width: 0; max-width: 64ch; color: var(--ink-muted); font-size: var(--text-body); line-height: 1.6; }
+.help-answer strong { color: var(--ink); font-weight: 600; }
+
+/* Lists: a small accent dot in place of the browser's bullet */
+.help-answer ul:not(.help-rates) { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.help-answer ul:not(.help-rates) > li { position: relative; padding-left: 1.25rem; }
+.help-answer ul:not(.help-rates) > li::before {
+  content: "";
+  position: absolute;
+  left: 0.125rem;
+  top: 0.7em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--action);
+}
+
+/* How XP is earned, as a rate table: what you did on the left, the XP in a pill on the right */
+.help-rates { display: grid; margin: 0; padding: 0; list-style: none; }
+.help-rates li { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); padding: 0.75rem 0; color: var(--ink); }
+.help-rates li + li { border-top: 1px solid color-mix(in srgb, var(--ink) 9%, transparent); }
+.help-rate {
+  flex: none;
+  padding: 0.125rem 0.625rem;
+  border-radius: var(--radius-pill);
+  background: var(--accent-wash);
+  color: var(--action-edge);
+  font-size: var(--text-small);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Ember's five stages: a short track, the last one in the accent */
+.help-stages { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.help-stages li {
+  display: grid;
+  gap: 0.125rem;
+  padding: 0.75rem;
+  border-radius: var(--radius-surface);
+  background: var(--tint);
+  font-size: var(--text-small);
+}
+.help-stages strong { color: var(--ink); font-size: var(--text-ui); font-weight: 600; }
+.help-stages span { color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.help-stages li:last-child { background: var(--accent-wash); }
+.help-stages li:last-child strong { color: var(--action-edge); }
+
+/* Narrower screens: no contents list, one column of answers */
+@media (max-width: 899px) {
+  .help-layout { grid-template-columns: minmax(0, 1fr); }
+  .help-toc { display: none; }
+  .help-stages { grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr)); }
+}
+@media (max-width: 560px) {
+  .help-item { padding: var(--space-4) 0; }
+  .help-rates li { flex-direction: column; gap: 0.375rem; }
+}
