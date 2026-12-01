@@ -757,7 +757,7 @@ registerModule({
         { id: "a", text: "It copied the title and link from a page it opened while it was writing.", explanation: "Not quite. Without a search or browsing tool, it can’t open pages. Treating a chatbot like a search engine is the misconception here." },
         { id: "b", text: "It predicted a likely-looking title and link that may lead to no real page.", explanation: "Correct. On its own, a chatbot writes text that fits learned patterns, and a link is just more text. It can write a link it never opened, so open the link and check the page before you trust it." },
         { id: "c", text: "It recalled the link from its training data, so it worked as of its cutoff.", explanation: "Not quite. Training leaves patterns in the model’s numbers, not a saved list of links. A knowledge cutoff tells you when its knowledge ends, not that what it writes is real." },
-        { id: "d", text: "It hallucinated, so the bee research it describes must also be false.", explanation: "Not quite. A made-up citation doesn’t make every claim false. The research idea could be real even if the title and link are invented, and only a real source can tell you which." }
+        { id: "d", text: "It made up the link, so the bee research it describes is false as well.",explanation: "Not quite. A made-up citation doesn’t make every claim false. The research idea could be real even if the title and link are invented, and only a real source can tell you which." }
       ],
       answer: "b",
       source: { id: "src-aif-terms", section: "AI Technical Concepts: Hallucination" },
@@ -805,8 +805,8 @@ registerModule({
       text: "During coaching, a model first trains on sample replies that people wrote. What does the next step, reinforcement learning from human feedback (RLHF), add?",
       choices: [
         { id: "a", text: "More sample answers that people wrote for the model to imitate closely", explanation: "Not quite. That’s the step before RLHF: training on replies people wrote. RLHF works from people’s judgments of the model’s own replies instead." },
-        { id: "b", text: "A fact-checking pass in which people correct every false claim it makes", explanation: "Not quite. Raters judge which reply is better overall, but coaching doesn’t give the model a way to check facts. Coached models still make confident mistakes." },
-        { id: "c", text: "Live updates in which every user’s thumbs-up changes the model right away", explanation: "Not quite. Training is finished before you chat, so a rating you give doesn’t change the model on the spot. That’s the \"my chat retrains it\" misconception." },
+        { id: "b", text: "A fact-checking pass in which people find and correct the false claims it makes",explanation: "Not quite. Raters judge which reply is better overall, but coaching doesn’t give the model a way to check facts. Coached models still make confident mistakes." },
+        { id: "c", text: "Live updates in which users’ thumbs-up ratings change the model right away",explanation: "Not quite. Training is finished before you chat, so a rating you give doesn’t change the model on the spot. That’s the \"my chat retrains it\" misconception." },
         { id: "d", text: "Rankings of its own replies, so it learns to prefer the kind people rate higher", explanation: "Correct. People compare two or more of the model’s replies and rank them. The model is then trained to prefer replies like the top-ranked ones, which helps it follow instructions and be helpful." }
       ],
       answer: "d",
@@ -827,7 +827,7 @@ registerModule({
       choices: [
         { id: "a", text: "A way to take in a stretch of text at once and track how distant words relate", explanation: "Correct. A transformer reads a whole passage together and pays attention to how words connect, even far apart. That helps it follow meaning across long text." },
         { id: "b", text: "A way to write a whole answer at once instead of one token at a time", explanation: "Not quite. A transformer can take in text all at once, but it still writes its answer one token at a time. Mixing up how it reads with how it writes is the trap here." },
-        { id: "c", text: "The huge amount of digital text that a model learns all its patterns from", explanation: "Not quite. That’s the data ingredient. The transformer is a design for the model itself, not the text it trains on." },
+        { id: "c", text: "The huge collection of digital text that a model learns its patterns from",explanation: "Not quite. That’s the data ingredient. The transformer is a design for the model itself, not the text it trains on." },
         { id: "d", text: "The powerful computers that made it possible to train very large models", explanation: "Not quite. That’s the compute ingredient. It mattered alongside the transformer and data, but it’s a separate ingredient." }
       ],
       answer: "a",
@@ -899,7 +899,7 @@ registerModule({
         { id: "a", text: "It added shipping to every kit, though you said shipping is per order.", explanation: "Correct. Each calculation checks out, but the first step assumes something you never said. Paying shipping once leaves $275 for kits, enough for 6. A neat answer can rest on a broken step." },
         { id: "b", text: "Its division is wrong, since $300 divided by $70 isn’t about 4.3.", explanation: "Not quite. That division is right, which is exactly what makes this slip easy to miss. The problem is an assumption made before any math." },
         { id: "c", text: "Kit prices may have changed since its knowledge cutoff, so it’s outdated.", explanation: "Not quite. You gave it the prices, so its built-in knowledge doesn’t matter here. The cutoff limits what it knows, not how it uses numbers you provide." },
-        { id: "d", text: "Nothing, because it showed each step and every calculation checks out.", explanation: "Not quite. Showing work doesn’t prove the work is right. Checking each step means checking its assumptions too, not just its arithmetic." }
+        { id: "d", text: "Nothing, because it showed each step and the calculations check out.",explanation: "Not quite. Showing work doesn’t prove the work is right. Checking each step means checking its assumptions too, not just its arithmetic." }
       ],
       answer: "a",
       source: { id: "src-aif-course", section: "Capabilities and limitations" },
@@ -917,7 +917,7 @@ registerModule({
       type: "scenario",
       text: "Wei writes news briefs for her journalism class, and her teacher allows AI drafts only if every fact is confirmed in a real source. She asks a chatbot with no search tool what a new state law on phones in schools, passed last month, requires. It gives the same summary in three new chats, so she decides it must be right. What is the flaw in her reasoning?",
       choices: [
-        { id: "a", text: "There is none, since a hallucination would come out different every time.", explanation: "Not quite. A wrong answer can be the model’s most likely guess, and then it can repeat it. Hallucinations aren’t always random, so matching answers aren’t proof." },
+        { id: "a", text: "Her reasoning holds, since a hallucination would likely change from chat to chat.",explanation: "Not quite. A wrong answer can be the model’s most likely guess, and then it can repeat it. Hallucinations aren’t always random, so matching answers aren’t proof." },
         { id: "b", text: "Asking in three new chats retrained the model to settle on one answer.", explanation: "Not quite. New chats don’t retrain anything. Each one starts fresh from the same trained model." },
         { id: "c", text: "The law came after its knowledge cutoff, and a repeated guess is still a guess.", explanation: "Correct. Without search, its built-in knowledge stops at its cutoff, yet it may still answer confidently. Getting the same answer again isn’t proof; a source she can open is." },
         { id: "d", text: "Its context window filled up, so it kept repeating its very first answer.", explanation: "Not quite. Each new chat starts with an empty context window, so nothing carried over. The real issue is timing: the law is newer than its training." }
@@ -945,6 +945,81 @@ registerModule({
       ],
       answer: "b",
       source: { id: "src-aif-terms", section: "AI Technical Concepts: Bias" },
+      origin: "original-source-aligned",
+      license: null,
+      review: "draft"
+    },
+    // DRAFT: our words. Challenge round (challenge: true): 3 harder questions drafted by Claude Code (AI) on 2026-11-30. The quiz never draws them; they stay review: "draft" until two teammates review each one.
+    {
+      id: "Q-FND-C1",
+      module: "foundations",
+      lesson: "lesson-1",
+      objective: "Match temperature and search to the job, then check the source",
+      competency: null,
+      difficulty: "hard",
+      type: "scenario",
+      challenge: true,
+      text: "You’re making a poster for a science contest. You need ten catchy titles to choose from, plus the contest’s exact entry deadline, which is posted on the contest’s web page. Your chatbot has a temperature slider and a web search tool you can turn on. Which plan fits both jobs best?",
+      choices: [
+        { id: "a", text: "Use a low temperature for both jobs, since a low temperature keeps the deadline accurate", explanation: "Not quite. Low temperature makes replies more predictable, not more accurate, so a wrong deadline can still come out. It also makes the titles less varied, which is the opposite of what brainstorming needs." },
+        { id: "b", text: "Raise the temperature for the titles; turn on search for the deadline and open the page", explanation: "Correct. A higher temperature lets less likely tokens win, so you get more surprising titles to pick from. The deadline is a fact, so have the tool search, then open the page it found. Even with search, the reply itself is still predicted text." },
+        { id: "c", text: "Raise the temperature for both, then trust the deadline that comes up most across tries", explanation: "Not quite. A wrong guess can repeat across tries, so the most common answer isn’t proof. Without search, the deadline comes from learned patterns, not from the contest’s page." },
+        { id: "d", text: "Turn on search for both, so the titles and the deadline are copied straight from real pages", explanation: "Not quite. Search pulls in real pages, but the chatbot still writes its reply by predicting tokens, so check the deadline on the page itself. You also want new titles, not ones copied from the web." }
+      ],
+      answer: "b",
+      source: { id: "src-aif-terms", section: "AI Technical Concepts: Temperature; Hallucination" },
+      origin: "original-source-aligned",
+      license: null,
+      review: "draft"
+    },
+    {
+      id: "Q-FND-C2",
+      module: "foundations",
+      lesson: "lesson-2",
+      objective: "Catch a false claim a chatbot makes about its own training",
+      competency: null,
+      difficulty: "hard",
+      type: "exhibit",
+      challenge: true,
+      text: "Earlier in this chat, the AI said the first crewed Moon landing was in 1968. You correct it, and it replies as shown. Which judgment of its reply is most accurate?",
+      exhibit: {
+        kind: "chat",
+        label: "Practice example written by our team, not a live AI.",
+        lines: [
+          { speaker: "You", text: "That’s wrong. My textbook says the first crewed Moon landing was in 1969." },
+          { speaker: "AI", text: "You’re right, and thank you for catching that! The first crewed Moon landing was in 1969. I’ve added your correction to my training, so from now on I’ll give everyone the right year." }
+        ]
+      },
+      choices: [
+        { id: "a", text: "It’s accurate, since human feedback training means corrections like yours update it right away", explanation: "Not quite. Human feedback is a training step that happens before release, when people rank replies. Your chat doesn’t change the model’s numbers on the spot." },
+        { id: "b", text: "It’s accurate if the app has a memory feature, since saved notes are how a model gets retrained", explanation: "Not quite. A memory feature saves notes about you for your own later chats. That’s stored notes, not retraining, and it wouldn’t reach other people’s chats." },
+        { id: "c", text: "Its claim about training is reliable, since a polite, clear reply shows the coaching worked", explanation: "Not quite. Coaching shapes how a model answers, not whether its claims are true. A coached model can sound polished and still be wrong, even about itself." },
+        { id: "d", text: "The year is now right, but chatting didn’t retrain it, so other chats may still say 1968", explanation: "Correct. Your correction sits in this chat’s context window, the model’s working memory, not in its training. The model’s numbers didn’t change, so a new chat, or a friend’s chat, could repeat the old mistake." }
+      ],
+      answer: "d",
+      source: { id: "src-claude-glossary", section: "Context window" },
+      origin: "original-source-aligned",
+      license: null,
+      review: "draft"
+    },
+    {
+      id: "Q-FND-C3",
+      module: "foundations",
+      lesson: "lesson-3",
+      objective: "Plan how to handle a biased list and possibly made-up quotes",
+      competency: null,
+      difficulty: "hard",
+      type: "scenario",
+      challenge: true,
+      text: "For a library display on famous mathematicians, your teacher allows AI for brainstorming. A chatbot with no search tool gives you ten names, each with a short, polished quote. Nine of the ten are men from Europe. What’s the best plan before anything goes on the display?",
+      choices: [
+        { id: "a", text: "Ask it to rate how sure it is of each quote, then keep the ones it rates highest", explanation: "Not quite. A model can rate a made-up quote as highly as a real one, so its own rating isn’t evidence. This also does nothing about the lopsided list." },
+        { id: "b", text: "Ask again until the same quotes come back twice, since a repeat shows they’re real", explanation: "Not quite. A made-up quote can be the model’s most likely guess, so it can come back again. Repeats aren’t proof, and the list would stay just as lopsided." },
+        { id: "c", text: "Ask for a wider range of people, then confirm each name and quote in a real source", explanation: "Correct. The skew comes from patterns in the training text, so ask on purpose for the people it left out. Then check the names and quotes yourself, because a chatbot without search can write a polished quote that was never said." },
+        { id: "d", text: "Lower the temperature, since steadier picks will even out the list and fix the quotes", explanation: "Not quite. Temperature changes how bold the picks are, not what the training text taught. A low temperature can repeat the same skew and the same invented quotes." }
+      ],
+      answer: "c",
+      source: { id: "src-aif-terms", section: "AI Technical Concepts: Bias; Hallucination" },
       origin: "original-source-aligned",
       license: null,
       review: "draft"

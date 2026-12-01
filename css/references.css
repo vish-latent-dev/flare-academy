@@ -1,14 +1,16 @@
 /* Hallmark · v2.0.0 · run: minimal redesign of the existing Flare Academy system (palette "Solar Dusk") · genre: modern-minimal · signature: the five-layer stack that shows how a chatbot answers · tokens: every colour and font in css/styles.css :root */
 /* references.css: the References page (references.html), an organised reading page.
-   A plain head with one line of facts and the links to each part, then the sources set like
-   an APA reference list (the citation in body text, its link in the accent, one small
-   muted line below), how the quiz questions were made, and the short notes as calm
-   rows: the heading on the left, the words on the right, a hairline between rows (the
-   same pattern as the Help page). Spacing uses the --space-* steps and every font size
-   a --text-* token. Owner: Member C. */
+   A plain head with one line of facts, then two columns on wide screens: an "On this page"
+   list that stays put on the left, and seven sections in the order a judge checks them:
+   the submission documents (TSA's four required items, each with its status), the
+   learning sources set like an APA reference list (each with where we use it), the art
+   and design credits, the technology, permissions and licenses, AI help and review, and
+   development evidence. On phones the list of sections wraps above them. Spacing uses
+   the --space-* steps and every font size a --text-* token. Owner: Member C. */
 
 .refs {
   --refs-inset: var(--page-inset);   /* lines the page up with every other page's title */
+  --refs-tick: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
   container-type: inline-size;
   padding-bottom: var(--space-7);
 }
@@ -20,16 +22,18 @@
 .refs-lead { max-width: 56ch; margin: 0; font-size: var(--text-lead); line-height: 1.5; color: var(--ink-muted); }
 /* The facts, as one sentence with its figures in ink: no big-number row */
 .refs-facts { max-width: 60ch; margin: var(--space-2) 0 0; color: var(--ink-muted); font-size: var(--text-body); line-height: 1.5; }
+.refs-updated { margin: var(--space-1) 0 0; color: var(--ink-muted); font-size: var(--text-small); }
 .refs-facts strong { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
 
-/* ---------- Jump links: one quiet row of text links ---------- */
+/* ---------- The layout: "On this page" beside the sections on wide screens ---------- */
 
-.refs-jump {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--space-3);
-  margin: var(--space-3) var(--refs-inset) 0;
-}
+.refs-layout { margin: var(--space-4) var(--refs-inset) 0; }
+.refs-body > .refs-section:first-child { margin-top: var(--space-5); }
+
+/* On this page: a wrapping row of links on phones, a list that stays put on wide screens */
+.refs-jump-title { margin: 0 0 0.25rem; color: var(--ink); font-size: var(--text-small); font-weight: 600; }
+.refs-jump ul { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); margin: 0; padding: 0; list-style: none; }
+.refs-jump li { max-width: none; }
 .refs-jump a {
   display: inline-flex;
   align-items: center;
@@ -41,11 +45,37 @@
   transition: color var(--duration-quick) var(--ease-out);
 }
 .refs-jump a:hover { color: var(--ink); text-decoration: underline; }
+.refs-jump a[aria-current] { color: var(--ink); font-weight: 600; }
+
+@container (min-width: 1000px) {
+  .refs-layout { display: grid; grid-template-columns: 15rem minmax(0, 1fr); column-gap: var(--space-5); align-items: start; }
+  .refs-jump {
+    position: sticky;
+    top: calc(var(--header-height) + var(--space-3));
+    margin-top: var(--space-5);
+    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+    border-left: 1px solid var(--hairline);
+  }
+  .refs-jump ul { display: grid; gap: 0; }
+  .refs-jump a { position: relative; min-height: 36px; }
+  /* The section you're reading: ink, with a short accent bar on the list's edge */
+  .refs-jump a[aria-current]::before {
+    content: "";
+    position: absolute;
+    top: 25%;
+    bottom: 25%;
+    left: calc(-1 * var(--space-3) - 1px);
+    width: 2px;
+    border-radius: 2px;
+    background: var(--action);
+  }
+}
 
 /* ---------- Sections ---------- */
 
-.refs-section { margin: var(--space-7) var(--refs-inset) 0; }
-.refs-section h2, .refs-note h2 { scroll-margin-top: calc(var(--header-height) + var(--space-3)); }
+.refs-section { margin: var(--space-6) 0 0; padding-top: var(--space-5); border-top: 1px solid var(--hairline); }
+.refs-body > .refs-section:first-child { padding-top: 0; border-top: 0; }
+.refs-section h2, .refs-section h3 { scroll-margin-top: calc(var(--header-height) + var(--space-3)); }
 .refs-section-head { display: grid; gap: var(--space-1); margin-bottom: var(--space-4); }
 .refs-section-head h2 { margin: 0; }
 .refs-section-head p { max-width: 60ch; margin: 0; color: var(--ink-muted); }
@@ -170,6 +200,8 @@
 }
 .source-apa a { color: var(--ink-muted); font-size: var(--text-small); text-decoration-color: color-mix(in srgb, var(--ink-muted) 40%, transparent); }
 .source-apa a:hover { text-decoration-color: currentColor; }
+/* Where we use the source, worked out from the lessons and quiz questions that cite it */
+.source-use { max-width: 72ch; margin: 0.25rem 0 0; padding-left: var(--space-3); color: var(--ink-muted); font-size: var(--text-small); line-height: 1.5; }
 .source-meta { display: flex; flex-wrap: wrap; gap: 0.375rem; margin: var(--space-1) 0 0 var(--space-3); font-size: var(--text-small); font-weight: 500; color: var(--ink-muted); }
 .source-meta > span:not(.visually-hidden) { padding: 0.125rem var(--space-1); border-radius: var(--radius-pill); background: var(--raised); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 7%, transparent); }
 .source-meta:not(:has(span:not(.visually-hidden))) { display: none; }
@@ -229,52 +261,67 @@
 .origin-review-bar { display: block; height: 4px; border-radius: var(--radius-pill); background: var(--hairline); overflow: hidden; }
 .origin-review-bar .meter-fill { display: block; height: 100%; border-radius: inherit; background: var(--action); }
 
-/* ---------- Short notes: calm rows, heading left, words right ---------- */
+/* ---------- Section pieces: subheads, plain lists, the required-items checklist ---------- */
 
-.refs-facts-grid {
+.refs-subhead { margin: var(--space-4) 0 var(--space-1); font-size: var(--text-title); line-height: 1.25; letter-spacing: -0.012em; }
+.refs-section > p { max-width: 68ch; margin: 0 0 var(--space-2); color: var(--ink-muted); }
+.refs-section > p strong, .refs-plain strong { color: var(--ink); font-weight: 600; }
+.refs-plain { display: grid; gap: var(--space-1); max-width: 72ch; margin: 0 0 var(--space-2); padding-left: 1.1rem; color: var(--ink-muted); }
+.refs-plain li { max-width: none; padding-left: 0.25rem; }
+.refs-plain li::marker { color: var(--control-line); }
+
+/* TSA's required items: a mark, what it is and where, and its status on the right */
+.refs-checklist { display: grid; gap: var(--space-1); max-width: 52rem; margin: 0; padding: 0; list-style: none; }
+.refs-checklist li {
   display: grid;
-  margin: var(--space-7) var(--refs-inset) 0;
-  border-top: 1px solid var(--hairline);
-}
-.refs-note {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-1);
-  padding: var(--space-4) 0;
-  border-bottom: 1px solid var(--hairline);
-}
-.refs-note h2 { margin: 0; font-size: var(--text-title); line-height: 1.2; letter-spacing: -0.016em; }
-.refs-note p, .refs-note li { max-width: 68ch; color: var(--ink-muted); }
-.refs-note p { margin: 0 0 var(--space-2); }
-.refs-note > :last-child { margin-bottom: 0; }
-.refs-note strong { color: var(--ink); font-weight: 600; }
-.refs-note ul { display: grid; gap: var(--space-1); margin: 0; padding-left: 1.1rem; }
-.refs-note ul + p { margin-top: var(--space-2); }
-.refs-note .refs-docs { padding: 0; list-style: none; gap: 0; }
-.refs-docs li {
-  display: grid;
-  gap: 0.125rem;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  align-items: center;
   max-width: none;
-  padding: 0.75rem 0;
-  border-bottom: 1px solid var(--hairline);
+  padding: var(--space-2);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--ink) 3%, transparent);
 }
-.refs-docs li:first-child { padding-top: 0; }
-.refs-docs li:last-child { border-bottom: 0; padding-bottom: 0; }
-.refs-docs strong { font-weight: 500; }
-.refs-pending { color: var(--ink-muted); font-size: var(--text-small); font-weight: 500; }
-
-/* ---------- Space to spare: the notes go side by side ---------- */
-
-@container (min-width: 900px) {
-  .refs-note { grid-template-columns: minmax(0, 18rem) minmax(0, 1fr); column-gap: var(--space-6); row-gap: 0; padding: var(--space-5) 0; }
-  .refs-note > h2 { grid-column: 1; grid-row: 1 / span 3; }
-  .refs-note > :not(h2) { grid-column: 2; }
+.refs-check-mark {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1.5px var(--control-line);
 }
+.refs-checklist li[data-state="done"] .refs-check-mark { background: var(--good-wash); box-shadow: inset 0 0 0 1.5px var(--good); }
+.refs-checklist li[data-state="done"] .refs-check-mark::after {
+  content: "";
+  width: 0.875rem;
+  height: 0.875rem;
+  background: var(--good);
+  -webkit-mask: var(--refs-tick) center / contain no-repeat;
+  mask: var(--refs-tick) center / contain no-repeat;
+}
+.refs-checklist li[data-state="pending"] .refs-check-mark { border: 1.5px dashed var(--control-line); box-shadow: none; }   /* an open ring: not done yet */
+.refs-check-words { display: grid; gap: 0.125rem; min-width: 0; }
+.refs-check-words strong { color: var(--ink); font-weight: 600; }
+.refs-check-words > span { color: var(--ink-muted); font-size: var(--text-small); line-height: 1.45; }
+.refs-check-state {
+  padding: 0.25rem var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 8%, transparent);
+  color: var(--ink-muted);
+  font-size: var(--text-small);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.refs-checklist li[data-state="pending"] .refs-check-state { background: var(--accent-wash); box-shadow: none; color: var(--action-edge); }
+.refs-checklist + .refs-subhead { margin-top: var(--space-5); }
 
 /* ---------- Narrow spaces ---------- */
 
 @container (max-width: 760px) {
-  .refs-section, .refs-facts-grid { margin-top: var(--space-6); }
+  .refs-checklist li { grid-template-columns: auto minmax(0, 1fr); }
+  .refs-check-state { grid-column: 2; justify-self: start; }
   .origin-legend { grid-template-columns: 1fr; gap: var(--space-2); }
   .source-row { grid-template-columns: auto minmax(0, 1fr); gap: var(--space-1); }
   .source-row > .source-actions { grid-column: 2; }

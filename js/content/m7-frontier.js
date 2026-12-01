@@ -668,7 +668,7 @@ registerModule({
       choices: [
         { id: "a", text: "The search step didn’t pull that page into the prompt, so the model never saw it", explanation: "Correct. An open-book model writes only from the passages the search hands it, so a missed page looks like a missing topic. The 2024 legal research study calls this kind of failure naive retrieval." },
         { id: "b", text: "The readings came out after the model’s knowledge cutoff, so it can’t know them", explanation: "Not quite. A cutoff limits what a model remembers from training. An open-book bot doesn’t need to remember the reading, only to find it." },
-        { id: "c", text: "The model was never retrained on the readings, so it can only guess about them", explanation: "Not quite. Open-book AI isn’t meant to be retrained on the readings. It looks them up when you ask, so the step that failed is finding the page." },
+        { id: "c", text: "The model wasn’t retrained on the readings, so it’s guessing about what they say", explanation: "Not quite. Open-book AI isn’t meant to be retrained on the readings. It looks them up when you ask, so the step that failed is finding the page." },
         { id: "d", text: "The model saw Reading 6 but misread it as being about a different topic", explanation: "Not quite. Misreading is a real failure, but it usually twists what a passage says. A model holding a full page on the exact topic is unlikely to say the topic isn’t covered at all." }
       ],
       answer: "a",
@@ -688,7 +688,7 @@ registerModule({
       text: "A 2024 study of legal research tools sorted their answers into accurate, incomplete and made-up (hallucinated). Which answer would it count as made-up, even if every fact in it is true?",
       choices: [
         { id: "a", text: "One that says it found no relevant sources and declines to answer", explanation: "Not quite. The study counted a refusal as incomplete, not made-up. Saying it can’t find an answer makes no false claim." },
-        { id: "b", text: "One that states the right rule but gives no citation at all", explanation: "Not quite. The study counted a correct answer with no citation as incomplete. It isn’t backed up, but it doesn’t falsely claim that a source backs it." },
+        { id: "b", text: "One that states the right rule but doesn’t cite any source for it", explanation: "Not quite. The study counted a correct answer with no citation as incomplete. It isn’t backed up, but it doesn’t falsely claim that a source backs it." },
         { id: "c", text: "One that states the right rule and cites a real case that doesn’t say it", explanation: "Correct. The study counted a false claim that a source supports an answer as a hallucination, which it called misgrounded. A real citation makes the answer look checked when it isn’t." },
         { id: "d", text: "One that states the right rule, cites a case that says it, and sounds very sure", explanation: "Not quite. Confidence wasn’t part of the test. A correct answer backed by a source that really supports it counted as accurate." }
       ],
@@ -733,7 +733,7 @@ registerModule({
         { id: "a", text: "It ends a run that keeps going, even when no single step looks risky", explanation: "Correct. Anthropic’s guide suggests stopping conditions, such as a maximum number of steps, to keep control of an agent. It catches an agent that loops or searches on and on." },
         { id: "b", text: "It pauses before sending or buying so that a person can approve it", explanation: "Not quite. That’s a human checkpoint. It guards actions that are hard to undo, not runs that drag on." },
         { id: "c", text: "It lets the agent practice where its actions can’t cause real harm", explanation: "Not quite. That’s a sandbox, a safe practice space for testing. A step limit also works during real use." },
-        { id: "d", text: "It fixes the steps in advance so that the AI never picks its own", explanation: "Not quite. That would turn the agent into a workflow. With a step limit, the agent still chooses its steps; there’s just a cap on how many." }
+        { id: "d", text: "It fixes the steps in advance so that the AI doesn’t pick its own", explanation: "Not quite. That would turn the agent into a workflow. With a step limit, the agent still chooses its steps; there’s just a cap on how many." }
       ],
       answer: "a",
       source: { id: "src-anthropic-agents", section: "Building blocks, workflows, and agents: Agents" },
@@ -804,7 +804,7 @@ registerModule({
       choices: [
         { id: "a", text: "AI built into the rooms and objects around you, helping without an app", explanation: "Not quite. That’s ambient intelligence, this unit’s label for an AI version of Weiser’s picture of computers fading into everyday life." },
         { id: "b", text: "AI that models how people or systems might act, so you can test ideas", explanation: "Not quite. That’s what this unit calls simulation intelligence, like the virtual town of 25 AI characters." },
-        { id: "c", text: "Expert-level help, like a patient tutor, becoming cheap and open to all", explanation: "Not quite. That’s what this unit calls expertise compression, the AI tutor idea." },
+        { id: "c", text: "Expert-level help, like a patient tutor, becoming cheap and open to anyone", explanation: "Not quite. That’s what this unit calls expertise compression, the AI tutor idea." },
         { id: "d", text: "AI that builds a custom screen, page or tool for each request you make", explanation: "Correct. Google researchers describe a model creating a whole interactive experience shaped to each prompt, instead of the same fixed screens for everyone. Because it’s generated, it can take time and can contain mistakes." }
       ],
       answer: "d",
@@ -825,7 +825,7 @@ registerModule({
       choices: [
         { id: "a", text: "Students like Sam will test best, because their practice went so smoothly", explanation: "Not quite. Better practice scores didn’t carry over. Once the chatbot was taken away, students who had leaned on it did worse than students who never had it." },
         { id: "b", text: "Students like Sam may test below no-AI students; students like Lina mostly won’t", explanation: "Correct. In the study, students who practiced with an ordinary chatbot did worse than students without AI once it was taken away. A tutor version with learning safeguards largely avoided that harm." },
-        { id: "c", text: "Students like Lina will far outscore no-AI students, because hints guarantee gains", explanation: "Not quite. That overstates the study. The safeguarded tutor largely avoided harm; the study didn’t find it lifting test scores far above students who never had AI." },
+        { id: "c", text: "Students like Lina will far outscore no-AI students, because hints lead to big gains", explanation: "Not quite. That overstates the study. The safeguarded tutor largely avoided harm; the study didn’t find it lifting test scores far above students who never had AI." },
         { id: "d", text: "Both kinds of students will test the same, because both had AI help in practice", explanation: "Not quite. How students used AI made the difference. The ordinary chatbot let students lean on it, while the tutor’s safeguards were built to protect learning." }
       ],
       answer: "b",
@@ -879,6 +879,89 @@ registerModule({
       ],
       answer: "a",
       source: { id: "src-weiser-ubicomp", section: "p. 104 (social issues and privacy)" },
+      origin: "original-source-aligned",
+      license: null,
+      review: "draft"
+    },
+    // DRAFT: our words. Challenge round (challenge: true): 3 harder questions drafted by Claude Code (AI) on 2026-11-30. The quiz never draws them; they stay review: "draft" until two teammates review each one.
+    {
+      id: "Q-FRO-C1",
+      module: "frontier",
+      lesson: "lesson-1",
+      objective: "Check that an open-book answer’s quote backs up every claim in it",
+      competency: "discernment",
+      difficulty: "hard",
+      type: "exhibit",
+      challenge: true,
+      text: "Your teacher’s study bot searches only the current course syllabus, and students may use it to check class rules. You ask about retakes and get the reply below. What is the biggest problem with it?",
+      exhibit: {
+        kind: "chat",
+        label: "Practice example written by our team, not a live AI.",
+        lines: [
+          { speaker: "You", text: "Using the syllabus, can I retake the unit 3 test?" },
+          { speaker: "AI", text: "Yes! You can retake the unit 3 test for full credit within one week of getting it back. Source: \"Students may retake one unit test per semester, within one week of getting it back.\" (Syllabus, page 2)" }
+        ]
+      },
+      choices: [
+        { id: "a", text: "It should have answered from memory too, so it could add what most schools allow", explanation: "Not quite. Memory never held your class’s rules, so it could only add guesses. The fix is to stay with the page and check each claim against it." },
+        { id: "b", text: "It says \"for full credit,\" but the sentence it quotes says nothing about credit", explanation: "Correct. The quote backs a retake within one week, but not full credit. The 2024 legal research study counted a real source cited for a claim it doesn’t make as a made-up answer. Open the syllabus to check, and notice the quote’s one-test-per-semester limit too." },
+        { id: "c", text: "It should have said \"the syllabus doesn’t say\" rather than answer the question", explanation: "Not quite. The syllabus does say whether you can retake a test. The honest move is to answer from what the page says, not to hide a real answer." },
+        { id: "d", text: "The bot should be retrained on the syllabus so the rule is stored in its memory", explanation: "Not quite. Open-book AI looks the rule up each time instead of storing it. Retraining wouldn’t stop it from adding a claim the page never makes." }
+      ],
+      answer: "b",
+      source: { id: "src-magesh-legal", section: "Sections 4.1–4.4 (correctness, groundedness and hallucination)" },
+      origin: "original-source-aligned",
+      license: null,
+      review: "draft"
+    },
+    {
+      id: "Q-FRO-C2",
+      module: "frontier",
+      lesson: "lesson-2",
+      objective: "Match each job to a workflow or an agent, and place the human checkpoint",
+      competency: "delegation",
+      difficulty: "hard",
+      type: "scenario",
+      challenge: true,
+      text: "Your club advisor allows AI tools if a student approves anything posted in the club’s name. The club wants help with two jobs. Job 1: each week, summarize the meeting notes, check the length and post the summary on the club page. Job 2: find out which competition rules changed this year, where each search depends on what the last one turned up. Which setup best fits this unit’s advice?",
+      choices: [
+        { id: "a", text: "Job 1 and Job 2 both as agents with checkpoints, since an agent can also do fixed steps", explanation: "Not quite. Builders advise starting simple. Job 1’s steps can be planned ahead, so a workflow does it more predictably, and with less time and computing, than an agent." },
+        { id: "b", text: "Job 1 as a workflow that posts on its own each week; Job 2 as an agent with a step limit", explanation: "Not quite. The split is right, but posting in the club’s name is hard to undo, and the advisor’s rule needs a student to approve it. Put the checkpoint before the post." },
+        { id: "c", text: "Job 1 and Job 2 both as workflows, with a student planning Job 2’s searches in advance", explanation: "Not quite. Each search in Job 2 depends on what the last one found, so no one can plan its steps ahead. That’s the kind of job agents are for." },
+        { id: "d", text: "Job 1 as a workflow that waits for a student’s OK; Job 2 as an agent with a step limit", explanation: "Correct. Job 1’s steps are fixed, so a workflow fits, with a checkpoint before anything goes out in the club’s name. Job 2’s steps can’t be planned ahead, so an agent fits, and a step limit keeps it from running on and on." }
+      ],
+      answer: "d",
+      source: { id: "src-anthropic-agents", section: "When (and when not) to use agents; Building blocks, workflows, and agents: Agents" },
+      origin: "original-source-aligned",
+      license: null,
+      review: "draft"
+    },
+    {
+      id: "Q-FRO-C3",
+      module: "frontier",
+      lesson: "lesson-3",
+      objective: "Tell a research finding apart from a prediction about the future",
+      competency: "discernment",
+      difficulty: "hard",
+      type: "exhibit",
+      challenge: true,
+      text: "Your teacher allows AI for the scout report, as long as you check its claims against a real source. You ask for a short explanation of generative interfaces, with each sentence labeled. Which label is wrong?",
+      exhibit: {
+        kind: "chat",
+        label: "Practice example written by our team, not a live AI.",
+        lines: [
+          { speaker: "You", text: "Explain generative interfaces in four sentences. Label each one \"happening now\" or \"guess about the future.\"" },
+          { speaker: "AI", text: "1. Researchers have shown AI building a custom page, game or tool for a single request. (happening now) 2. These generated pages can take a minute or more to build and can contain mistakes. (happening now) 3. Within five years, generated screens will replace fixed apps for most students. (happening now) 4. Someday, a textbook might rebuild its pages to fit each reader. (guess about the future)" }
+        ]
+      },
+      choices: [
+        { id: "a", text: "Sentence 1, since a research demo counts as a guess until most people can use it", explanation: "Not quite. Researchers really built and tested these pages, so it’s happening now in research. Not being everywhere yet doesn’t make it a guess." },
+        { id: "b", text: "Sentence 2, since slow pages and mistakes are guesses about future versions", explanation: "Not quite. The researchers report these limits in today’s system: pages can take a minute or more, and they can contain mistakes." },
+        { id: "c", text: "Sentence 3, since it states a prediction about the next five years as a fact", explanation: "Correct. No one has shown what screens will look like in five years, so that sentence is a guess. Labeling it \"happening now\" makes hype sound like a finding. The Google researchers call their work a first step and give no timeline." },
+        { id: "d", text: "Sentence 4, since the research behind sentence 1 makes it happening now", explanation: "Not quite. The research shows custom pages, not textbooks that rebuild themselves. \"Might\" signals a guess, so that label is right." }
+      ],
+      answer: "c",
+      source: { id: "src-google-genui", section: "Opening paragraphs; Opportunities ahead" },
       origin: "original-source-aligned",
       license: null,
       review: "draft"

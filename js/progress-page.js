@@ -147,6 +147,13 @@ function makeStageMedal(state, stage, isNext) {
   return medal;
 }
 
+// The words a screen reader hears after a stage's name, for its state.
+function getStageWords(state) {
+  if (state === "here") return ", Ember is here";
+  if (state === "reached") return ", reached";
+  return ", not yet";
+}
+
 // Names a stage's state for its badge: where Ember is, reached, the next one, or still locked.
 function getStageState(isHere, reached, isNext) {
   if (isHere) return "here";
@@ -169,7 +176,7 @@ function buildStageTile(state, stage, current, next) {
   else if (isNext && !isFinalStage(stage)) note = Math.max(0, getStageMinXP(stage) - getXP(state)) + " XP to go";
   item.append(makeStageMedal(state, stage, isNext), makeElement("span", "stage-tile-name", stage.name),
     makeElement("span", "stage-tile-xp", note),
-    makeElement("span", "visually-hidden", isHere ? ", Ember is here" : reached ? ", reached" : ", not yet"));
+    makeElement("span", "visually-hidden", getStageWords(item.dataset.state)));
   return item;
 }
 
@@ -183,7 +190,8 @@ function renderStageTrack(state) {
 }
 
 // Lists how XP is earned, from the same numbers the saving code uses: each way gets a glossy
-// tile in its own colour, the XP in large type and what earns it underneath.
+// tile in its own colour, the XP in large type and what earns it underneath. A way with a unit
+// number takes that unit's colour for its tile; the others get theirs from journey.css.
 function renderXpWays() {
   const list = document.getElementById("xp-ways");
   if (!list) return;
@@ -193,9 +201,21 @@ function renderXpWays() {
     ["quiz", "quiz", "+" + XP_PER_QUIZ_PASS + " XP", "per quiz passed"],
     ["first", "goal", "+" + XP_PER_FIRST_TRY + " XP", "per first-try check"]
   ];
-  list.replaceChildren(...ways.map(([kind, icon, amount, label]) => {
+  if (typeof XP_PER_CHALLENGE === "number") ways.push(["challenge", "bolt", "+" + XP_PER_CHALLENGE + " XP", "per challenge question", 7]);
+  // All the ways sit in one row when the band is wide enough, and two by two when it isn't
+  // (journey.css lays out four); the row fits again whenever the band changes width.
+  const fitColumns = () => list.style.setProperty("grid-template-columns", list.clientWidth >= 680 ? "repeat(" + list.children.length + ", minmax(0, 1fr))" : "repeat(2, minmax(0, 1fr))");
+  if (!list.dataset.fitted && typeof ResizeObserver === "function") {
+    list.dataset.fitted = "true";
+    new ResizeObserver(fitColumns).observe(list);
+  }
+  list.replaceChildren(...ways.map(([kind, icon, amount, label, unit]) => {
     const item = makeElement("li", "xp-way");
     item.dataset.kind = kind;
+    if (unit) {
+      item.style.setProperty("--way-a", "var(--unit-" + unit + "-a)");
+      item.style.setProperty("--way-b", "var(--unit-" + unit + "-b)");
+    }
     const tile = makeElement("span", "xp-way-tile");
     tile.setAttribute("aria-hidden", "true");
     if (typeof makeIcon === "function") tile.append(makeIcon(icon, "xp-way-icon"));
@@ -204,6 +224,7 @@ function renderXpWays() {
     item.append(tile, words);
     return item;
   }));
+  fitColumns();
 }
 
 
@@ -335,11 +356,27 @@ function buildIdeaCard(card) {
   return item;
 }
 
-// Builds the last cell: how many cards are left and which lesson gives the next one.
+// Builds the folder that holds the cards still to collect. On hover its flap tips open and the
+// next few lessons' names float out of it as pills. It's a picture only: the words beside it
+// say the same, so screen readers skip it.
+function buildIdeaFolder(waiting) {
+  const folder = makeElement("span", "idea-folder");
+  folder.setAttribute("aria-hidden", "true");
+  const pills = makeElement("span", "idea-folder-pills");
+  waiting.slice(0, 3).forEach((card, index) => {
+    const pill = makeElement("span", "idea-folder-pill", card.lesson.title);
+    pill.style.setProperty("--i", String(index));
+    pills.append(pill);
+  });
+  folder.append(makeElement("span", "idea-folder-back"), makeElement("span", "idea-folder-paper"), pills, makeElement("span", "idea-folder-front", "Key ideas"));
+  return folder;
+}
+
+// Builds the last cell: how many cards are left and which lesson gives the next one, with the folder.
 function buildIdeaPile(waiting) {
-  const pile = makeElement("li", "idea-pile");
+  const pile = makeElement("li", "idea-pile has-folder");
   const next = waiting[0];
-  pile.append(makeElement("p", "idea-pile-count", String(waiting.length)),
+  pile.append(buildIdeaFolder(waiting), makeElement("p", "idea-pile-count", String(waiting.length)),
     makeElement("p", "idea-pile-words", waiting.length === 1 ? "card left to collect" : "cards left to collect"),
     makeElement("p", "idea-pile-next", "Next: finish “" + next.lesson.title + "”"));
   return pile;

@@ -6,6 +6,7 @@ const XP_PER_LESSON = 10;
 const XP_PER_ACTIVITY = 20;
 const XP_PER_QUIZ_PASS = 50;
 const XP_PER_FIRST_TRY = 2;   // bonus per question a lesson's student gets right on the first try
+const XP_PER_CHALLENGE = 5;   // per challenge question right on its first try (quiz.js), once ever
 const PASSING_SCORE = 8;      // out of 10 (QUIZ_LENGTH in quiz.js)
 
 // Ember's growth stages. "share" is the part of all possible XP needed to reach each one,
@@ -74,8 +75,8 @@ function isModuleComplete(state, module) {
 }
 
 // XP = 10 per finished lesson + 20 per finished activity + 50 per module with a passing quiz,
-// plus the first-try bonus. Ember's stages still use the base total (getMaxXP), so the
-// bonus only gets her there a little sooner.
+// plus the first-try bonus and the challenge XP. Ember's stages still use the base total
+// (getMaxXP), so the extras only get her there a little sooner.
 function getXP(state) {
   let xp = 0;
   MODULES.forEach((module) => {
@@ -83,13 +84,19 @@ function getXP(state) {
     if (isActivityDone(state, module)) xp += XP_PER_ACTIVITY;
     if (hasPassedQuiz(state, module.id)) xp += XP_PER_QUIZ_PASS;
   });
-  return xp + getBonusXP(state);
+  return xp + getBonusXP(state) + getChallengeXP(state);
 }
 
 // The first-try bonus XP: 2 for every question answered right on the first try, saved once per lesson.
 function getBonusXP(state) {
   const bonus = state.bonus || {};
   return Object.keys(bonus).reduce((sum, key) => sum + (Number(bonus[key]) || 0) * XP_PER_FIRST_TRY, 0);
+}
+
+// The challenge XP: 5 for every challenge question answered right on its first try.
+function getChallengeXP(state) {
+  const challenge = state.challenge || {};
+  return Object.keys(challenge).filter((id) => challenge[id] === true).length * XP_PER_CHALLENGE;
 }
 
 // Lists the module badges (Ember's feathers, one per module), each marked earned or not.

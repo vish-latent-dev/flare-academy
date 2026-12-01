@@ -324,7 +324,7 @@ Ember stays out of the quiz. The explanation appears right under the choices.
 | `describeQuizResult` / `buildQuizScore` / `markResultHeading` / `buildQuizScoreMarks` | The result in plain words (passed, passed again, not a pass this time, not passed yet), the score as one large number, a tick or cross on the heading, and one small right-or-missed mark per question. |
 | `getQuizNextAction` / `findQuizLesson` / `makeNextQuietLink` | Find the real next step after a pass and the lesson a missed question comes from, and make a quiet Next link. |
 | `showQuizResult` / `buildPlainResult` | Show the reward panel (or a plain card if `rewards.js` didn't load) with Review answers, Retry quiz and, after a miss, Review lessons. |
-| `openQuizReview` / `buildQuizReview` / `buildReviewItem` | The full review: every question, every choice with why, the lesson to revisit and the source. |
+| `buildQuizRecap` / `buildRecapItem` / `buildRecapBody` / `buildRecapAnswer` / `jumpToRecap` | The recap under every result: one row per question that opens with a click, Enter or Space, showing your answer, the right one if you missed, a short reason, "Hint used", a link back to the lesson and the source. (It replaced the old hidden full review on 30 Nov 2026.) |
 
 ## activities.js (Training Lab)
 
@@ -478,6 +478,7 @@ Each unit is a heading, one sentence and a thin progress bar, then a plain list 
 | `fitStickySide` / `watchPathEvents` | Keep the side column in view under the header, even when it's taller than the window, and refit it when the window changes size. |
 | `renderTourButton` / `renderLead` | Add the Take the tour button, and the "Up next" line with Go to it. |
 | `renderUnits` / `buildUnit` / `buildUnitHead` / `buildRow` / `buildFeatherRow` / `buildFinale` | Draw every unit: its heading with a bar and an Overview button, one link per step (key ideas open a window instead), the feather row, and the end of the path. |
+| `UNIT_LEVELS` / `buildUnitTags` / `getUnitPick` | Each unit banner's small tags: how much the unit asks of you (Starter, Core or Advanced; every unit stays open), and, from your setup answers, Ember's pick ("Ember suggests starting here", then "Ember's next pick") until you finish that unit. The pick reuses `getStartRecommendation` from walkthrough.js, so it always matches the tour's suggestion. |
 | `getStatusWords` / `getStepMeta` / `buildMarkIcon` / `buildRowEnd` / `paintNode` / `paintAllNodes` | Draw each row in its status: a hidden word for screen readers, muted text (minutes, best quiz score, or why it's locked), a tick or a lock, and a Start pill on the current step. |
 | `makePathDialog` / `openOverview` / `appendUnitSources` / `openKeyIdeas` / `openGoalPicker` | The path's windows: a unit's overview with its steps and APA sources, its key idea cards (readable once each lesson is done), and the daily goal picker. |
 | `buildCardHead` / `buildFigure` / `buildTodayCard` / `buildQuestList` / `buildStreakCard` / `buildGrowthCard` / `renderRail` | The side column: today's XP toward the goal and the three daily goals, the streak with the last seven days, and Ember's growth with a link to the Progress page. |
@@ -662,6 +663,9 @@ A five-step window shown once to a brand-new student (`shouldOnboard`: setup not
 | `buildSourceActions` / `copyCitation` | The Copy citation button; if the clipboard is blocked, the button asks the student to select and copy the text instead. |
 | `buildSourceGroup` / `renderSourceGroups` | Group the rows: sources used in more than one module first, then each module's own. |
 | `readLessonFilter` / `renderLessonNote` | When a lesson's sources link opened the page (`?module=…&lesson=…`), find that lesson's sources, show only them, and say so in one line with a Show all sources button. |
+| `findToolkitSources` | Lists the sources the Toolkit's tools are based on (each tool's `source` or `sources` in `TOOLKIT_TOOLS`), so they appear on References too, in their own "Used in the Toolkit" group when no lesson uses them. |
+| `findSourceUses` / `joinWords` / `describeSourceUse` | Work out where each source is used from the course data (the lessons that list it and how many quiz questions rest on it) and write it under the citation, like "Used in lessons 1.2, 3.2 and 6.1, and 1 quiz question." Nothing is typed by hand, so it can't drift out of date. |
+| `watchSectionInView` | Lights the "On this page" link for the section you're reading as you scroll. |
 | `renderFilters` / `applySourceView` / `setupSearch` | The filter buttons (All, Shared, each module) and the search box, which show only matching rows and say how many are shown. |
 | `renderQuestionOrigins` | Shows how the quiz questions were made as one bar split by origin, plus how many two teammates have reviewed. |
 | `startReferences` | Fills the References page. |
@@ -675,3 +679,72 @@ Drafted by Claude Code (AI) after Member C asked for one cohesive, premium theme
 - **Unit colours.** `--unit-1-a/b` to `--unit-7-a/b`, with `--module-N` pointing at each (so the path and the feathers in `rewards.js` pick them up). `makeUnitIcon` in `app.js` draws the icons; home (skills, What's next, the units list), the path banners, and lessons (`lesson-player.js` sets `--unit` on the page) use them.
 - **Text on the sky.** New token `--ink-on-sky` (a warm near-black) for secondary text straight on the sky; grey `--ink-muted` is only for text inside panels. A script checked every page for light text on the sky; none is left.
 - **Removed:** the "Minimize Ember" setting in `app.js` (it never changed anything on screen). Its saved value stays in the record and is ignored.
+
+## References and About Flare (30 November 2026)
+
+**References page order.** The page now follows the order a judge checks it in, with an "On this page" list that stays put on wide screens and wraps above the sections on phones:
+1. Submission documents: TSA's four required reference-page items, each with its real status (the source list and permissions are in place; the two PDF forms are "Not finished yet" until the team adds them), then the event rules we build to.
+2. Learning sources: search, unit filters, Copy citation and the lesson filter work as before; each source now says where it's used.
+3. Art, diagrams, animation and design credits.
+4. Technology and development resources, separating the AI tool we used while building (Claude Code) from the site itself, which runs no AI.
+5. Permissions and licenses.
+6. AI help and review, including how the quiz questions were made.
+7. Development evidence: the project log, kept apart from the TSA forms.
+
+Every old link target still works (`#sources-title`, `#licenses-title`, `#ai-title`, `#documents-title`, `#questions-title`, `#assets-title`, `#permissions-title`, `#tech-title`).
+
+### about-page.js (the About Flare page, about.html)
+
+| Function | What it does |
+|---|---|
+| `describeCourse` | Counts the units, lessons, hands-on activities, quiz questions and cited sources from the course data, and writes them as one sentence. |
+| `fillAboutFacts` | Puts that sentence under the title, and the typical lesson length (the average of every lesson's minutes) in "How you learn here". |
+| `fillFourDs` | Puts each of the four Ds beside its unit's tile, with a link to that unit on Your path. |
+| `fillStages` | Draws a small Ember above each of the five stage names, from Spark to Phoenix. |
+| `fillWayIcons` | Puts a small icon beside each way of learning. |
+| `startAboutPage` | Runs the four steps above once the course data has loaded. |
+
+The page's words are a draft written with Claude Code (AI); the team rewrites them before submitting (the page carries a DRAFT comment). About Flare is in the More menu and the footer's Project links.
+
+### The Toolkit (toolkit.html, js/info-pages.js, js/curriculum.js, css/toolkit.css)
+
+Twelve workflows, three for each of the four Ds, with filter chips (All, Delegation, Description, Discernment, Diligence) and a live count; then five tools that run in the browser and save nothing. The workflow data is `WORKFLOWS` (each has `d`, `whenUseful`, `example`, `yourJob`, `limits` and a `lesson` link) and the tool data is `TOOLKIT_TOOLS`, both in `js/curriculum.js` and marked DRAFT for the team to rewrite.
+
+| Function | What it does |
+|---|---|
+| `buildWorkflowFilters` / `filterWorkflows` / `describeFilter` | The All and four D chips with their counts; pressing one shows only that D's cards and says how many, like "3 workflows. Discernment asks: …". |
+| `buildWorkflowCard` / `makeTitleRow` / `makeDTile` / `buildWorkflowExample` | One workflow card: the title beside its D's small tile, when it helps, the example prompt in a quiet box with Copy, Your job, Limits, and the lesson it comes from. |
+| `copyText` / `copyRichText` / `makeCopyButton` | Copy to the clipboard (or select the text if the browser says no); citations keep their italics where the paste target allows. |
+| `makeField` / `makeTextInput` / `makeTextArea` / `makeSelect` / `wrapSelect` / `makeOption` / `makeSwitchRow` / `makeChoiceGroup` / `makeToolForm` / `makeToolActions` / `fillExample` | The shared form pieces the tools are built from: labelled fields, choices, switches, a form that redraws its result after every change, and "Try an example" and "Start over". |
+| `buildOutputBlock` / `makeToolNote` / `buildToolCard` / `buildToolSources` / `fillOrBlank` / `renderParts` / `partsToText` / `copyParts` / `finishSentence` / `joinList` / `setVerdict` | Show a tool's result (with a [bracketed blank] where something is missing), its "Based on" sources, and verdicts that use an icon and words, never colour alone. |
+| `buildPromptBuilder` / `assemblePrompt` | Prompt builder (Description): who you are, your goal, context, the format and a check question, assembled live into a prompt you can copy. |
+| `buildClaimCheck` / `judgeClaim` | Claim check (Discernment): find the original, read laterally, check the date, compare a second source; the verdict changes as you tick. |
+| `buildPasteCheck` / `buildRemovalRow` | Before you paste (Diligence): switch on what your text contains and it lists what to take out first. |
+| `buildUseStatement` / `writeUseStatement` | AI-use statement maker (Diligence): what AI helped with, the tool and what you did yourself, written as an honest note for your teacher. |
+| `buildCiteTool` / `buildMlaCitation` / `buildMlaInText` / `buildApaCitation` / `buildApaInText` / `describeCiteNote` / `readDate` / `todayForDateBox` / `cleanPrompt` | Cite AI (Diligence): MLA or APA, building the reference entry and the in-text citation from the tool, version, date and prompt. |
+| `buildToolJumps` / `startToolkitTools` / `startToolkitPage` | Jump links to each tool, and building the page when it opens. |
+
+## Quiz upgrades (30 November 2026)
+
+**Hints.** On each question a quiet "Hint: rule out one" button removes one wrong answer (never the right one or the one you picked). Using it never changes your score, but that question no longer counts toward the "right in a row" streak and is marked "Hint used" in the recap. Hints are saved in the quiz try, so a resumed quiz keeps them; the saved try is now version 3, and a try saved before hints existed loads with none.
+
+**Challenge round.** Once a quiz is passed, you can try 3 harder questions for that unit (21 in all, `challenge: true`, `difficulty: "hard"`, still drafts). A first try that's right earns +5 XP, once per question ever; replays are labelled practice and earn nothing. Challenge questions never appear in the normal 10-question draw and don't change the quiz score.
+
+**Storage.** One new field, `state.challenge`, like `{ "Q-FND-C1": true, "Q-FND-C2": false }` (true means right on the first try). It defaults to `{}`, and older saves without it load normally. `XP_PER_CHALLENGE = 5`. Challenge XP counts toward your XP and Ember's stages, like the first-try bonus, but `getMaxXP` is unchanged, so it never unlocks Phoenix by itself.
+
+**Wrong answers.** 35 quiz questions had a wrong answer that gave itself away (absolute words, a joke option, a much longer or shorter choice); they were rewritten with the right answer unchanged and review still "draft".
+
+| Function | What it does |
+|---|---|
+| `getModuleQuestions` / `getChallengeQuestions` | A unit's normal question bank (challenge questions left out), and its 3 challenge questions. |
+| `createAttempt` / `normalizeAttempt` / `isQuizRecord` | A quiz try now remembers which answer each hint removed; older tries load with no hints. |
+| `pickHintChoice` / `useHint` / `markRuledOut` / `updateQuizHint` / `focusFirstChoice` | Pick a wrong answer to rule out, grey it out and label it "Ruled out", tell screen readers, and swap the button for a "Hint used" note. |
+| `countRightInARow` | Counts right answers in a row, stopping at a miss or a question where you used a hint. |
+| `buildChallengeOffer` / `getChallengeButtonLabel` / `countChallengeTries` | The challenge card under a passed result, with how many you've tried and earned. |
+| `startChallenge` / `saveChallengeTry` / `addChallengeNote` / `updateChallengeChip` | Run the 3 questions, save each first try, add the XP in the top bar at once, and say what each answer earned. |
+| `finishChallenge` / `describeChallengeResult` / `showChallengeResult` / `copyAttemptForResult` | The round's result: XP gained and a recap. |
+| `setResultGuide` | Gives Ember's margin bubble a line about the result (or clears it at the start), so it never keeps the last question's verdict. |
+| `recordChallengeAnswer` / `keepFlags` (storage.js) | Save a challenge question's first try (adding 5 XP to today if right), and keep only true or false values when loading. |
+| `getChallengeXP` (progress.js) | Adds up challenge XP; `getXP` includes it. |
+| `renderXpWays` (progress-page.js) | The "How you earn XP" band now also shows +5 XP per challenge question. |
+

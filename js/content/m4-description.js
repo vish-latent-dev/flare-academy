@@ -758,7 +758,7 @@ registerModule({
       choices: [
         { id: "a", text: "His prompt needs an expert role so the AI acts like a chemistry teacher", explanation: "Not quite. A role shapes tone and focus, but it can’t tell the AI which lab it is or what the practical tests. Those facts have to come from Marcus." },
         { id: "b", text: "Ana isn’t the AI, so her questions say little about how it will read the prompt", explanation: "Not quite. That’s the whole point of the colleague test: if a person with no context would be confused, the AI will be too." },
-        { id: "c", text: "His prompt is too short, so he should add more words of any kind", explanation: "Not quite. Length isn’t the fix. \"Please make it really good\" adds words, but it answers none of Ana’s questions." },
+        { id: "c", text: "His prompt is too short, so a longer prompt will get him a better review sheet", explanation: "Not quite. Length isn’t the fix. \"Please make it really good\" adds words, but it answers none of Ana’s questions." },
         { id: "d", text: "The AI would have to guess those same answers, so they belong in his prompt", explanation: "Correct. The colleague test treats a classmate’s questions as a list of the AI’s guesses. Answering them in the prompt replaces guesses with facts." }
       ],
       answer: "d",
@@ -880,7 +880,7 @@ registerModule({
         { id: "a", text: "No reliable gain in accuracy, so he still checks each case in the textbook", explanation: "Correct. Researchers tested personas on more than 2,000 factual questions and found that adding one generally didn’t improve accuracy. A role is more text, not more knowledge." },
         { id: "b", text: "More accurate answers, because the role matches the subject he’s asking about", explanation: "Not quite. The study found a persona’s effect was largely unpredictable, and picking the right one in advance often worked no better than chance." },
         { id: "c", text: "Up-to-date case details, because the role gives the AI access to court records", explanation: "Not quite. A role doesn’t connect the AI to new sources. Only tools like search, or text you paste in, add information." },
-        { id: "d", text: "Less accurate answers, because adding any role confuses the model", explanation: "Not quite. The research found no reliable gain, not a reliable loss. Roles can still help set tone and focus." }
+        { id: "d", text: "Less accurate answers, because the role distracts the model from the facts", explanation: "Not quite. The research found no reliable gain, not a reliable loss. Roles can still help set tone and focus." }
       ],
       answer: "a",
       source: { id: "src-zheng-personas", section: "Abstract" },
@@ -920,7 +920,7 @@ registerModule({
       text: "What separates context engineering from prompt engineering?",
       choices: [
         { id: "a", text: "Prompt engineering writes the instruction; context engineering curates everything else the AI sees", explanation: "Correct. Anthropic’s engineers describe context engineering as curating all the information in the window, like documents, examples and earlier turns, not just the instruction." },
-        { id: "b", text: "Context engineering means adding as much background as you possibly can to every single prompt", explanation: "Not quite. That’s the trap this unit warns about. Context engineering aims for the smallest set of information that gets the job done." },
+        { id: "b", text: "Context engineering means adding as much background as you possibly can to each prompt you send", explanation: "Not quite. That’s the trap this unit warns about. Context engineering aims for the smallest set of information that gets the job done." },
         { id: "c", text: "Prompt engineering happens in a chat; context engineering means retraining the model on new data", explanation: "Not quite. Retraining changes what the model learned. Context engineering works only with what’s in the window right now." },
         { id: "d", text: "Context engineering is the app’s memory feature, which saves facts from your earlier chats for you", explanation: "Not quite. A memory feature is one way text can enter the window. Context engineering is the skill of deciding what goes in." }
       ],
@@ -997,6 +997,88 @@ registerModule({
       ],
       answer: "c",
       source: { id: "src-claude-prompting", section: "Long context prompting" },
+      origin: "original-source-aligned",
+      license: null,
+      review: "draft"
+    },
+    // DRAFT: our words. Challenge round (challenge: true): 3 harder questions drafted by Claude Code (AI) on 2026-11-30. The quiz never draws them; they stay review: "draft" until two teammates review each one.
+    {
+      id: "Q-DES-C1",
+      module: "description",
+      lesson: "lesson-1",
+      objective: "Use the colleague test to find gaps a five-part checklist can miss",
+      competency: "description",
+      difficulty: "hard",
+      type: "exhibit",
+      challenge: true,
+      text: "Your chemistry teacher allows AI review sheets for studying. You check this prompt against the five parts of a request, and each one seems to be there. Then you try the colleague test. What is the real problem?",
+      exhibit: {
+        kind: "prompt",
+        label: "Practice example written by our team, not a live AI.",
+        lines: [
+          { speaker: "You", text: "Make a review sheet for our chemistry quiz, for the students in my class. Focus on what we did in lab on Tuesday, since that’s what I keep getting wrong. Keep it the same length as the last one, and use the format my teacher likes." }
+        ]
+      },
+      choices: [
+        { id: "a", text: "It names each of the five parts, so if the reply is weak, the AI is at fault, not the prompt", explanation: "Not quite. Naming a part isn’t the same as filling it in. A checklist can look complete while the facts behind it are still missing." },
+        { id: "b", text: "It leaves out process and performance, so adding \"go step by step\" and \"be brief\" fixes it", explanation: "Not quite. Those lines change how the AI works and talks with you. It still couldn’t see Tuesday’s lab, the last review sheet or the format your teacher likes." },
+        { id: "c", text: "Its context, length and format point to things the AI can’t see, so it would have to guess", explanation: "Correct. A classmate who missed the week would ask: What did you do on Tuesday? How long was the last sheet? What format? Even \"students in my class\" hides the level. Spell each one out, or paste it in." },
+        { id: "d", text: "Its parts aren’t labeled, so adding headings like \"Task:\" and \"Format:\" would make them clear", explanation: "Not quite. Labels organize what’s already there, but they add no new facts. The AI still wouldn’t know what happened in Tuesday’s lab." }
+      ],
+      answer: "c",
+      source: { id: "src-claude-prompting", section: "Be clear and direct" },
+      origin: "original-source-aligned",
+      license: null,
+      review: "draft"
+    },
+    {
+      id: "Q-DES-C2",
+      module: "description",
+      lesson: "lesson-2",
+      objective: "Match the fix to the cause when a role and think-first miss the format",
+      competency: "description",
+      difficulty: "hard",
+      type: "scenario",
+      challenge: true,
+      text: "Your history teacher lets students use AI to make practice questions for studying. The real tests use short questions about a quoted source. Try 1: \"You are an award-winning history teacher. Write 5 practice questions on the New Deal.\" You get five long essay prompts. Try 2 adds \"Think step by step before you write.\" You get five more essay prompts. What should try 3 change?",
+      choices: [
+        { id: "a", text: "Paste in one of your class’s short source questions, labeled as an example of the format you want", explanation: "Correct. Neither try showed the AI what your teacher’s questions look like. A role sets tone, and thinking first helps with reasoning, but an example shows the format directly." },
+        { id: "b", text: "Make the role sharper, like \"a teacher with 30 years of New Deal experience,\" so it knows the style", explanation: "Not quite. A role shapes tone and focus, not format. A longer title still doesn’t show the AI what a short source question looks like." },
+        { id: "c", text: "Ask it to think even harder, since a second round of careful reasoning can catch what the first missed", explanation: "Not quite. Thinking first helps on problems with several steps. The AI was never shown the format, so more thinking just gives you more careful essay prompts." },
+        { id: "d", text: "Add a limit like \"under 20 words per question,\" since the length of the questions is what went wrong", explanation: "Not quite. A limit would make the questions shorter, but they still wouldn’t work from a quoted source. An example shows both the length and the shape." }
+      ],
+      answer: "a",
+      source: { id: "src-claude-prompting", section: "Use examples effectively" },
+      origin: "original-source-aligned",
+      license: null,
+      review: "draft"
+    },
+    {
+      id: "Q-DES-C3",
+      module: "description",
+      lesson: "lesson-3",
+      objective: "Check a fresh-start brief before you paste it into a new chat",
+      competency: "description",
+      difficulty: "hard",
+      type: "exhibit",
+      challenge: true,
+      text: "Your science teacher allows AI for planning a science fair project, not for writing the report. Forty messages in, you switched from three plant groups to two, because you have just 10 pots. The chat has started to drift, so you ask for a brief. What should you do next?",
+      exhibit: {
+        kind: "chat",
+        label: "Practice example written by our team, not a live AI.",
+        lines: [
+          { speaker: "You", text: "Write a short brief I can paste into a new chat. Include my goal, the decisions we made, what’s done and what’s next." },
+          { speaker: "AI", text: "Goal: test whether music changes how fast bean plants grow. Decisions: 3 groups of 5 plants (classical, rock and no music), measured every 2 days. Done: seeds planted, speaker set up. Next: write the hypothesis and build the data table." }
+        ]
+      },
+      choices: [
+        { id: "a", text: "Paste it as is, then correct the group count in the new chat if the AI brings it up later", explanation: "Not quite. The new chat will treat the brief as true and plan around three groups. Fixing it first keeps the old decision from coming back." },
+        { id: "b", text: "Paste the whole old chat instead, so the new chat can see when and why you changed the plan", explanation: "Not quite. That brings back the clutter you were escaping, and the switch would sit in the middle of 40 messages, where details are easiest to miss." },
+        { id: "c", text: "Stay in the old chat, since a brief with a mistake shows that starting fresh won’t stop the drift", explanation: "Not quite. The brief is a draft for you to check, not proof that a fresh start fails. One fix makes it ready to use." },
+        { id: "d", text: "Fix the brief to say two groups of 5, then paste it, since the new chat works from what it says", explanation: "Correct. A summary can keep the wrong details or drop the right ones, so read it before you use it. A new chat usually starts with just what you give it, so the brief needs to be right." }
+      ],
+      answer: "d",
+      source: { id: "src-context-engineering", section: "Context engineering for long-horizon tasks: Compaction" },
       origin: "original-source-aligned",
       license: null,
       review: "draft"

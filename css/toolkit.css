@@ -1,0 +1,400 @@
+/* toolkit.css: the Toolkit page (toolkit.html, filled by js/info-pages.js): the D filter chips,
+   the workflow cards and the five tools. Owner: Member A. Uses the tokens from styles.css only.
+
+   Each of the four Ds has one quiet identity: its own unit's colour pair (Delegation is unit 3,
+   Description 4, Discernment 5, Diligence 6) on a small tile with that unit's icon, and a faint
+   wash of the same colour behind a card's prompt or a tool's result. Everything else is ink on
+   frosted glass, so the colour labels things instead of decorating them. Chosen things (a chip,
+   a tick box, a segment) get an ink ring, the same as a picked answer in a quiz. */
+
+/* ==========================================================================
+   1. The four Ds: one colour pair each, wherever data-d is set
+   ========================================================================== */
+[data-d="delegation"] { --d-a: var(--unit-3-a); --d-b: var(--unit-3-b); }
+[data-d="description"] { --d-a: var(--unit-4-a); --d-b: var(--unit-4-b); }
+[data-d="discernment"] { --d-a: var(--unit-5-a); --d-b: var(--unit-5-b); }
+[data-d="diligence"] { --d-a: var(--unit-6-a); --d-b: var(--unit-6-b); }
+
+/* The tile: the same rounded square as a unit's icon on the path, only smaller */
+.d-tile {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 28%;
+  background: linear-gradient(180deg, var(--d-a), var(--d-b));
+  box-shadow: inset 0 1px 0 var(--white-50), 0 4px 12px -8px var(--d-b);
+  color: var(--on-action);
+}
+.d-tile-icon { width: 60%; height: 60%; }
+.d-tile-large { width: 2.5rem; height: 2.5rem; box-shadow: inset 0 1px 0 var(--white-50), 0 8px 16px -10px var(--d-b); }
+
+/* A card's title row: the tile, then the title with the D's name under it */
+.card-title-row { display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
+.card-title-words { display: grid; flex: 1; gap: 0.25rem; min-width: 0; }
+.d-name { margin: 0; color: var(--ink-muted); font-size: var(--text-small); font-weight: 600; line-height: 1.3; }
+
+/* ==========================================================================
+   2. Chips: the D filters, and the links that jump down the page. They sit straight on the
+      sky, so each is a small frosted pill with ink words; the pressed filter gets an ink ring.
+   ========================================================================== */
+.chip-list { display: flex; flex-wrap: wrap; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.chip-list li { max-width: none; }
+.toolkit-jumps { margin-top: var(--space-3); }
+.filters { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.filter-button,
+.jump-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 44px;
+  padding: 0.25rem var(--space-2);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: inset 0 0 0 1px var(--white-70), var(--shadow-hair);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-ui);
+  font-weight: 560;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition-property: transform, background-color, box-shadow;
+  transition-duration: var(--duration-quick);
+  transition-timing-function: var(--ease-out);
+}
+.filter-button:has(.d-tile), .jump-link:has(.d-tile) { padding-left: var(--space-1); }
+@media (hover: hover) and (pointer: fine) {
+  .filter-button:hover, .jump-link:hover { background: var(--raised); color: var(--ink); text-decoration: none; }
+}
+.filter-button:active, .jump-link:active { transform: scale(0.97); transition-duration: var(--duration-press); }
+.filter-button[aria-pressed="true"],
+.filter-button[aria-pressed="true"]:hover { background: var(--raised); box-shadow: inset 0 0 0 2px var(--ink), var(--shadow-lift); }
+.filter-count { color: var(--ink-muted); font-size: var(--text-small); font-weight: 600; font-variant-numeric: tabular-nums; }
+.filter-status { margin: var(--space-2) 0 0; color: var(--ink-on-sky); font-size: var(--text-ui); }
+.filter-status strong { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* ==========================================================================
+   3. Workflow cards: two to a row when they fit. Each is a frosted card: the name beside its
+      D's tile, when it helps, the example prompt on a faint wash of the D's colour with Copy
+      in its top row, "Your job" and "Limits" as two soft blocks, then the lesson it comes from.
+   ========================================================================== */
+.workflow-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 30rem), 1fr)); gap: var(--space-3); margin-top: var(--space-3); }
+.workflow-card {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-4);
+  border-radius: var(--radius-stage);
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-glass);
+}
+.workflow-card[hidden] { display: none; }
+.workflow-head { display: grid; gap: var(--space-1); }
+.workflow-head h3 { margin: 0; font-size: var(--text-title); font-weight: 600; letter-spacing: -0.016em; line-height: 1.2; text-wrap: balance; }
+.workflow-when { margin: 0; color: var(--ink); line-height: 1.55; }
+.workflow-when strong { font-weight: 600; }
+
+/* The example prompt: a quiet panel with Copy in its top row */
+.workflow-example {
+  display: grid;
+  border-radius: var(--radius-surface);
+  background: color-mix(in srgb, var(--d-a) 10%, var(--raised));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--d-b) 16%, transparent);
+}
+.workflow-example-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-1); padding: var(--space-1) var(--space-1) 0 var(--space-2); }
+.workflow-example-label { display: inline-flex; align-items: center; gap: var(--space-1); margin: 0; color: var(--ink-muted); font-size: var(--text-small); font-weight: 600; }
+.workflow-example-icon { width: 16px; height: 16px; }
+.workflow-example-text { max-width: none; margin: 0; padding: var(--space-1) var(--space-2) var(--space-2); color: var(--ink); white-space: pre-wrap; line-height: 1.6; }
+.copy-status { margin: 0; padding: 0 var(--space-2); color: var(--good); font-size: var(--text-small); font-weight: 600; }
+.copy-status:not(:empty) { padding-bottom: var(--space-2); }
+.copy-icon { width: 16px; height: 16px; }
+
+/* Your job and Limits: two soft blocks, side by side when the card is wide enough */
+.workflow-details { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-1); margin: 0; }
+@container (min-width: 26rem) {
+  .workflow-details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.workflow-detail { padding: 0.75rem var(--space-2); border-radius: var(--radius-surface); background: color-mix(in srgb, var(--ink) 4%, transparent); }
+.workflow-details dt { display: flex; align-items: center; gap: var(--space-1); margin: 0 0 0.25rem; color: var(--ink); font-size: var(--text-small); font-weight: 600; }
+.workflow-detail-icon { width: 15px; height: 15px; color: var(--ink-muted); }
+.workflow-details dd { margin: 0; color: var(--ink-muted); font-size: var(--text-small); line-height: 1.5; }
+
+/* The lesson it comes from: a quiet pill with an arrow, kept at the bottom of the card */
+.workflow-link {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--space-1);
+  min-height: 40px;
+  margin-top: auto;
+  padding: 0.25rem var(--space-2);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+  color: var(--ink);
+  font-size: var(--text-small);
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+  transition: background-color var(--duration-quick) var(--ease-out);
+}
+.workflow-link:hover { background: color-mix(in srgb, var(--ink) 9%, transparent); color: var(--ink); text-decoration: none; }
+.workflow-link:active { background: color-mix(in srgb, var(--ink) 12%, transparent); }
+.workflow-link-icon { flex: none; width: 15px; height: 15px; transition: transform var(--duration-quick) var(--ease-out); }
+.workflow-link:hover .workflow-link-icon { transform: translateX(2px); }
+
+/* ==========================================================================
+   4. Tools: one frosted card each. Its name (beside its D's tile) and purpose on top, then
+      the form on the left and the result on the right (stacked when the card is narrow). The
+      result sits on a faint wash of the D's colour and stays in view while you fill in a form.
+   ========================================================================== */
+.toolkit-tools { display: grid; gap: var(--space-4); }
+.tool-card {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-4);
+  border-radius: var(--radius-stage);
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-glass);
+}
+.tool-head { display: grid; gap: var(--space-1); }
+.tool-head h3 { margin: 0; font-size: var(--text-title); font-weight: 600; letter-spacing: -0.016em; line-height: 1.2; }
+.tool-purpose { max-width: 60ch; margin: 0; color: var(--ink); line-height: 1.55; }
+.tool-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); align-items: start; }
+@container (min-width: 44rem) {
+  .tool-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-4); }
+  .tool-result { position: sticky; top: calc(var(--app-top, 0px) + var(--space-2)); }
+}
+
+/* The form: a label, a short hint, then the box */
+.tool-form { display: grid; gap: var(--space-3); align-content: start; min-width: 0; }
+.tool-field { display: grid; gap: 0.25rem; min-width: 0; }
+.tool-label { padding: 0; color: var(--ink); font-size: var(--text-ui); font-weight: 600; }
+.tool-hint { max-width: none; margin: 0; color: var(--ink-muted); font-size: var(--text-small); line-height: 1.45; }
+.tool-input {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 0.25rem;
+  padding: 0.75rem;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1px var(--control-line);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-body);   /* 17 px, so phones don't zoom in on the box */
+  line-height: 1.45;
+}
+.tool-input::placeholder { color: var(--ink-muted); opacity: 1; }
+.tool-input:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.tool-input:disabled { background: var(--tint); color: var(--ink-muted); cursor: not-allowed; }
+.tool-textarea { min-height: 5.25rem; resize: vertical; }
+/* A drop-down: the box with an ink arrow drawn by CSS */
+.tool-select { position: relative; display: block; margin-top: 0.25rem; }
+.tool-select .tool-input { margin-top: 0; padding-right: var(--space-5); appearance: none; -webkit-appearance: none; cursor: pointer; }
+.tool-select::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 1.25rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-right: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+
+/* Groups of choices: a fieldset whose legend reads like a label */
+.tool-group { display: block; min-width: 0; margin: 0; padding: 0; border: 0; }
+.tool-group[hidden] { display: none; }
+.tool-group > legend { float: left; width: 100%; margin-bottom: 0.25rem; }
+.tool-group > .tool-hint { clear: both; }
+.tool-options { display: grid; clear: both; gap: var(--space-1); min-width: 0; padding-top: var(--space-1); }
+.tool-options-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr)); }
+
+/* One tick box or radio button with its words: the whole row is the target */
+.tool-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  min-height: 48px;
+  padding: 0.75rem;
+  border-radius: var(--radius-control);
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+  color: var(--ink);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: box-shadow var(--duration-quick) var(--ease-out), transform var(--duration-quick) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .tool-check:hover { box-shadow: inset 0 0 0 1px var(--control-line); }
+}
+.tool-check:active { transform: scale(0.98); transition-duration: var(--duration-press); }
+.tool-check:has(input:checked),
+.tool-check:has(input:checked):hover { box-shadow: inset 0 0 0 2px var(--ink); }
+.tool-check:has(input:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
+.tool-check-box {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  border-radius: 6px;
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1.5px var(--control-line);
+  cursor: inherit;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.tool-check-box[type="radio"] { border-radius: 50%; }
+.tool-check-box::after {
+  content: "";
+  width: 0.75rem;
+  height: 0.75rem;
+  background: var(--on-button);
+  -webkit-mask: var(--icon-tick) center / contain no-repeat;
+  mask: var(--icon-tick) center / contain no-repeat;
+  transform: scale(0);
+  transition: transform var(--duration-base) var(--ease-out);
+}
+.tool-check-box[type="radio"]::after { width: 0.5rem; height: 0.5rem; border-radius: 50%; -webkit-mask: none; mask: none; }
+.tool-check-box:checked { background: var(--button-fill); box-shadow: none; }
+.tool-check-box:checked::after { transform: scale(1); }
+.tool-check-box:focus-visible { outline: none; }   /* the row draws the ring */
+.tool-check-words { display: grid; gap: 0.25rem; min-width: 0; line-height: 1.35; }
+.tool-check-label { font-size: var(--text-ui); font-weight: 500; }
+.tool-check-hint { color: var(--ink-muted); font-size: var(--text-small); line-height: 1.45; }
+/* "Something didn't match" stands a little apart from the four checks */
+.tool-check-problem { margin-top: var(--space-1); }
+.tool-check-problem:has(input:checked) { background: var(--bad-wash); box-shadow: inset 0 0 0 2px var(--bad); }
+.tool-check-problem .tool-check-box:checked { background: var(--bad); }
+
+/* MLA | APA: two segments of one pill; the chosen one is paper with an ink ring */
+.tool-segments { display: inline-flex; flex-wrap: wrap; justify-self: start; gap: 0.25rem; padding: 0.25rem; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.tool-check.tool-segment {
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  min-width: 5.5rem;
+  min-height: 40px;
+  padding: 0.25rem var(--space-2);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  box-shadow: none;
+}
+.tool-segment .tool-check-box { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; background: transparent; box-shadow: none; opacity: 0; }
+.tool-check.tool-segment:has(input:checked),
+.tool-check.tool-segment:has(input:checked):hover { background: var(--raised); box-shadow: inset 0 0 0 2px var(--ink), var(--shadow-hair); }
+
+/* A yes-or-no row: the words, then the same switch as in Settings */
+.tool-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: 0.75rem var(--space-2);
+  border-radius: var(--radius-control);
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+  cursor: pointer;
+  transition: box-shadow var(--duration-quick) var(--ease-out);
+}
+.tool-switch:has(input:checked) { box-shadow: inset 0 0 0 2px var(--ink); }
+.tool-switch-label { font-size: var(--text-ui); font-weight: 560; line-height: 1.35; }
+
+.tool-actions { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+
+/* The result: a quiet panel on a faint wash of the D's colour */
+.tool-result {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-surface);
+  background: color-mix(in srgb, var(--d-a) 10%, var(--raised));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--d-b) 16%, transparent);
+}
+.tool-output-block { display: grid; gap: var(--space-1); min-width: 0; }
+.tool-result-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1); min-height: 40px; }
+.tool-result-label { margin: 0; color: var(--ink-muted); font-size: var(--text-small); font-weight: 600; }
+.tool-output { max-width: none; margin: 0; color: var(--ink); font-size: var(--text-body); line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.tool-blank { color: var(--ink-muted); text-decoration: underline dotted 1px; text-underline-offset: 0.2em; }
+.tool-status { margin: 0; color: var(--good); font-size: var(--text-small); font-weight: 600; }
+.tool-status:empty { display: none; }
+.tool-note { max-width: none; margin: 0; color: var(--ink-muted); font-size: var(--text-small); line-height: 1.5; }
+.tool-note:empty { display: none; }
+.tool-claim { margin: 0 0 var(--space-1); color: var(--ink); font-weight: 600; white-space: normal; }
+.tool-claim:empty { display: none; }
+
+/* A verdict: an icon and plain words; good is green, a problem is red, the rest is ink */
+.tool-verdict {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  max-width: none;
+  margin: 0;
+  padding: 0.75rem var(--space-2);
+  border-radius: var(--radius-control);
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+  color: var(--ink);
+  font-size: var(--text-ui);
+  font-weight: 600;
+  line-height: 1.45;
+  white-space: normal;
+}
+.tool-verdict[data-tone="good"] { background: var(--good-wash); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--good) 30%, transparent); color: var(--good); }
+.tool-verdict[data-tone="bad"] { background: var(--bad-wash); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bad) 30%, transparent); color: var(--bad); }
+.tool-verdict-icon { flex: none; width: 1.25rem; height: 1.25rem; }
+
+/* Before you paste: the "take out" list, one soft row per kind of information */
+.paste-list { display: grid; gap: var(--space-1); margin: var(--space-1) 0 0; padding: 0; list-style: none; white-space: normal; }
+.paste-list:empty { display: none; }
+.paste-list li { display: flex; align-items: flex-start; gap: 0.75rem; max-width: none; padding: 0.75rem var(--space-2); border-radius: var(--radius-control); background: var(--raised); }
+.paste-icon { flex: none; width: 1.25rem; height: 1.25rem; color: var(--bad); }
+.paste-words { display: grid; gap: 0.25rem; min-width: 0; font-size: var(--text-ui); line-height: 1.45; }
+.paste-fix { color: var(--ink-muted); font-size: var(--text-small); }
+
+/* "Based on" with the sources a tool follows, across the bottom of its card */
+.tool-source { max-width: none; margin: 0; padding-top: var(--space-2); border-top: 1px solid color-mix(in srgb, var(--ink) 9%, transparent); color: var(--ink-muted); font-size: var(--text-small); line-height: 1.5; }
+.tool-source a { color: var(--ink); text-decoration-color: var(--action); overflow-wrap: anywhere; }
+.tool-source a:hover { color: var(--ink); }
+
+/* ==========================================================================
+   5. Phones: slimmer cards
+   ========================================================================== */
+@media (max-width: 639px) {
+  .workflow-card, .tool-card { padding: var(--space-3) 1.25rem; }
+  .tool-result { padding: var(--space-2); }
+  .workflow-example-top { padding-left: 0.75rem; }
+  .workflow-example-text, .copy-status { padding-left: 0.75rem; padding-right: 0.75rem; }
+}
+
+/* ==========================================================================
+   6. Reduced motion: the device setting or our Animations switch. Nothing here moves on its
+      own; this only stops the small press and hover movements.
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .filter-button, .jump-link, .tool-check, .tool-check-box::after, .tool-switch, .workflow-link, .workflow-link-icon { transition: none; }
+  .filter-button:active, .jump-link:active, .tool-check:active { transform: none; }
+}
+html[data-motion="off"] :is(.filter-button, .jump-link, .tool-check, .tool-switch, .workflow-link, .workflow-link-icon) { transition: none; }
+html[data-motion="off"] .tool-check-box::after { transition: none; }
+html[data-motion="off"] :is(.filter-button, .jump-link, .tool-check):active { transform: none; }

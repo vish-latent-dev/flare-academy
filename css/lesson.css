@@ -1,6 +1,6 @@
 /* lesson.css: the look of everything students do: the full-screen lesson (top bar,
-   one card at a time, the Check button), Try-it engines, quick checks, the Training
-   Lab and the Toolkit. The quiet note beside a card lives in css/guide.css.
+   one card at a time, the Check button), Try-it engines, quick checks and the Training
+   Lab. The Toolkit has its own css/toolkit.css; the quiet note beside a card lives in css/guide.css.
    Uses the tokens from styles.css. Owner: Member A.
 
    A lesson is one centred column about 680 px wide on the dusk paint, a thin progress
@@ -1212,107 +1212,10 @@ html[data-tour="open"] .focus-bar { bottom: 5.75rem; }
 .activity-done p { margin: 0; }
 
 /* ==========================================================================
-   8. The Toolkit: filter chips, then one glass card per workflow. Each card: a tile in its
-      category's colour, the name and when it helps, then "Your job" and "Limits" as two soft
-      blocks, the lesson it comes from, and the example prompt in a chat-style panel
+   8. The Toolkit page's look (filter chips, workflow cards and tools) now lives in
+      css/toolkit.css, which only toolkit.html loads.
    ========================================================================== */
-.filters { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-bottom: var(--space-4); }
-.filter-button {
-  min-height: 40px;
-  padding: 0.375rem var(--space-2);
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--tint);
-  color: var(--ink);
-  font: inherit;
-  font-size: var(--text-small);
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color var(--duration-quick) var(--ease-out), box-shadow var(--duration-quick) var(--ease-out), transform var(--duration-quick) var(--ease-out);
-}
-.filter-button:hover { background: var(--tint-strong); }
-.filter-button:active { transform: scale(0.97); transition-duration: var(--duration-press); }
-.filter-button[aria-pressed="true"] { background: var(--accent-wash); box-shadow: inset 0 0 0 1.5px var(--action); }
-.workflow-list { display: grid; gap: var(--space-3); }
-.workflow-card {
-  --way-a: var(--unit-3-a);
-  --way-b: var(--unit-3-b);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-  grid-template-areas: "head example" "details example" "link example";
-  grid-template-rows: auto auto 1fr;
-  gap: var(--space-3) var(--space-5);
-  padding: var(--space-4);
-  border: 0;
-  border-radius: var(--radius-stage);
-  background: var(--glass-strong);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-  box-shadow: var(--shadow-glass);
-}
-.workflow-card[data-category="Practice"] { --way-a: var(--unit-2-a); --way-b: var(--unit-2-b); }
-.workflow-card[data-category="Check"] { --way-a: var(--unit-5-a); --way-b: var(--unit-5-b); }
-.workflow-card[hidden] { display: none; }
-.workflow-head { grid-area: head; display: grid; gap: var(--space-1); }
-.workflow-top { display: flex; align-items: center; gap: 0.625rem; margin-bottom: 0.25rem; }
-.workflow-tile {
-  display: grid;
-  place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: 28%;
-  color: var(--on-action);
-  background: linear-gradient(180deg, var(--way-a), var(--way-b));
-  box-shadow: inset 0 1px 0 var(--white-50), 0 6px 14px -8px color-mix(in srgb, var(--way-b) 75%, transparent);
-}
-.workflow-tile-icon { width: 18px; height: 18px; }
-.workflow-category { margin: 0; color: var(--ink-muted); font-size: var(--text-small); font-weight: 600; }
-.workflow-head h3 { margin: 0; font-size: var(--text-title); font-weight: 600; letter-spacing: -0.016em; line-height: 1.2; }
-.workflow-when { margin: 0; color: var(--ink); line-height: 1.55; }
-/* The example prompt: a soft panel like a message you'd send, with Copy in its top row */
-.workflow-example { grid-area: example; display: grid; align-self: start; border-radius: 20px; background: color-mix(in srgb, var(--way-a) 12%, var(--raised)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--way-b) 14%, transparent); }
-.workflow-example-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-1); padding: var(--space-1) var(--space-1) var(--space-1) 1.25rem; }
-.workflow-example-label { display: inline-flex; align-items: center; gap: 0.375rem; margin: 0; color: var(--ink-muted); font-size: var(--text-small); font-weight: 600; }
-.workflow-example-icon { width: 16px; height: 16px; }
-.workflow-example-text { max-width: none; margin: 0; padding: 0 1.25rem 1.25rem; color: var(--ink); white-space: pre-wrap; line-height: 1.6; }
-.copy-status { min-height: 0; margin: 0; padding: 0 1.25rem; color: var(--good); font-size: var(--text-small); font-weight: 600; }
-.copy-status:not(:empty) { padding-bottom: var(--space-2); }
-/* Your job and Limits: two soft blocks, no rules */
-.workflow-details { grid-area: details; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-1); margin: 0; }
-.workflow-detail { padding: 0.75rem var(--space-2); border-radius: 14px; background: color-mix(in srgb, var(--ink) 3.5%, transparent); }
-.workflow-details dt { display: flex; align-items: center; gap: 0.375rem; margin: 0 0 0.25rem; color: var(--ink); font-size: var(--text-small); font-weight: 600; }
-.workflow-detail-icon { width: 15px; height: 15px; color: var(--ink-muted); }
-.workflow-details dd { margin: 0; color: var(--ink-muted); font-size: var(--text-small); line-height: 1.5; }
-/* The lesson it comes from: a quiet pill with an arrow */
-.workflow-link {
-  grid-area: link;
-  align-self: end;
-  justify-self: start;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  min-height: 40px;
-  padding: 0.375rem 0.875rem;
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--ink) 5%, transparent);
-  color: var(--ink);
-  font-size: var(--text-small);
-  font-weight: 600;
-  text-decoration: none;
-  transition: background-color var(--duration-quick) var(--ease-out);
-}
-.workflow-link:hover { background: color-mix(in srgb, var(--ink) 9%, transparent); color: var(--ink); text-decoration: none; }
-.workflow-link-icon { flex: none; width: 15px; height: 15px; transition: transform var(--duration-quick) var(--ease-out); }
-.workflow-link:hover .workflow-link-icon { transform: translateX(2px); }
-
-@media (max-width: 56em) {
-  .workflow-card { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "example" "details" "link"; grid-template-rows: none; }
-}
-@media (max-width: 479px) {
-  .workflow-details { grid-template-columns: minmax(0, 1fr); }
-}
 @media (max-width: 639px) {
-  .workflow-card { padding: var(--space-3) 1.25rem; }
   .odds-row { grid-template-columns: minmax(4rem, 6rem) minmax(0, 1fr) 3rem; }
 }
 

@@ -6,11 +6,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script src="js/ripple-transition.js"></script>
   <title>Toolkit | Flare Academy</title>
-  <meta name="description" content="Reusable ways to study with AI, each with an example prompt, your responsibilities and the limits.">
+  <meta name="description" content="Twelve ways to study with AI, sorted by the four Ds, plus five helpers that run in your browser: a prompt builder, a claim check, a privacy check, an AI-use statement maker and an AI citation maker.">
+  <!-- Link previews (Open Graph): the picture and words a chat app or social site shows for a shared link.
+       The image path is relative; make it a full address once the site has its final, team-ID-only URL. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Flare Academy">
+  <meta property="og:title" content="Toolkit | Flare Academy">
+  <meta property="og:description" content="Twelve ways to study with AI, sorted by the four Ds, plus five helpers that run in your browser.">
+  <meta property="og:image" content="assets/brand/social-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Flare Academy: Learn AI. Think critically. Take responsibility.">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/brand/favicon-64.png" type="image/png">
   <link rel="apple-touch-icon" href="assets/brand/touch-icon-180.png">
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/lesson.css">
+  <link rel="stylesheet" href="css/toolkit.css">
   <link rel="stylesheet" href="css/phoenix.css">
   <script src="js/config.js" defer></script>
   <script src="js/curriculum.js" defer></script>
@@ -37,16 +49,29 @@
   <header class="site-header" id="site-header"></header>
 
   <main class="site-main" id="main" tabindex="-1">
+    <!-- DRAFT: our words, written with AI help. The team rewrites the page text. -->
     <section class="sky page-head" aria-labelledby="page-title">
       <h1 id="page-title">Toolkit</h1>
-      <p>Ways to study with AI that you can reuse in any class. Each one says when it helps, gives an example prompt, and spells out what stays your job.</p>
+      <p>Ways to use AI in any class that keep the thinking yours, sorted by the four Ds of AI fluency. Then five small tools to build a prompt, check a claim, protect your privacy and be open about AI help.</p>
+      <nav class="toolkit-jumps" aria-label="On this page">
+        <ul class="chip-list">
+          <li><a class="jump-link" href="#workflows-title">Workflows</a></li>
+          <li><a class="jump-link" href="#tools-title">Tools</a></li>
+        </ul>
+      </nav>
     </section>
 
     <div class="content">
-      <section aria-labelledby="first-title">
-        <h2 id="first-title">Workflows</h2>
-        <p class="section-intro">Copy an example, change it for your class, and keep the thinking your own.</p>
+      <section class="toolkit-section" aria-labelledby="workflows-title">
+        <h2 id="workflows-title">Workflows</h2>
+        <p class="section-intro">Copy an example, change it for your class, and keep the thinking your own. Each one practices one of the four Ds: Delegation, Description, Discernment and Diligence.</p>
         <div id="workflows"></div>
+      </section>
+
+      <section class="toolkit-section" aria-labelledby="tools-title">
+        <h2 id="tools-title">Tools</h2>
+        <p class="section-intro">They run only in this browser tab. Nothing you type is saved or sent anywhere, and no AI is involved: each tool just arranges your own words.</p>
+        <div class="toolkit-tools" id="toolkit-tools"></div>
       </section>
     </div>
   </main>

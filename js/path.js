@@ -25,6 +25,17 @@ const TRAIL_SWAY = [0, 0.75, 1, 0.75, 0, -0.75, -1, -0.75];
 
 // Which of Ember's five stages stands beside each unit's trail, so he grows along the path.
 const UNIT_EMBER_STAGES = [1, 2, 2, 3, 4, 4, 5];
+// How much each unit asks of you. Starter units need no experience, Core units build the
+// four Ds, and Advanced looks at where AI is going. Every unit stays open either way.
+const UNIT_LEVELS = {
+  foundations: "Starter",
+  framework: "Starter",
+  delegation: "Core",
+  description: "Core",
+  discernment: "Core",
+  diligence: "Core",
+  frontier: "Advanced"
+};
 
 // Everything the page keeps track of while it's open.
 const pathPage = {
@@ -194,8 +205,35 @@ function buildUnitHead(state, module, isFirst) {
   const overview = makeButton("button button-quiet button-small lp-unit-overview", "Overview", () => openOverview(module));
   overview.setAttribute("aria-label", "Unit " + module.number + " overview");
   if (typeof makeUnitIcon === "function") head.append(makeUnitIcon(module, "unit-icon-lg"));
-  head.append(title, overview, makeElement("p", "lp-unit-tagline", module.tagline), progress);
+  head.append(title, overview, buildUnitTags(state, module, done < total), makeElement("p", "lp-unit-tagline", module.tagline), progress);
   return head;
+}
+
+// The unit's small tags: how much it asks of you, and Ember's pick from your setup answers
+// ("Ember suggests starting here", then "Then this one") until you finish the unit.
+function buildUnitTags(state, module, unfinished) {
+  const tags = makeElement("p", "lp-unit-tags");
+  const level = UNIT_LEVELS[module.id];
+  if (level) {
+    const tag = makeElement("span", "lp-unit-level", level);
+    tag.dataset.level = level.toLowerCase();
+    tags.append(tag);
+  }
+  const pick = unfinished ? getUnitPick(state, module) : -1;
+  if (pick >= 0) {
+    const tag = makeElement("span", "lp-unit-pick", pick === 0 ? "Ember suggests starting here" : "Ember’s next pick");
+    if (typeof makeIcon === "function") tag.prepend(makeIcon("sparkle", "lp-unit-pick-icon"));
+    tags.append(tag);
+  }
+  return tags;
+}
+
+// Where this unit sits in Ember's suggestion from your setup answers: 0 (start here), 1 (then), or -1.
+function getUnitPick(state, module) {
+  const profile = state.profile || {};
+  if (!profile.onboarded || typeof getStartRecommendation !== "function") return -1;
+  if (!profile.reason && !profile.experience) return -1;
+  return getStartRecommendation(profile).findIndex((unit) => unit.module === module);
 }
 
 // A touchable Ember standing beside a unit's trail, at the stage he'd be by then.

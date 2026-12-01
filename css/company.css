@@ -1,0 +1,168 @@
+/* company.css: the company pages (privacy.html, accessibility.html, project-log.html).
+   Owner: Member C. One calm layout shared by all three, so they read as one family:
+   the page title on the sky with a small "Last updated" line, then an "On this page" list
+   pinned on the left (wide screens) and the answers on the right. The first block is
+   "The short version": the page's key points, each with an icon. The sections below are
+   plain text on one glass card, grouped by space, never by rules. Tokens come from
+   css/styles.css. */
+
+/* The small "Last updated" line under the page title */
+.page-head .updated-line {
+  display: inline-block;
+  max-width: none;
+  line-height: 1.4;
+  margin-top: var(--space-2);
+  padding: 0.25rem 0.75rem;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--raised) 70%, transparent);
+  color: var(--ink-on-sky);
+  font-size: var(--text-small);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.page-head .updated-line::before { content: ""; display: inline-block; width: 0.5rem; height: 0.5rem; margin-right: var(--space-1); border-radius: 50%; background: var(--good); vertical-align: 0.0625rem; }
+
+/* The contents list on the left and the answers on the right */
+.company { padding-top: var(--space-4); }
+.company p { margin: 0; }
+.company li { max-width: none; }
+.company-layout { display: grid; grid-template-columns: minmax(0, 14rem) minmax(0, 1fr); gap: var(--space-5); align-items: start; }
+.company-toc {
+  position: sticky;
+  top: calc(var(--header-height, 0px) + var(--space-4));
+  padding: var(--space-2);
+  border-radius: 20px;
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-glass);
+}
+.company-toc-title { margin: 0 0 var(--space-1) var(--space-1); color: var(--ink-muted); font-size: var(--text-small); font-weight: 600; }
+.company-toc ol { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; counter-reset: toc; }
+.company-toc li { counter-increment: toc; }
+.company-toc a {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: var(--space-1);
+  border-radius: 12px;
+  color: var(--ink);
+  font-size: var(--text-small);
+  font-weight: 500;
+  line-height: 1.35;
+  text-decoration: none;
+  transition: background-color var(--duration-quick) var(--ease-out);
+}
+.company-toc a::before {
+  content: counter(toc);
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  color: var(--ink-muted);
+  font-size: var(--text-micro);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.company-toc a:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); color: var(--ink); text-decoration: none; }
+.company-toc a:focus-visible { outline: 3px solid var(--action); outline-offset: 1px; }
+
+/* The answers: one glass card holding every section */
+.company-body {
+  display: grid;
+  gap: var(--space-5);
+  min-width: 0;
+  padding: var(--space-5);
+  border-radius: var(--radius-stage);
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-glass);
+}
+.company-section { display: grid; gap: var(--space-2); }
+.company-section > h2 {
+  margin: 0;
+  font-size: var(--text-title);
+  line-height: 1.2;
+  letter-spacing: -0.016em;
+  scroll-margin-top: calc(var(--header-height, 0px) + var(--space-4));
+}
+.company-text { display: grid; gap: var(--space-2); max-width: 64ch; color: var(--ink-muted); font-size: var(--text-body); line-height: 1.6; }
+.company-text strong { color: var(--ink); font-weight: 600; }
+
+/* The short version: the page's key points, each with an icon in a soft tile */
+.summary-points { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.summary-point {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 0.75rem;
+  padding: var(--space-2);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--raised) 72%, transparent);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 5%, transparent);
+}
+.point-tile { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 10px; background: var(--accent-wash); color: var(--action-edge); }
+.point-icon { width: 18px; height: 18px; }
+.summary-point strong { display: block; color: var(--ink); font-size: var(--text-ui); font-weight: 600; line-height: 1.35; }
+.summary-point > span:last-child > span { display: block; margin-top: 0.125rem; color: var(--ink-muted); font-size: var(--text-small); line-height: 1.45; }
+
+/* Lists in a section: soft rows with a small accent dot, no browser bullets */
+.company-list { display: grid; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.company-list li {
+  position: relative;
+  padding: 0.625rem var(--space-2) 0.625rem 2.25rem;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--ink) 3.5%, transparent);
+  color: var(--ink);
+  font-size: var(--text-ui);
+  line-height: 1.5;
+}
+.company-list li::before { content: ""; position: absolute; left: var(--space-2); top: 1.1rem; width: 6px; height: 6px; border-radius: 50%; background: var(--action); }
+.company-list li strong { font-weight: 600; }
+.company-list code { padding: 0 0.25rem; border-radius: 4px; background: var(--raised); font-size: 0.92em; }
+
+/* The project log: a table on soft rows */
+.log-table-wrap { overflow-x: auto; border-radius: 16px; background: color-mix(in srgb, var(--ink) 3%, transparent); }
+.log-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--text-small); }
+.log-table th { padding: 0.75rem var(--space-2); color: var(--ink-muted); font-weight: 600; text-align: left; white-space: nowrap; }
+.log-table td { padding: 0.75rem var(--space-2); color: var(--ink); line-height: 1.5; vertical-align: top; }
+.log-table tbody tr:nth-child(odd) td { background: color-mix(in srgb, var(--raised) 70%, transparent); }
+.log-table td:first-child { white-space: nowrap; font-weight: 600; font-variant-numeric: tabular-nums; }
+.log-table td:nth-child(2) { white-space: nowrap; }
+.log-who { display: inline-flex; padding: 0.125rem var(--space-1); border-radius: var(--radius-pill); background: var(--accent-wash); color: var(--action-edge); font-weight: 600; }
+.log-ai { color: var(--ink-muted); }
+.log-status { color: var(--ink-muted); font-size: var(--text-small); }
+
+/* The lattice loader: nine dots, the outer eight lit in turn around the edge */
+.lattice { display: inline-flex; align-items: center; gap: 0.625rem; padding: var(--space-2) 0; color: var(--ink-muted); font-size: var(--text-small); font-weight: 600; }
+.lattice-grid { display: grid; grid-template-columns: repeat(3, 6px); gap: 3px; }
+.lattice-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--action); opacity: 0.18; animation: lattice-on 864ms cubic-bezier(0.77, 0, 0.175, 1) infinite; }
+.lattice-dot[data-hole] { animation: none; opacity: 0.08; }
+@keyframes lattice-on { 0%, 100% { opacity: 0.18; } 18%, 42% { opacity: 1; } 62% { opacity: 0.18; } }
+@media (prefers-reduced-motion: reduce) { .lattice-dot { animation-duration: 1400ms; animation-delay: 0ms !important; } }
+html[data-motion="off"] .lattice-dot { animation: none; opacity: 0.5; }
+
+/* Narrower screens: no contents list, one column */
+@media (max-width: 899px) {
+  .company-layout { grid-template-columns: minmax(0, 1fr); }
+  .company-toc { display: none; }
+}
+@media (max-width: 639px) {
+  .company-body { padding: var(--space-3); }
+  .summary-points { grid-template-columns: minmax(0, 1fr); }
+  /* The log becomes stacked entries: the date and who on one line, the work under it */
+  .log-table-wrap { overflow: visible; background: none; }
+  .log-table, .log-table tbody, .log-table tr, .log-table td { display: block; }
+  .log-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .log-table tbody { display: grid; gap: var(--space-1); }
+  .log-table tr { padding: var(--space-2); border-radius: 14px; background: color-mix(in srgb, var(--raised) 72%, transparent); }
+  .log-table tbody tr:nth-child(odd) td { background: none; }
+  .log-table td { padding: 0; }
+  .log-table td:first-child, .log-table td:nth-child(2) { display: inline-block; margin-bottom: var(--space-1); }
+  .log-table td:first-child { margin-right: var(--space-1); }
+  .log-table td.log-ai { margin-top: var(--space-1); font-size: var(--text-micro); }
+}

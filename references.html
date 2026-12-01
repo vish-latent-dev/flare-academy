@@ -7,6 +7,17 @@
   <script src="js/ripple-transition.js"></script>
   <title>References | Flare Academy</title>
   <meta name="description" content="Sources, licenses, technology used, how we used AI, and our required documents.">
+  <!-- Link previews (Open Graph): the picture and words a chat app or social site shows for a shared link.
+       The image path is relative; make it a full address once the site has its final, team-ID-only URL. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Flare Academy">
+  <meta property="og:title" content="References | Flare Academy">
+  <meta property="og:description" content="Sources, licenses, technology used, how we used AI, and our required documents.">
+  <meta property="og:image" content="assets/brand/social-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Flare Academy: Learn AI. Think critically. Take responsibility.">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/brand/favicon-64.png" type="image/png">
   <link rel="apple-touch-icon" href="assets/brand/touch-icon-180.png">
   <link rel="stylesheet" href="css/styles.css">
@@ -42,87 +53,143 @@
       <h1 id="page-title">References</h1>
       <p class="refs-lead">Where our lessons come from, what we’re allowed to use, how we built the site and how we used AI along the way.</p>
       <p class="refs-facts" id="refs-facts"></p>
+      <p class="refs-updated">Last updated <time datetime="2026-11-30">30 November 2026</time></p>   <!-- change this date whenever the page changes -->
     </section>
 
-    <nav class="refs-jump" aria-label="On this page">
-      <a href="#sources-title">Sources</a>
-      <a href="#questions-title">Quiz questions</a>
-      <a href="#assets-title">Credits</a>
-      <a href="#licenses-title">Licenses</a>
-      <a href="#ai-title">How we used AI</a>
-      <a href="#documents-title">Documents</a>
-    </nav>
-
-    <section class="refs-section refs-sources" aria-labelledby="sources-title">
-      <div class="refs-section-head">
-        <h2 id="sources-title">Sources by unit</h2>
-        <p>APA 7th edition. Before we submit, a teammate opens each source and confirms it says what our lesson claims. A tick marks each one that’s done.</p>
-      </div>
-      <p class="refs-status" id="refs-status" hidden></p>
-      <div class="refs-tools">
-        <label class="refs-search">
-          <span class="visually-hidden">Search sources</span>
-          <input id="refs-search" type="search" placeholder="Search by author, title or website" autocomplete="off">
-        </label>
-        <div class="refs-filters" id="refs-filters" role="group" aria-label="Show sources for"></div>
-      </div>
-      <div class="refs-groups" id="source-groups"></div>
-      <p class="refs-empty" id="refs-empty" hidden>No sources match that search.</p>
-      <p class="visually-hidden" id="refs-announcer" aria-live="polite"></p>
-    </section>
-
-    <section class="refs-section" aria-labelledby="questions-title">
-      <div class="refs-section-head">
-        <h2 id="questions-title">How our questions were made</h2>
-        <p>Each question names where it came from and the source it rests on. Our questions were drafted with Claude Code (AI) from the cited sources, not copied from a question bank. Before we submit, two teammates review each question and open its source. Until then, every question is a draft.</p>
-      </div>
-      <div class="refs-origins" id="question-totals"></div>
-    </section>
-
-    <div class="refs-facts-grid">
-      <section class="refs-note refs-note-wide" aria-labelledby="assets-title">
-        <h2 id="assets-title">Asset and animation credits</h2>
+    <div class="refs-layout">
+      <nav class="refs-jump" aria-labelledby="refs-jump-title">
+        <p class="refs-jump-title" id="refs-jump-title">On this page</p>
         <ul>
-          <li><strong>Ember the phoenix</strong>: AI-generated layered art (body, head, eyes, five mood faces, wings and tail) that Member C made with ChatGPT image generation (tool to confirm), compressed to WebP by Claude Code. Ember’s rig, poses and reactions (<code>js/ember-art.js</code>, <code>css/phoenix.css</code>) were drafted with Claude Code (AI). The poses were inspired by published writing on how learning apps design characters; no art, motion or sound was copied.</li>
-          <li><strong>Flare Academy flame mark and wordmark</strong>: AI-generated art that Member C made (image tool to confirm); Claude Code cropped, recoloured and exported it.</li>
-          <li><strong>Lesson diagrams</strong> (like how AI, machine learning and generative AI nest): built from page elements and CSS, with no pictures, drafted with Claude Code (AI).</li>
-          <li><strong>Page motion</strong>: the ripple when you open a unit (<code>js/ripple-transition.js</code>) and the scroll choreography on the home page (<code>js/scroll-choreography.js</code>) are our own plain-JavaScript versions of two effects from the Componentry component library, drafted with Claude Code (AI). We used none of that library’s code, which needs React; ours uses the browser’s own View Transitions.</li>
-          <li><strong>Interface icons</strong> (the flame, star and other small icons): Pikaicons. (2026). <i>Pika Icons</i> (Free pack, Version 0.1.0) [Icon set]. <a href="https://pikaicons.com/free-icons" rel="noopener">https://pikaicons.com/free-icons</a>. Used under the MIT License, copyright 2026 Pikaicons; the license notice is kept in our icon file.</li>
+          <li><a href="#documents-title">Submission documents</a></li>
+          <li><a href="#sources-title">Learning sources</a></li>
+          <li><a href="#assets-title">Art and design credits</a></li>
+          <li><a href="#tech-title">Technology</a></li>
+          <li><a href="#licenses-title">Permissions and licenses</a></li>
+          <li><a href="#ai-title">AI help and review</a></li>
+          <li><a href="#evidence-title">Development evidence</a></li>
         </ul>
-        <p>We use no stock photos and no TSA or school logos. Every asset, its maker and any AI help is listed in our asset register.</p>
-      </section>
+      </nav>
 
-      <section class="refs-note" aria-labelledby="permissions-title">
-        <h2 id="permissions-title">Permissions</h2>
-        <p>So far we use no copyrighted text, images or sound that needs written permission. If that changes, the permission is recorded here.</p>
-      </section>
+      <div class="refs-body">
+        <section class="refs-section refs-documents" aria-labelledby="documents-title">
+          <div class="refs-section-head">
+            <h2 id="documents-title">Submission documents</h2>
+            <p>The TSA Webmaster guide asks every entry’s reference page for four things. Here is where each one is.</p>
+          </div>
+          <ul class="refs-checklist">
+            <li data-state="done">
+              <span class="refs-check-mark" aria-hidden="true"></span>
+              <span class="refs-check-words"><strong>Every source we used</strong><span><span data-refs="source-count">All</span> sources, listed under <a href="#sources-title">Learning sources</a></span></span>
+              <span class="refs-check-state">Listed</span>
+            </li>
+            <li data-state="done">
+              <span class="refs-check-mark" aria-hidden="true"></span>
+              <span class="refs-check-words"><strong>Written permission for copyrighted material</strong><span>None needed so far; see <a href="#permissions-title">Permissions</a></span></span>
+              <span class="refs-check-state">None needed</span>
+            </li>
+            <li data-state="pending">
+              <span class="refs-check-mark" aria-hidden="true"></span>
+              <span class="refs-check-words"><strong>Student Copyright Checklist</strong><span>PDF, 1 page. We’ll fill in the official form and link it here.</span></span>
+              <span class="refs-check-state">Not finished yet</span>
+            </li>
+            <li data-state="pending">
+              <span class="refs-check-mark" aria-hidden="true"></span>
+              <span class="refs-check-words"><strong>Resources and AI Reflection</strong><span>PDF, up to 4 pages. We’ll fill in the official form and link it here.</span></span>
+              <span class="refs-check-state">Not finished yet</span>
+            </li>
+          </ul>
+          <h3 class="refs-subhead">Event rules we build to</h3>
+          <ul class="refs-plain">
+            <li>Written by hand in plain HTML, CSS and JavaScript: no website builder, content management system or framework.</li>
+            <li>Built during the 2026 to 2027 school year. Every change since the first day is in our Git history.</li>
+            <li>Every page opens without an account, a login or a password.</li>
+            <li>Nothing on the site runs a live AI. Any made-up AI answer is labeled as a practice example written by our team.</li>
+          </ul>
+        </section>
 
-      <section class="refs-note" aria-labelledby="licenses-title">
-        <h2 id="licenses-title">Licenses</h2>
-        <p><strong>Lesson content:</strong> Lessons adapt the AI Fluency Framework by Rick Dakan, Joseph Feller and Anthropic (2025), licensed <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="noopener">CC BY-NC-SA 4.0</a>. Changes: rewritten for high school students, with original examples and activities. Our lessons are shared under the same license.</p>
-        <p><strong>Code:</strong> MIT License.</p>
-        <p><strong>Icons:</strong> Pika Icons free pack by Pikaicons, MIT License.</p>
-      </section>
+        <section class="refs-section refs-sources" aria-labelledby="sources-title">
+          <div class="refs-section-head">
+            <h2 id="sources-title">Learning sources</h2>
+            <p>Every source our lessons, quiz questions and Toolkit tools rest on, in APA 7th edition, grouped by unit. Each one says where we use it. Before we submit, a teammate opens each source and confirms it says what our lesson claims; a tick marks each one that’s done.</p>
+          </div>
+          <p class="refs-status" id="refs-status" hidden></p>
+          <div class="refs-tools">
+            <label class="refs-search">
+              <span class="visually-hidden">Search sources</span>
+              <input id="refs-search" type="search" placeholder="Search by author, title or website" autocomplete="off">
+            </label>
+            <div class="refs-filters" id="refs-filters" role="group" aria-label="Show sources for"></div>
+          </div>
+          <div class="refs-groups" id="source-groups"></div>
+          <p class="refs-empty" id="refs-empty" hidden>No sources match that search.</p>
+          <p class="visually-hidden" id="refs-announcer" aria-live="polite"></p>
+        </section>
 
-      <section class="refs-note" aria-labelledby="tech-title">
-        <h2 id="tech-title">Technology used</h2>
-        <p>Plain HTML, CSS and JavaScript. Much of the code was drafted with Claude Code, as described below, and our AI-use log records which parts. No frameworks, outside libraries, web fonts or trackers. Hosted on GitHub Pages, with our version history in Git.</p>
-      </section>
+        <section class="refs-section" aria-labelledby="assets-title">
+          <div class="refs-section-head">
+            <h2 id="assets-title">Art, diagrams, animation and design credits</h2>
+          </div>
+          <ul class="refs-plain">
+            <li><strong>Ember the phoenix</strong>: AI-generated layered art (body, head, eyes, five mood faces, wings and tail) that Member C made with ChatGPT image generation (tool to confirm), compressed to WebP by Claude Code. Ember’s rig, poses and reactions (<code>js/ember-art.js</code>, <code>css/phoenix.css</code>) were drafted with Claude Code (AI). The poses were inspired by published writing on how learning apps design characters; no art, motion or sound was copied.</li>
+            <li><strong>Flare Academy flame mark and wordmark</strong>: AI-generated art that Member C made (image tool to confirm); Claude Code cropped, recoloured and exported it.</li>
+            <li><strong>Lesson diagrams</strong> (like how AI, machine learning and generative AI nest): built from page elements and CSS, with no pictures, drafted with Claude Code (AI).</li>
+            <li><strong>Page motion</strong>: the ripple when you open a unit (<code>js/ripple-transition.js</code>) and the scroll choreography on the home page (<code>js/scroll-choreography.js</code>) are our own plain-JavaScript versions of two effects from the Componentry component library, drafted with Claude Code (AI). We used none of that library’s code, which needs React; ours uses the browser’s own View Transitions.</li>
+            <li><strong>Interface icons</strong> (the flame, star and other small icons): Pikaicons. (2026). <i>Pika Icons</i> (Free pack, Version 0.1.0) [Icon set]. <a href="https://pikaicons.com/free-icons" rel="noopener">https://pikaicons.com/free-icons</a>. Used under the MIT License, copyright 2026 Pikaicons; the license notice is kept in our icon file.</li>
+          </ul>
+          <p>We use no stock photos and no TSA or school logos. Every asset, its maker and any AI help is listed in our asset register.</p>
+        </section>
 
-      <section class="refs-note refs-note-wide" aria-labelledby="ai-title">
-        <h2 id="ai-title">How we used AI</h2>
-        <p>We used Claude (Anthropic), including Claude Code, to help plan the project, draft lessons and quiz questions, and draft code. Our rules before we submit: we choose what to build, we rewrite every lesson in our own words, we check every fact against a source we opened, and we don’t publish code none of us can explain. Text still marked as a draft hasn’t been through those steps yet. Every AI session is recorded in our AI-use log, and our Resources and AI Reflection explains what we kept, changed and rejected.</p>
-        <p>Nothing on this site runs a live AI. Any made-up AI answer is labeled as a practice example written by our team.</p>
-      </section>
+        <section class="refs-section" aria-labelledby="tech-title">
+          <div class="refs-section-head">
+            <h2 id="tech-title">Technology and development resources</h2>
+          </div>
+          <ul class="refs-plain">
+            <li><strong>Code:</strong> plain HTML, CSS and JavaScript, with no frameworks, outside libraries, web fonts or trackers. Your progress is saved only in your own browser.</li>
+            <li><strong>Hosting and history:</strong> GitHub Pages, with every change recorded in Git.</li>
+            <li><strong>Checks:</strong> our own script, <code>tools/check-site.cjs</code> (run with Node.js), checks links, pages and leftover draft markers before we publish.</li>
+            <li><strong>Fonts:</strong> none downloaded. Pages use the fonts already on your device (San Francisco on Apple devices, Segoe UI on Windows, Roboto on Android).</li>
+            <li><strong>Icons:</strong> the Pika Icons free pack (credited above).</li>
+            <li><strong>Built with AI help, not run with it:</strong> we used Claude Code (Anthropic), an AI coding tool, while building the site, as described under <a href="#ai-title">AI help and review</a>. The finished site runs no AI of any kind.</li>
+          </ul>
+        </section>
 
-      <section class="refs-note refs-note-wide" aria-labelledby="documents-title">
-        <h2 id="documents-title">Required documents</h2>
-        <ul class="refs-docs">
-          <li><strong>Student Copyright Checklist (PDF, 1 page)</strong><span class="refs-pending">Not finished yet: we’ll fill in the official form and link it here</span></li>
-          <li><strong>Resources and AI Reflection (PDF, up to 4 pages)</strong><span class="refs-pending">Not finished yet: we’ll fill in the official form and link it here</span></li>
-          <li><strong>Project log</strong><span class="refs-pending">Not linked yet</span></li>
-        </ul>
-      </section>
+        <section class="refs-section" aria-labelledby="licenses-title">
+          <div class="refs-section-head">
+            <h2 id="licenses-title">Permissions and licenses</h2>
+          </div>
+          <h3 class="refs-subhead" id="permissions-title">Permissions</h3>
+          <p>So far we use no copyrighted text, images or sound that needs written permission. If that changes, the permission is recorded here.</p>
+          <h3 class="refs-subhead">Licenses</h3>
+          <p><strong>Lesson content:</strong> Lessons adapt the AI Fluency Framework by Rick Dakan, Joseph Feller and Anthropic (2025), licensed <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="noopener">CC BY-NC-SA 4.0</a>. Changes: rewritten for high school students, with original examples and activities. Our lessons are shared under the same license.</p>
+          <p><strong>Code:</strong> MIT License.</p>
+          <p><strong>Icons:</strong> Pika Icons free pack by Pikaicons, MIT License.</p>
+        </section>
+
+        <section class="refs-section" aria-labelledby="ai-title">
+          <div class="refs-section-head">
+            <h2 id="ai-title">AI help and review</h2>
+          </div>
+          <p>We used Claude (Anthropic), including Claude Code, to help plan the project, draft lessons and quiz questions, and draft code. Our rules before we submit: we choose what to build, we rewrite every lesson in our own words, we check every fact against a source we opened, and we don’t publish code none of us can explain. Text still marked as a draft hasn’t been through those steps yet. Every AI session is recorded in our AI-use log, and our Resources and AI Reflection explains what we kept, changed and rejected.</p>
+          <p>Nothing on this site runs a live AI. Any made-up AI answer is labeled as a practice example written by our team.</p>
+          <h3 class="refs-subhead" id="questions-title">How our quiz questions were made</h3>
+          <p>Each question names where it came from and the source it rests on. Our questions were drafted with Claude Code (AI) from the cited sources, not copied from a question bank. Before we submit, two teammates review each question and open its source. Until then, every question is a draft.</p>
+          <div class="refs-origins" id="question-totals"></div>
+        </section>
+
+        <section class="refs-section" aria-labelledby="evidence-title">
+          <div class="refs-section-head">
+            <h2 id="evidence-title">Development evidence</h2>
+            <p>Records of how we built the site. These aren’t TSA forms; they back up what the forms say.</p>
+          </div>
+          <ul class="refs-checklist">
+            <li data-state="done">
+              <span class="refs-check-mark" aria-hidden="true"></span>
+              <span class="refs-check-words"><strong><a href="project-log.html">Project log</a></strong><span>Our dated record of what we built, decided and changed. Teammates add their own entries as we work.</span></span>
+              <span class="refs-check-state">In progress</span>
+            </li>
+          </ul>
+        </section>
+      </div>
     </div>
   </main>
 

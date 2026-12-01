@@ -10,25 +10,32 @@ const APP_LINKS = [
   { page: "progress", label: "Progress", href: "progress.html", icon: "progress" }
 ];
 
-// The landing page's few links: two jumps down the page and the learning path.
+// The landing page's few links: two jumps down the page, the learning path, and the two
+// pages judges and teachers look for first (About and References).
 const LANDING_LINKS = [
-  { label: "How it works", href: "#how-it-works" },
-  { label: "Skills", href: "#skills" },
-  { label: "Your path", href: "learn.html" }
+  { label: "How it works", href: "#how-it-works", jump: true },
+  { label: "Skills", href: "#skills", jump: true },
+  { label: "Your path", href: "learn.html" },
+  { label: "About", href: "about.html" },
+  { label: "References", href: "references.html" }
 ];
 
 
 // The Resources menu: support pages that don't need a spot in the main row.
 const RESOURCE_LINKS = [
+  { page: "about", label: "About Flare", href: "about.html", note: "Who it’s for and how it works", icon: "info" },
   { page: "references", label: "References", href: "references.html", note: "Sources, credits and licenses", icon: "file" },
-  { page: "help", label: "Help", href: "help.html", note: "How lessons, XP and saving work", icon: "question" }
+  { page: "help", label: "Help", href: "help.html", note: "How lessons, XP and saving work", icon: "question" },
+  { page: "project-log", label: "Project log", href: "project-log.html", note: "How the site was built, by date", icon: "calendar" },
+  { page: "privacy", label: "Privacy", href: "privacy.html", note: "What’s saved, and what never is", icon: "shield" },
+  { page: "accessibility", label: "Accessibility", href: "accessibility.html", note: "How it works for every student", icon: "people" }
 ];
 
 // The footer's three groups of links.
 const FOOTER_GROUPS = [
-  { title: "Academy", links: [{ label: "Learn", href: "learn.html" }, { label: "Toolkit", href: "toolkit.html" }] },
-  { title: "Your learning", links: [{ label: "Progress", href: "progress.html" }, { label: "Help", href: "help.html" }] },
-  { title: "Project", links: [{ label: "References", href: "references.html" }, { label: "Licenses", href: "references.html#licenses-title" }, { label: "How we used AI", href: "references.html#ai-title" }] }
+  { title: "Learn", links: [{ label: "Your path", href: "learn.html" }, { label: "Toolkit", href: "toolkit.html" }, { label: "Progress", href: "progress.html" }, { label: "Help", href: "help.html" }] },
+  { title: "Company", links: [{ label: "About Flare", href: "about.html" }, { label: "Project log", href: "project-log.html" }, { label: "Privacy", href: "privacy.html" }, { label: "Accessibility", href: "accessibility.html" }] },
+  { title: "Sources", links: [{ label: "References", href: "references.html" }, { label: "Licenses", href: "references.html#licenses-title" }, { label: "How we used AI", href: "references.html#ai-title" }] }
 ];
 
 const EMBER_IMAGE = "assets/phoenix.svg";  // a still Ember, used only if js/ember-art.js fails to load
@@ -155,6 +162,75 @@ function renderSiteHeader() {
   header.addEventListener("keydown", closeMenuOnEscape);
   document.addEventListener("click", closeResourcesOnOutsideClick);
   watchHeaderScroll(header);
+  attachDock(header.querySelector(".site-nav .nav-list"), "x", ".nav-link");
+  attachDock(document.querySelector(".app-nav-list"), "y", ".app-nav-link > .app-icon");   // the sidebar sits outside the header
+}
+
+// Names where one contents link sits against the section you're reading.
+function getContentsState(index, here) {
+  if (index < here) return "passed";
+  if (index === here) return "here";
+  return "ahead";
+}
+
+// Turns each "On this page" list into a branched menu: a trunk with a curved branch to every
+// section, lit from the top down to the section you're reading as you scroll (styles.css).
+function setupBranchedContents() {
+  document.querySelectorAll(".company-toc ol, .help-toc ol").forEach((list) => {
+    const links = Array.from(list.querySelectorAll("a[href^='#']"));
+    const targets = links.map((link) => document.getElementById(link.getAttribute("href").slice(1)));
+    if (!links.length || targets.some((target) => !target)) return;
+    list.classList.add("branch-toc");
+    let frame = 0;
+    // Finds the last section whose heading has passed the reading line, and lights the path to it.
+    const update = () => {
+      frame = 0;
+      const line = window.innerHeight * 0.3;
+      let here = 0;
+      targets.forEach((target, index) => { if (target.getBoundingClientRect().top <= line) here = index; });
+      links.forEach((link, index) => {
+        link.parentElement.dataset.state = getContentsState(index, here);
+        if (index === here) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      });
+    };
+    window.addEventListener("scroll", () => { if (!frame) frame = requestAnimationFrame(update); }, { passive: true });
+    update();
+  });
+}
+
+// How far the dock's pull reaches from the pointer, in px, and the most a part grows.
+const DOCK_REACH = 110;
+const DOCK_BOOST = { x: 0.12, y: 0.28 };
+
+// True when the dock effect may run: a mouse or trackpad, and motion allowed.
+function dockAllowed() {
+  const motion = typeof fxMotionAllowed === "function" ? fxMotionAllowed() : !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  return motion && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+}
+
+// Gives a row of navigation a smooth, magnetic dock feel, like the Mac's Dock: the part under
+// the pointer grows a little, its neighbours grow less, and everything eases back when the
+// pointer leaves. "x" is a row (the landing links), "y" a column (the sidebar's icons).
+function attachDock(list, axis, selector) {
+  if (!list || !dockAllowed()) return;
+  let pointer = null;
+  let frame = 0;
+  // Sets each part's size from how close its centre is to the pointer (a smooth cosine falloff).
+  const paint = () => {
+    frame = 0;
+    list.querySelectorAll(selector).forEach((part) => {
+      const box = part.getBoundingClientRect();
+      const centre = axis === "x" ? box.left + box.width / 2 : box.top + box.height / 2;
+      const distance = pointer === null ? Infinity : Math.abs(pointer - centre);
+      const pull = distance < DOCK_REACH ? (1 + Math.cos((Math.PI * distance) / DOCK_REACH)) / 2 : 0;
+      part.style.setProperty("--dock", (pull * DOCK_BOOST[axis]).toFixed(3));
+    });
+  };
+  const schedule = () => { if (!frame) frame = requestAnimationFrame(paint); };
+  list.classList.add("dock", "dock-" + axis);
+  list.addEventListener("pointermove", (event) => { pointer = axis === "x" ? event.clientX : event.clientY; schedule(); });
+  list.addEventListener("pointerleave", () => { pointer = null; schedule(); });
 }
 
 // The landing page's floating pill: the brand, a few links into the page, and Start
@@ -195,7 +271,7 @@ function buildLandingNav() {
   ctaItem.append(cta);
   list.append(ctaItem);
   LANDING_LINKS.forEach((link) => {
-    const item = makeElement("li");
+    const item = makeElement("li", link.jump ? "nav-jump" : "");
     const anchor = makeElement("a", "nav-link", link.label);
     anchor.href = link.href;
     item.append(anchor);
@@ -753,6 +829,7 @@ function startSharedLayout() {
   applySettings();
   applyStage();
   renderSiteHeader();
+  setupBranchedContents();
   renderFooter();
   showStorageMessage();
   if (typeof startEmber === "function") startEmber();

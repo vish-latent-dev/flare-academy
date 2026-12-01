@@ -132,5 +132,16 @@ const SOURCES = [
     modules: [],
     checked: false,
     linkCheck: { status: "ok", date: "2026-11-30", by: "automated (Claude Code)" }
+  },
+  // Used by the Toolkit's Cite AI helper (APA format). Not cited by a lesson yet, so "modules" is empty.
+  {
+    id: "src-apa-genai",
+    lead: "McAdoo, T., Denneny, S., & Lee, C. (2025, September 9).",
+    title: "Citing generative AI in APA Style: Part 1—Reference formats",
+    tail: ". APA Style.",
+    url: "https://apastyle.apa.org/blog/cite-generative-ai-references",
+    modules: [],
+    checked: false,
+    linkCheck: { status: "blocked", date: "2026-11-30", by: "automated (Claude Code)", note: "The live page answers 200 but shows automated readers a bot check instead of the post, so its text was read from the Internet Archive copy of 2026-11-23. A teammate should open it in a normal browser." }
   }
 ];

@@ -613,6 +613,112 @@ function makePathIndex() {
   return index;
 }
 
+/* ---------- Unit illustrations: one small picture of each unit's big idea ---------- */
+// Each card in the stack shows a tiny, quiet picture of what its unit teaches, drawn from page
+// elements (no images, no innerHTML) in the unit's colour. They're decoration only, hidden from
+// screen readers, since the card's words already say the same.
+// DRAFT: our words. The labels inside the pictures are examples for the team to check.
+
+// Unit 1, how AI works: a sentence missing its last word, and the model's guesses as bars.
+function buildPredictArt() {
+  const art = makeElement("div", "uart-predict");
+  art.append(makeElement("p", "uart-line", "The cat sat on the ___"));
+  [["mat", 78], ["sofa", 17], ["moon", 2]].forEach(([word, share]) => {
+    const row = makeElement("div", "uart-bar-row");
+    const bar = makeElement("span", "uart-bar");
+    bar.style.setProperty("--share", share + "%");
+    row.append(makeElement("span", "uart-bar-word", word), bar, makeElement("span", "uart-bar-num", share + "%"));
+    art.append(row);
+  });
+  return art;
+}
+
+// Unit 2, the framework: the 4Ds as four tiles, each in the colour of the unit that teaches it.
+function buildFourDsArt() {
+  const art = makeElement("div", "uart-fourds");
+  [["Delegation", 3], ["Description", 4], ["Discernment", 5], ["Diligence", 6]].forEach(([name, unit]) => {
+    const tile = makeElement("span", "uart-d");
+    tile.style.setProperty("--d", "var(--unit-" + unit + "-b)");
+    tile.append(makeElement("b", "", "D"), makeElement("span", "", name));
+    art.append(tile);
+  });
+  return art;
+}
+
+// Unit 3, delegation: three ways to work, each a bar split between you and the AI.
+function buildDelegateArt() {
+  const art = makeElement("div", "uart-delegate");
+  [["Automation", 20], ["Augmentation", 55], ["Agency", 80]].forEach(([mode, you]) => {
+    const row = makeElement("div", "uart-mode");
+    const split = makeElement("span", "uart-split");
+    split.style.setProperty("--you", you + "%");
+    row.append(makeElement("span", "uart-mode-name", mode), split);
+    art.append(row);
+  });
+  const key = makeElement("p", "uart-key");
+  key.append(makeElement("span", "uart-key-you", "You"), makeElement("span", "uart-key-ai", "AI"));
+  art.append(key);
+  return art;
+}
+
+// Unit 4, description: one prompt with its context, task and format picked out.
+function buildPromptArt() {
+  const art = makeElement("div", "uart-prompt");
+  const bubble = makeElement("p", "uart-bubble");
+  [["Context", "I’m in 10th-grade history."], ["Task", "Quiz me on the causes of WWI,"], ["Format", "one question at a time."]].forEach(([part, words]) => {
+    const piece = makeElement("span", "uart-part");
+    piece.append(makeElement("span", "uart-part-label", part), makeElement("span", "uart-part-words", words));
+    bubble.append(piece);
+  });
+  art.append(bubble);
+  return art;
+}
+
+// Unit 5, discernment: an AI answer whose citation is flagged to check before trusting it.
+function buildCheckArt() {
+  const art = makeElement("div", "uart-check");
+  const answer = makeElement("p", "uart-answer");
+  answer.append(document.createTextNode("Most teens sleep under 7 hours "), makeElement("mark", "uart-cite", "(Lee, 2021)"), document.createTextNode("."));
+  const flags = makeElement("div", "uart-flags");
+  ["Does it exist?", "Does it say that?"].forEach((text) => flags.append(makeElement("span", "uart-flag", text)));
+  art.append(makeElement("p", "uart-tag", "AI answer"), answer, flags);
+  return art;
+}
+
+// Unit 6, diligence: a permission prompt, because every Allow is a choice.
+function buildAllowArt() {
+  const art = makeElement("div", "uart-allow");
+  const box = makeElement("div", "uart-dialog");
+  const buttons = makeElement("div", "uart-buttons");
+  buttons.append(makeElement("span", "uart-btn", "Don’t allow"), makeElement("span", "uart-btn uart-btn-main", "Allow"));
+  box.append(makeElement("p", "uart-dialog-title", "Let this app read your files?"), buttons);
+  art.append(box);
+  return art;
+}
+
+// Unit 7, the frontier: an agent's loop, with you approving the plan before it acts.
+function buildAgentArt() {
+  const art = makeElement("div", "uart-agent");
+  [["Plan", "uart-node"], ["→", "uart-arrow"], ["You approve", "uart-node uart-node-you"],
+   ["↑", "uart-arrow"], ["", ""], ["↓", "uart-arrow"],
+   ["Check", "uart-node"], ["←", "uart-arrow"], ["Act", "uart-node"]].forEach(([text, className]) => {
+    art.append(makeElement("span", className, text));
+  });
+  return art;
+}
+
+const UNIT_ART = [buildPredictArt, buildFourDsArt, buildDelegateArt, buildPromptArt, buildCheckArt, buildAllowArt, buildAgentArt];
+
+// Builds the picture panel for one unit's card (nothing if that unit has no picture).
+function buildUnitArt(index) {
+  const builder = UNIT_ART[index];
+  if (!builder) return null;
+  const panel = makeElement("span", "unit-art");
+  panel.setAttribute("aria-hidden", "true");
+  panel.append(builder());
+  return panel;
+}
+
 // Builds the stage around the list: the heading and the index on the left, and on the right the
 // deck, where each unit's row (still the real link) becomes a card in a stack.
 function buildPathStage(section) {
@@ -629,7 +735,13 @@ function buildPathStage(section) {
   scene.append(stage);
   inner.append(scene);
   const rows = Array.from(list.children);
-  rows.forEach((row, i) => row.style.setProperty("--deck-a", "var(--unit-" + MODULES[i].number + "-a)"));
+  rows.forEach((row, i) => {
+    row.style.setProperty("--deck-a", "var(--unit-" + MODULES[i].number + "-a)");
+    row.style.setProperty("--deck-b", "var(--unit-" + MODULES[i].number + "-b)");
+    const art = buildUnitArt(i);
+    const link = row.querySelector(".unit-link");
+    if (art && link && !link.querySelector(".unit-art")) link.append(art);
+  });
   return { section, scene, deck, rows, marks: Array.from(index.children), here: -1 };
 }
 

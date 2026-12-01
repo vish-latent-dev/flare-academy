@@ -672,7 +672,7 @@ registerModule({
         ]
       },
       choices: [
-        { id: "a", text: "It’s all skill, because adding more words to a prompt always improves the answer", explanation: "Not quite. Length isn’t the skill. The opening line adds words but tells the AI nothing about Theo’s goal." },
+        { id: "a", text: "It’s mostly skill, because adding more words to a prompt tends to improve the answer",explanation: "Not quite. Length isn’t the skill. The opening line adds words but tells the AI nothing about Theo’s goal." },
         { id: "b", text: "The class-rule line is a trick, because an AI can’t enforce your school’s rules", explanation: "Not quite. The rule isn’t there for the AI to enforce. It limits what Theo asks for, a Delegation choice that matters with any tool." },
         { id: "c", text: "The audience line is a trick, because newer models can already tell who you are", explanation: "Not quite. Newer models may need less spelled out, but no model can know your grade or assignment unless you say so." },
         { id: "d", text: "The flattery and tip are tricks; the audience, rule and evidence request are skills", explanation: "Correct. The opener adds no real information, so whatever it does for one model may do nothing for the next. Saying who it’s for, what’s allowed and what you’ll check works with any tool." }
@@ -696,7 +696,7 @@ registerModule({
         { id: "a", text: "Partly true: with fewer errors to catch, Discernment matters less, though Diligence still applies", explanation: "Not quite. Rarer errors are harder to spot, and a polished answer makes it easier to skip checking. Discernment matters at least as much." },
         { id: "b", text: "Not true: you may spell out less, but you still set the goal, judge and own the result", explanation: "Correct. Better models change how much you must describe and which mistakes to watch for. Someone still has to choose the goal, explain it, judge the result and take responsibility." },
         { id: "c", text: "Partly true: a model that understands vague requests makes careful Description unnecessary", explanation: "Not quite. A model can guess better, but it still can’t know your goal, audience or class rules unless you describe them." },
-        { id: "d", text: "True: the 4Ds were tricks for older chatbots, and tricks expire whenever models change", explanation: "Not quite. Tricks are tied to one tool. The 4Ds are ways of thinking, like knowing your goal and checking results, that worked even before chatbots." }
+        { id: "d", text: "True: the 4Ds were tricks for older chatbots, and tricks tend to expire as models change",explanation: "Not quite. Tricks are tied to one tool. The 4Ds are ways of thinking, like knowing your goal and checking results, that worked even before chatbots." }
       ],
       answer: "b",
       source: { id: "src-aif-course", section: "Introduction to AI Fluency; Conclusion" },
@@ -745,7 +745,7 @@ registerModule({
       choices: [
         { id: "a", text: "Automation, because Kai gave one clear instruction for the AI to carry out", explanation: "Not quite. Kai did give an instruction, but what follows is a back-and-forth where both sides add ideas, not a task handed off and checked." },
         { id: "b", text: "Agency, because the AI asked its own follow-up question without being told to", explanation: "Not quite. Asking a question inside a live chat isn’t acting on its own. Agency means Kai set it up earlier to handle tasks independently." },
-        { id: "c", text: "Augmentation, because the AI now does the thinking and Kai only checks it", explanation: "Not quite. Right mode, wrong reason. In augmentation both sides think; if the AI did all the thinking, Kai would lose the learning." },
+        { id: "c", text: "Augmentation, because the AI does the thinking while Kai checks its work",explanation: "Not quite. Right mode, wrong reason. In augmentation both sides think; if the AI did all the thinking, Kai would lose the learning." },
         { id: "d", text: "Augmentation, because both sides add ideas that shape Kai’s own argument", explanation: "Correct. Augmentation is a thinking partnership: the AI pushes back, Kai answers with evidence, and the argument stays Kai’s." }
       ],
       answer: "d",
@@ -787,7 +787,7 @@ registerModule({
       choices: [
         { id: "a", text: "It’s agency, because she set AI’s role before it does anything", explanation: "Not quite. Agency means setting AI up to act on its own later. Nina is only planning who does what; the AI acts when she uses it." },
         { id: "b", text: "It’s task delegation, and it mixes automation and augmentation", explanation: "Correct. Splitting work between you and AI is task delegation, a part of Delegation. Formatting citations is automation and the debate partner is augmentation, so one plan can use more than one mode." },
-        { id: "c", text: "It’s automation, because every AI job in her plan is handed off", explanation: "Not quite. Formatting citations is handed off, but testing a thesis in a back-and-forth is augmentation, where both sides shape the result." },
+        { id: "c", text: "It’s automation, because the AI jobs in her plan are handed off",explanation: "Not quite. Formatting citations is handed off, but testing a thesis in a back-and-forth is augmentation, where both sides shape the result." },
         { id: "d", text: "It’s process description, because it lists steps for the AI to follow", explanation: "Not quite. Process description tells the AI how to approach a task. Nina’s plan is a choice she makes before talking to any AI, which is Delegation." }
       ],
       answer: "b",
@@ -858,7 +858,7 @@ registerModule({
         { id: "a", text: "The answer is right, but cancelling digits isn’t a real method and would fail on 12/24", explanation: "Correct. That’s process discernment: judging how the AI got there. Cancelling the 9s only works here by luck; on 12/24 it gives 1/4 instead of 1/2." },
         { id: "b", text: "It can be trusted, because the answer is right and it even checked itself with decimals", explanation: "Not quite. That’s product discernment alone. The decimal check proves this one answer, not the method, and neat-looking steps aren’t proof." },
         { id: "c", text: "Its main flaw is its tone, since opening with \"Great question!\" is flattery, not help", explanation: "Not quite. The opener is a small behavior point. The bigger risk is a fake method the reply tells you to reuse." },
-        { id: "d", text: "Its only issue is that you’d need to say AI helped before handing in the homework", explanation: "Not quite. Being open about AI’s role matters, but you’d be crediting a method that doesn’t work. Judge the reasoning first." }
+        { id: "d", text: "The real issue is that you’d need to say AI helped before handing in the homework",explanation: "Not quite. Being open about AI’s role matters, but you’d be crediting a method that doesn’t work. Judge the reasoning first." }
       ],
       answer: "a",
       source: { id: "src-aif-terms", section: "Core AI Fluency Framework Terms: Discernment (Process Discernment)" },
@@ -883,6 +883,83 @@ registerModule({
       ],
       answer: "c",
       source: { id: "src-aif-course", section: "The Description-Discernment loop" },
+      origin: "original-source-aligned",
+      license: null,
+      review: "draft"
+    },
+    // DRAFT: our words. Challenge round (challenge: true): 3 harder questions drafted by Claude Code (AI) on 2026-11-30. The quiz never draws them; they stay review: "draft" until two teammates review each one.
+    {
+      id: "Q-FRM-C1",
+      module: "framework",
+      lesson: "lesson-1",
+      objective: "Judge one AI use against all four tests of fluency",
+      competency: null,
+      difficulty: "hard",
+      type: "scenario",
+      challenge: true,
+      text: "Your chemistry teacher allows AI for practice problems, but graded homework answers have to be your own work. A classmate pastes a viral \"perfect homework\" prompt, gets correct answers in five minutes and rewords each one. They say, \"It’s accurate and fast, so I’m using AI fluently.\" Which reply best fits the course?",
+      choices: [
+        { id: "a", text: "Fast and right isn’t enough: fluency needs four tests at once, and this fails the ethical one",explanation: "Correct. The framework counts AI use as fluent when it’s effective, efficient, ethical and safe together. Rewording AI answers doesn’t make them the classmate’s own work, so this breaks the class rule. It may miss the effective test too, since homework is for learning." },
+        { id: "b", text: "It’s fluent, because rewording each answer turns the AI’s work into the classmate’s own work", explanation: "Not quite. Changing the words doesn’t change who did the thinking. The answers still came from AI, which the class rule doesn’t allow for graded homework." },
+        { id: "c", text: "The viral prompt is the real problem; a clear, skill-based prompt would make this use fluent", explanation: "Not quite. Clear prompting is a skill, but it can’t fix this. Even a great prompt would still have AI write graded answers, which breaks the class rule." },
+        { id: "d", text: "It’s fluent, because for homework, effective and efficient are the two tests that count the most",explanation: "Not quite. The four tests work together, so one can’t be traded away for the others. Accurate and fast still isn’t fluent when the use breaks the class rule." }
+      ],
+      answer: "a",
+      source: { id: "src-aif-terms", section: "Core AI Fluency Framework Terms: AI Fluency" },
+      origin: "original-source-aligned",
+      license: null,
+      review: "draft"
+    },
+    {
+      id: "Q-FRM-C2",
+      module: "framework",
+      lesson: "lesson-2",
+      objective: "Tell real augmentation from automation done in turns",
+      competency: null,
+      difficulty: "hard",
+      type: "exhibit",
+      challenge: true,
+      text: "Your English teacher allows AI as a thinking partner for essays, but not to write them. A classmate shares the chat shown and says it counts as augmentation because there was back-and-forth. Which judgment is most accurate?",
+      exhibit: {
+        kind: "chat",
+        label: "Practice example written by our team, not a live AI.",
+        lines: [
+          { speaker: "You", text: "Write the opening paragraph for my essay arguing that school should start later." },
+          { speaker: "AI", text: "Here’s an opening: Tired students can’t do their best work. Starting school an hour later would give teens the sleep they need to focus and learn." },
+          { speaker: "You", text: "Make it more convincing, and make it sound like a 10th grader wrote it." },
+          { speaker: "AI", text: "Sure: Most of us are half asleep in first period. If school started an hour later, we’d actually be awake enough to learn something." }
+        ]
+      },
+      choices: [
+        { id: "a", text: "It’s augmentation, since the rounds of feedback mean both sides shaped the final paragraph", explanation: "Not quite. Back-and-forth alone isn’t augmentation. The classmate only gave orders about style, while the AI supplied the ideas and every sentence." },
+        { id: "b", text: "It’s agency, since the AI picked the arguments by itself without being told which to use", explanation: "Not quite. Choosing words inside a live chat isn’t acting on its own. Agency means setting AI up ahead of time to handle future tasks by itself." },
+        { id: "c", text: "Each turn hands AI a writing job, so it’s automation and breaks the thinking-partner rule",explanation: "Correct. In augmentation, both sides add ideas. Here the classmate gave instructions and the AI wrote each version, which is automation done in turns. That also breaks the class rule, because the AI wrote the paragraph." },
+        { id: "d", text: "It’s augmentation, and it fits the rule once the paragraph sounds like a 10th grader wrote it", explanation: "Not quite. Sounding like a student doesn’t make the writing the student’s own. The AI still wrote it, which the class rule doesn’t allow." }
+      ],
+      answer: "c",
+      source: { id: "src-aif-terms", section: "Human-AI Interaction Modes: Automation; Augmentation" },
+      origin: "original-source-aligned",
+      license: null,
+      review: "draft"
+    },
+    {
+      id: "Q-FRM-C3",
+      module: "framework",
+      lesson: "lesson-3",
+      objective: "Judge whether a diligence note covers both transparency and deployment",
+      competency: "diligence",
+      difficulty: "hard",
+      type: "scenario",
+      challenge: true,
+      text: "Your biology teacher allows AI for brainstorming and first drafts, as long as you check the work and explain how AI helped. A classmate ends a lab report with this note: \"I used an AI chatbot to brainstorm my hypothesis and draft my conclusion. The chatbot also checked my facts, so the report is accurate.\" Which judgment of the note is most accurate?",
+      choices: [
+        { id: "a", text: "It’s complete, since naming the tool and the jobs it did is what transparency diligence asks", explanation: "Not quite. Naming AI’s role covers transparency diligence. Deployment diligence also asks you to check the work yourself and stand behind it, and this note hands that job to the chatbot." },
+        { id: "b", text: "It’s honest about AI’s role, but it hands the checking to AI instead of owning the result", explanation: "Correct. The note covers transparency diligence by saying how AI helped. But deployment diligence means checking the work yourself and standing behind it. A chatbot saying the facts are right isn’t a check, since it can be confidently wrong." },
+        { id: "c", text: "It shares too much, since saying AI drafted the conclusion turns allowed help into cheating", explanation: "Not quite. The teacher allows AI drafts, so saying so is honest, not cheating. Being open about AI’s role is part of diligence." },
+        { id: "d", text: "Its flaw is the tool: a chatbot is a poor fact-checker, so a better tool would fix the note", explanation: "Not quite. Choosing tools with care matters, but a tool can’t take over your responsibility. Whatever tool helps, you still check the facts and stand behind what you hand in." }
+      ],
+      answer: "b",
+      source: { id: "src-aif-terms", section: "Core AI Fluency Framework Terms: Diligence (Transparency Diligence; Deployment Diligence)" },
       origin: "original-source-aligned",
       license: null,
       review: "draft"

@@ -1,0 +1,137 @@
+/* about.css: the About Flare page (about.html), a calm reading page on the same glass sheet
+   as Help and References. One head with the facts and two buttons, then short sections split
+   by hairlines: why Flare exists, how you learn (four small rows with icons), the four Ds
+   (a two-by-two grid with each unit's tile), Ember's five stages, how the site works (a plain
+   definition list) and a closing pair of buttons. No cards inside cards and no decoration
+   beyond the unit tiles and Ember. Spacing uses the --space-* steps and fonts the --text-*
+   tokens. Owner: Member C. */
+
+/* The page sits on the glass reading sheet, like Help and References */
+body[data-page="about"] .site-main {
+  margin: var(--space-2) var(--gutter) var(--space-5);
+  border: 1px solid var(--white-70);
+  border-radius: 28px;
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-glass);
+}
+@media (min-width: 1024px) {
+  body[data-page="about"] .site-main { margin-left: calc(var(--sidebar-width) + var(--gutter)); }
+}
+
+.about {
+  --about-inset: var(--page-inset);
+  container-type: inline-size;
+  padding-bottom: var(--space-6);
+}
+.about p, .about li, .about dd { color: var(--ink-muted); }
+.about strong, .about dt { color: var(--ink); font-weight: 600; }
+
+/* ---------- Head ---------- */
+
+.about-head { max-width: 46rem; margin: 0 var(--about-inset); padding-top: var(--space-6); }
+.about-head h1 { margin: 0 0 var(--space-2); }
+.about-lead { max-width: 58ch; margin: 0; font-size: var(--text-lead); line-height: 1.5; color: var(--ink); }
+.about .about-lead { color: var(--ink); }
+.about-facts { max-width: 60ch; margin: var(--space-2) 0 0; font-variant-numeric: tabular-nums; }
+.about .about-updated { margin: var(--space-1) 0 0; font-size: var(--text-small); }
+.about-actions { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); margin-top: var(--space-3); }
+
+/* ---------- Sections, split by hairlines ---------- */
+
+.about-section { max-width: 52rem; margin: var(--space-6) var(--about-inset) 0; padding-top: var(--space-5); border-top: 1px solid var(--hairline); }
+.about-section h2 { margin: 0 0 var(--space-2); scroll-margin-top: calc(var(--header-height) + var(--space-3)); }
+.about-section > p { max-width: 64ch; margin: 0 0 var(--space-2); line-height: 1.6; }
+.about-credit { font-size: var(--text-small); }
+
+/* The four goals: a plain list with a quiet marker */
+.about-goals { display: grid; gap: var(--space-1); max-width: 64ch; margin: 0; padding-left: 1.1rem; line-height: 1.55; }
+.about-goals li { max-width: none; padding-left: 0.25rem; }
+.about-goals li::marker { color: var(--action); }
+
+/* ---------- How you learn: four rows, an icon tile and two lines each ---------- */
+
+.about-ways { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); margin: var(--space-3) 0 0; padding: 0; list-style: none; }
+.about-ways li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: var(--space-2);
+  row-gap: 0.125rem;
+  max-width: none;
+}
+.about-way-icon {
+  display: grid;
+  grid-row: 1 / span 2;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 12px;
+  background: var(--accent-wash);
+  color: var(--action);
+}
+.about-way-icon .icon { width: 20px; height: 20px; }
+.about-ways li > span:last-child { font-size: var(--text-ui); line-height: 1.5; }
+
+/* ---------- The four Ds: a two-by-two grid, each with its unit's tile ---------- */
+
+.about-ds { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); margin: var(--space-3) 0; padding: 0; list-style: none; }
+.about-ds li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto auto;
+  column-gap: var(--space-2);
+  row-gap: 0.25rem;
+  align-items: start;
+  align-content: start;   /* rows stay at the top when a neighbour's text runs longer */
+  max-width: none;
+  padding: var(--space-2);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--ink) 3%, transparent);
+}
+.about-ds li > .unit-icon { --icon-size: 2.5rem; grid-row: 1 / span 3; }
+.about-ds li > strong { font-size: var(--text-title); line-height: 1.2; letter-spacing: -0.012em; }
+.about-ds li > span { font-size: var(--text-ui); line-height: 1.5; }
+.about-ds-unit { justify-self: start; color: var(--ink); font-size: var(--text-small); font-weight: 600; text-decoration-color: var(--action); }
+
+/* ---------- Ember's five stages: a row of small Embers, smallest to fully grown ---------- */
+
+.about-stages {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-1);
+  max-width: 40rem;
+  margin: var(--space-3) 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+.about-stages li { display: grid; justify-items: center; align-content: end; gap: var(--space-1); max-width: none; color: var(--ink); font-size: var(--text-small); font-weight: 600; }
+.about-stage-art { display: grid; place-items: end center; height: 4.5rem; }
+.about-stage-ember { width: 2.5rem; }
+.about-stages li:nth-child(2) .about-stage-ember { width: 2.9rem; }
+.about-stages li:nth-child(3) .about-stage-ember { width: 3.3rem; }
+.about-stages li:nth-child(4) .about-stage-ember { width: 3.8rem; }
+.about-stages li:nth-child(5) .about-stage-ember { width: 4.3rem; }
+
+/* ---------- How the site works: a plain definition list ---------- */
+
+.about-works { display: grid; gap: 0; max-width: 52rem; margin: 0; }
+.about-works > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.125rem; padding: var(--space-2) 0; border-bottom: 1px solid var(--hairline); }
+.about-works > div:last-child { border-bottom: 0; }
+.about-works dd { max-width: 64ch; margin: 0; line-height: 1.55; }
+
+/* ---------- Closing ---------- */
+
+.about-close h2 { margin-bottom: var(--space-1); }
+
+/* ---------- Room to spare ---------- */
+
+@container (min-width: 720px) {
+  .about-ways, .about-ds { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .about-works > div { grid-template-columns: 11rem minmax(0, 1fr); column-gap: var(--space-4); }
+}
+@container (max-width: 420px) {
+  .about-stages { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: var(--space-2); }
+}

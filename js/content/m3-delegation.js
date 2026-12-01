@@ -596,7 +596,7 @@ registerModule({
       type: "concept",
       text: "Problem awareness and product description both involve knowing what you want. What separates the two?",
       choices: [
-        { id: "a", text: "Problem awareness is knowing what each different AI tool can and can’t do well; product description is listing everything the finished result must include", explanation: "Not quite. Knowing what tools can and can’t do is platform awareness. Problem awareness is about your goal and the work, not the tools." },
+        { id: "a", text: "Problem awareness is knowing what each different AI tool can and can’t do well; product description is listing what the finished result needs to include", explanation: "Not quite. Knowing what tools can and can’t do is platform awareness. Problem awareness is about your goal and the work, not the tools." },
         { id: "b", text: "Problem awareness is checking what AI produced against your goal; product description is setting that goal before you even begin", explanation: "Not quite. This flips the order. Checking output against your goal is product discernment, and understanding the goal comes first." },
         { id: "c", text: "Problem awareness is understanding your goal and the work before involving AI; product description is telling AI the output and audience you want", explanation: "Correct. Problem awareness happens before any AI is involved, and product description turns that picture into a clear request. You can’t describe what you haven’t worked out." },
         { id: "d", text: "Problem awareness is splitting the work between you and AI; product description is giving AI step-by-step instructions it should follow", explanation: "Not quite. Splitting the work is task delegation, and step-by-step instructions are process description. Neither one is about understanding your goal." }
@@ -645,8 +645,8 @@ registerModule({
         ]
       },
       choices: [
-        { id: "a", text: "Ask for even more problem types, so the guide covers everything that could be on the test", explanation: "Not quite. More worked examples means more reading, not more practice. The issue is who does the solving, not how much is covered." },
-        { id: "b", text: "Ask it to cite a textbook page for each worked example, so Ana can check every answer", explanation: "Not quite. Checking accuracy is good discernment, but a perfectly accurate guide still leaves Ana reading answers instead of solving problems." },
+        { id: "a", text: "Ask for even more problem types, so the guide covers more of what could be on the test", explanation: "Not quite. More worked examples means more reading, not more practice. The issue is who does the solving, not how much is covered." },
+        { id: "b", text: "Ask it to cite a textbook page for each worked example, so Ana can check each answer", explanation: "Not quite. Checking accuracy is good discernment, but a perfectly accurate guide still leaves Ana reading answers instead of solving problems." },
         { id: "c", text: "Ask for the whole guide as a one-page table, so it’s quicker to review the night before", explanation: "Not quite. A tidier format makes skimming easier, but skimming is the problem. A format fix can’t solve a delegation mistake." },
         { id: "d", text: "Ask it to give her one problem at a time and offer hints only when she gets stuck", explanation: "Correct. Test review exists to build the skill, so Ana should do the reps. Turning the AI into a coach keeps the solving hers." }
       ],
@@ -709,7 +709,7 @@ registerModule({
       type: "scenario",
       text: "Priya missed the biology class on chapter 7. She uploads her notes on chapters 5 and 6 to an AI tool her teacher allows for review, then asks for a practice quiz on chapters 5 to 7. The chapter 7 questions don’t match what her teacher taught. What is the most likely cause?",
       choices: [
-        { id: "a", text: "Chapter 7 falls after the tool’s knowledge cutoff date, so it has no way of knowing any of that material", explanation: "Not quite. A knowledge cutoff limits what a model knows about events after its training. A textbook chapter isn’t news, and the real gap is in Priya’s files." },
+        { id: "a", text: "Chapter 7 falls after the tool’s knowledge cutoff date, so that material isn’t part of what it learned yet", explanation: "Not quite. A knowledge cutoff limits what a model knows about events after its training. A textbook chapter isn’t news, and the real gap is in Priya’s files." },
         { id: "b", text: "Her notes were too long for the tool’s context window, so it quietly dropped chapter 7", explanation: "Not quite. Chapter 7 was never in her notes, so there was nothing to drop. Running out of context isn’t the issue here." },
         { id: "c", text: "It searched the web on its own and mixed in another school’s version of chapter 7", explanation: "Not quite. Nothing suggests this tool searched the web. The clue is in what Priya uploaded: her notes stop at chapter 6." },
         { id: "d", text: "Her files had nothing on chapter 7, so for that part it fell back on general patterns from training", explanation: "Correct. A tool working from your files only knows what you gave it. Where her notes had a gap, it wrote from general training patterns, not from her class." }
@@ -739,9 +739,9 @@ registerModule({
       },
       choices: [
         { id: "a", text: "With search off, it relies on training that ends at a cutoff, so the score and source may be made up", explanation: "Correct. Last night is past its knowledge cutoff, and a chat with no search can still name a source it never opened. Use a search tool, then open the page." },
-        { id: "b", text: "It names only one results page, so it needs at least a second source before you can trust the score", explanation: "Not quite. This assumes the first source is real. With search off, the AI may have invented the page, so counting sources misses the problem." },
+        { id: "b", text: "It names just one results page, so it needs at least a second source before you can trust the score", explanation: "Not quite. This assumes the first source is real. With search off, the AI may have invented the page, so counting sources misses the problem." },
         { id: "c", text: "It should have shown its reasoning step by step before it gave you the final score", explanation: "Not quite. Thinking step by step can’t supply news the model never saw. The gap is in where the answer comes from, not how it’s explained." },
-        { id: "d", text: "Last night’s results are simply too recent for any AI tool at all to report them accurately", explanation: "Not quite. A search tool can find recent results and link them. The problem is this tool with search turned off, not AI in general." }
+        { id: "d", text: "Last night’s results are too recent for AI tools in general to report them accurately", explanation: "Not quite. A search tool can find recent results and link them. The problem is this tool with search turned off, not AI in general." }
       ],
       answer: "a",
       source: { id: "src-aif-terms", section: "AI Technical Concepts: Knowledge cutoff date; Hallucination" },
@@ -759,10 +759,10 @@ registerModule({
       type: "scenario",
       text: "Mr. Okafor lets his chemistry students use AI to plan and organize, but not to write lab reports. Maya wants an assistant to turn her lab group’s due dates into a two-week schedule. It offers to connect to her whole school account: email, documents and calendar. What is her best next move?",
       choices: [
-        { id: "a", text: "Connect everything, since giving the AI more information always leads to better answers", explanation: "Not quite. More access isn’t free. A connected tool can see everything you open to it, and this job needs only the dates." },
+        { id: "a", text: "Connect everything, since giving the AI more information tends to lead to better answers", explanation: "Not quite. More access isn’t free. A connected tool can see everything you open to it, and this job needs only the dates." },
         { id: "b", text: "Connect everything, but first turn off the setting that lets chats train future models", explanation: "Not quite. That handles the privacy check but skips the access check. The tool could still read every email and document." },
         { id: "c", text: "Give it only what the job needs, like pasting in the due dates or connecting just the calendar", explanation: "Correct. Tools that connect to your accounts can do more, but they can also see more. Matching access to the job keeps the rest of her account private." },
-        { id: "d", text: "Skip AI for this job entirely, since tools that connect to accounts are never safe for students", explanation: "Not quite. Planning is allowed, and the risk comes from too much access, not from AI itself. Limiting access solves it." }
+        { id: "d", text: "Skip AI for this job, since tools that connect to school accounts put students’ privacy at risk", explanation: "Not quite. Planning is allowed, and the risk comes from too much access, not from AI itself. Limiting access solves it." }
       ],
       answer: "c",
       source: { id: "src-claude-research", section: "Google Workspace" },
@@ -803,7 +803,7 @@ registerModule({
       text: "This unit sorts tasks into human-led, AI-assisted and not appropriate. What separates AI-assisted work from human-led work?",
       choices: [
         { id: "a", text: "In AI-assisted work, AI does a real share that you direct and check; in human-led work, AI’s role is small or none", explanation: "Correct. The line is how much of the core work AI does. Human-led work can still include light support, like a quiz or feedback on your draft." },
-        { id: "b", text: "Human-led work uses no AI at all, not even a quiz; AI-assisted work is any task where AI is used for even one part", explanation: "Not quite. Human-led work can include a small AI role, like quizzing you or a final spelling check. Any AI use doesn’t make a task AI-assisted." },
+        { id: "b", text: "Human-led work keeps AI out, even for a quiz; AI-assisted work is any task where AI is used for even one small part", explanation: "Not quite. Human-led work can include a small AI role, like quizzing you or a final spelling check. Any AI use doesn’t make a task AI-assisted." },
         { id: "c", text: "Human-led work is any task where a rule bans AI; AI-assisted work is any task where your teacher’s rules allow it", explanation: "Not quite. When a rule bans AI, the task is not appropriate for AI. Human-led is a choice about who does the core work." },
         { id: "d", text: "AI-assisted work is anything you’re able to check yourself; human-led work is anything you aren’t able to check", explanation: "Not quite. Being able to check the result is a condition for using AI at all. If you couldn’t check or explain it, AI isn’t appropriate." }
       ],
@@ -854,10 +854,93 @@ registerModule({
         { id: "a", text: "Step 1, because the numbers in the data table are Ravi’s own lab results", explanation: "Not quite. The rule lets AI format tables, and Ravi still checks the numbers. Formatting doesn’t change his results." },
         { id: "b", text: "Step 2, because a grammar check means AI has already worked on the analysis", explanation: "Not quite. The rule allows grammar checks. A small support role like this still leaves the analysis human-led." },
         { id: "c", text: "Step 3, because an AI-drafted conclusion is AI-assisted, whatever the label says", explanation: "Correct. The work decides the split, not the label. If AI drafts the conclusion, AI did the core thinking the rule saves for Ravi, and rewording doesn’t change that." },
-        { id: "d", text: "Step 4, because citations must be formatted by hand for the lab report to count", explanation: "Not quite. The rule lets AI format citations, as long as Ravi checks each entry." }
+        { id: "d", text: "Step 4, because citations need to be formatted by hand for the lab report to count", explanation: "Not quite. The rule lets AI format citations, as long as Ravi checks each entry." }
       ],
       answer: "c",
       source: { id: "src-aif-terms", section: "Core AI Fluency Framework Terms: Delegation (Task Delegation)" },
+      origin: "original-source-aligned",
+      license: null,
+      review: "draft"
+    },
+    // DRAFT: our words. Challenge round (challenge: true): 3 harder questions drafted by Claude Code (AI) on 2026-11-30. The quiz never draws them; they stay review: "draft" until two teammates review each one.
+    {
+      id: "Q-DEL-C1",
+      module: "delegation",
+      lesson: "lesson-1",
+      objective: "Spot when a coach’s hint turns into doing the reps for you",
+      competency: "delegation",
+      difficulty: "hard",
+      type: "exhibit",
+      challenge: true,
+      text: "Your algebra teacher allows AI for hints on practice problems, but not for answers. Before a test, you ask an AI to coach you through a practice set, one hint at a time. What is the real problem with this reply?",
+      exhibit: {
+        kind: "chat",
+        label: "Practice example written by our team, not a live AI.",
+        lines: [
+          { speaker: "You", text: "Problem 4: solve 3(x − 4) = 2x + 5. I distributed and got 3x − 12 = 2x + 5. What’s my next step?" },
+          { speaker: "AI", text: "Nice work, your distributing is right! Hint: get the x terms on one side. Subtract 2x from both sides to get x − 12 = 5. Then add 12 to both sides, so x = 17. Ready for problem 5?" }
+        ]
+      },
+      choices: [
+        { id: "a", text: "The praise at the start, since a coach should point out mistakes instead of what you did right", explanation: "Not quite. Saying which step is right is useful feedback. It tells you what to keep, and it doesn’t do any of the work for you." },
+        { id: "b", text: "The \"hint\" goes on to finish the problem, so the AI did the steps the test will ask you to do", explanation: "Correct. A hint points you to the next move and then stops. This one works the rest of the problem, so the AI did the reps. On test day, those steps are yours to do alone." },
+        { id: "c", text: "The math needs checking, since a coach’s steps can be wrong even when they look neat and clear", explanation: "Not quite. Checking AI’s steps is a good habit, and these steps happen to be right. The problem is who did them, not whether they’re correct." },
+        { id: "d", text: "The reply is fine, since it calls itself a hint and your teacher’s rule allows hints on practice", explanation: "Not quite. The rule is about what the AI does, not what it calls it. This reply hands over the answer, so it breaks the rule even with a hint label." }
+      ],
+      answer: "b",
+      source: { id: "src-claude-education", section: "Learning mode" },
+      origin: "original-source-aligned",
+      license: null,
+      review: "draft"
+    },
+    {
+      id: "Q-DEL-C2",
+      module: "delegation",
+      lesson: "lesson-2",
+      objective: "Check each part of a reply based on where it came from",
+      competency: "delegation",
+      difficulty: "hard",
+      type: "exhibit",
+      challenge: true,
+      text: "Web search was on for this chat, and you plan to print the reply in the school newsletter. Which plan checks the right things before it goes to print?",
+      exhibit: {
+        kind: "chat",
+        label: "Practice example written by our team, not a live AI.",
+        lines: [
+          { speaker: "You", text: "When is this year’s regional science fair? Also add one fun fact about science fairs for the newsletter." },
+          { speaker: "AI", text: "This year’s regional science fair is on March 14, according to the fair’s official page (link). Fun fact: studies show that students who enter a science fair are twice as likely to choose a science career." }
+        ]
+      },
+      choices: [
+        { id: "a", text: "Print both parts as written, since search was on and the reply links to the fair’s official page", explanation: "Not quite. Search being on doesn’t mean each sentence came from the web. The fun fact has no link, so you can’t tell where it came from, and a chat can invent studies and numbers." },
+        { id: "b", text: "Check just the fun fact, since the date came from an official page the tool linked right beside it", explanation: "Not quite. A link is a claim too. Open the page and make sure it really says March 14 before you print the date." },
+        { id: "c", text: "Check just the date, since a general fact about studies is the kind of thing AI learns in training", explanation: "Not quite. A fact with no link may come from training, where AI can make up studies and numbers that sound real. That makes it the part that most needs a source." },
+        { id: "d", text: "Open the fair’s page to confirm the date, and find a real source for the unlinked fun fact", explanation: "Correct. The two parts came from different places. The date has a link you can open and read. The fun fact has nothing behind it, so find a real source or cut it." }
+      ],
+      answer: "d",
+      source: { id: "src-aif-terms", section: "Core AI Fluency Framework Terms: Delegation (Platform Awareness); AI Technical Concepts: Hallucination" },
+      origin: "original-source-aligned",
+      license: null,
+      review: "draft"
+    },
+    {
+      id: "Q-DEL-C3",
+      module: "delegation",
+      lesson: "lesson-3",
+      objective: "Check each piece of a plan against the condition in a teacher’s rule",
+      competency: "delegation",
+      difficulty: "hard",
+      type: "scenario",
+      challenge: true,
+      text: "Your health class group is making a flyer for a school food drive. Your teacher’s rule: you may use AI for any piece you can check and explain. The plan has three pieces. 1) AI drafts the English text, and you check each date and time. 2) AI translates the flyer into a language no one in your group reads, and you print it as is. 3) AI suggests three layouts, and your group picks one. What does the plan need?",
+      choices: [
+        { id: "a", text: "Piece 2: get someone who reads that language to check the translation before you print it", explanation: "Correct. The rule allows AI for work you can check. No one in your group can check this translation, so as planned it’s not appropriate. A teacher or family member who reads the language could check it and make it AI-assisted." },
+        { id: "b", text: "Piece 1: the English text is the heart of the flyer, so your group should write it without AI", explanation: "Not quite. A flyer’s goal is a finished product, and you check each date and time. That fits AI-assisted work under this rule." },
+        { id: "c", text: "Piece 3: picking from AI’s layouts means the design isn’t your group’s own, which breaks the rule", explanation: "Not quite. Choosing among options is directing the work, and you can explain why you picked one. The rule allows this." },
+        { id: "d", text: "Keep the plan as it is, since the teacher’s rule allows AI for any piece of this group project", explanation: "Not quite. The rule has a condition: you have to be able to check and explain the piece. Piece 2 fails it, since no one in the group can read the translation." }
+      ],
+      answer: "a",
+      source: { id: "src-aif-terms", section: "Core AI Fluency Framework Terms: Delegation (Task Delegation); Diligence (Deployment Diligence)" },
       origin: "original-source-aligned",
       license: null,
       review: "draft"

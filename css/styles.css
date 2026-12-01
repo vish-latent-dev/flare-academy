@@ -641,6 +641,11 @@ main:focus { outline: none; }
 
 /* Page links in the middle of the row: muted until hovered; the current page is ink */
 .site-nav { justify-self: center; }
+.site-nav .nav-link { white-space: nowrap; }
+/* Mid-width screens: the two jumps down the page step aside, so every label stays on one line */
+@media (min-width: 900px) and (max-width: 1179px) {
+  .site-nav .nav-jump { display: none; }
+}
 .nav-list { display: flex; align-items: center; gap: 0.1rem; margin: 0; padding: 0; list-style: none; }
 .nav-cta { display: none; }
 .nav-link {
@@ -663,6 +668,74 @@ main:focus { outline: none; }
 }
 .nav-link:hover { color: var(--ink); }
 .nav-link[aria-current] { color: var(--ink); font-weight: 560; }
+
+/* The branched contents list ("On this page", js/app.js setupBranchedContents): a trunk on
+   the left with a curved branch to each section. The trunk and branches up to the section
+   you're reading turn the accent, and that section's name turns ink. No numbers, no boxes. */
+.branch-toc { --branch: color-mix(in srgb, var(--ink) 16%, transparent); --branch-lit: var(--action); display: grid; gap: 0; margin: 0; padding: 0; list-style: none; border: 0; counter-reset: none; }
+.help-toc .branch-toc, .company-toc .branch-toc { gap: 0; padding: 0; border: 0; }
+.branch-toc li { position: relative; padding-left: 1.75rem; counter-increment: none; }
+.branch-toc li::before {
+  content: "";
+  position: absolute;
+  left: 0.375rem;
+  top: 0;
+  width: 1rem;
+  height: 50%;
+  border-left: 2px solid var(--branch);
+  border-bottom: 2px solid var(--branch);
+  border-bottom-left-radius: 10px;
+  transition: border-color 320ms var(--ease-out);
+}
+.branch-toc li::after {
+  content: "";
+  position: absolute;
+  left: 0.375rem;
+  top: 50%;
+  bottom: 0;
+  border-left: 2px solid var(--branch);
+  transition: border-color 320ms var(--ease-out);
+}
+.branch-toc li:last-child::after { display: none; }
+.branch-toc li[data-state="passed"]::before,
+.branch-toc li[data-state="passed"]::after,
+.branch-toc li[data-state="here"]::before { border-color: var(--branch-lit); }
+.branch-toc li:first-child::before { top: 0.25rem; height: calc(50% - 0.25rem); }
+.branch-toc a,
+.company-toc .branch-toc a,
+.help-toc .branch-toc a {
+  display: block;
+  margin: 0;
+  padding: 0.4375rem var(--space-1);
+  border: 0;
+  border-radius: 10px;
+  color: var(--ink-muted);
+  font-size: var(--text-small);
+  font-weight: 500;
+  line-height: 1.35;
+  text-decoration: none;
+  transition: color 220ms var(--ease-out), background-color 220ms var(--ease-out);
+}
+.company-toc .branch-toc a::before { display: none; }
+.branch-toc a:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); color: var(--ink); text-decoration: none; }
+.branch-toc li[data-state="here"] a { color: var(--ink); font-weight: 600; }
+.branch-toc a:focus-visible { outline: 3px solid var(--action); outline-offset: 1px; }
+
+/* The dock (js/app.js attachDock): parts near the pointer grow and lift a little, like the
+   Mac's Dock, and ease back when the pointer leaves. Mouse only; never with motion off. */
+.dock-x .nav-link {
+  transform: translateY(calc(var(--dock, 0) * -18px)) scale(calc(1 + var(--dock, 0)));
+  transform-origin: 50% 70%;
+  transition-property: color, background-color, transform;
+  transition-duration: var(--duration-quick), var(--duration-quick), 180ms;
+  transition-timing-function: ease, ease, var(--ease-out);
+}
+.dock-y .app-nav-link > .app-icon {
+  transform: scale(calc(1 + var(--dock, 0)));
+  transition: transform 180ms var(--ease-out);
+}
+html[data-motion="off"] .dock-x .nav-link,
+html[data-motion="off"] .dock-y .app-nav-link > .app-icon { transform: none; }
 
 /* Resources: a small menu that grows from its button */
 .nav-resources { position: relative; }

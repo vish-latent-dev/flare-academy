@@ -12,6 +12,7 @@ const QUESTION_ORIGINS = [
 let refsFilter = "all";   // "all", "shared" or a module number as text
 let refsQuery = "";       // what the student typed in the search box
 let refsLesson = null;    // { label, ids } when a lesson's "Sources for this lesson" link opened the page
+let refsUses = {};        // where each source is used: { "src-id": { lessons: ["1.1"], questions: 3 } }
 
 // Finds the modules whose lessons or quiz questions cite each source.
 function findCitingModules() {
@@ -30,12 +31,60 @@ function findCitingModules() {
   return citing;
 }
 
+// Lists the sources the Toolkit's tools are based on, like { "src-apa-genai": ["Cite AI"] }.
+function findToolkitSources() {
+  const used = {};
+  if (typeof TOOLKIT_TOOLS === "undefined") return used;
+  Object.values(TOOLKIT_TOOLS).forEach((tool) => {
+    [tool.source].concat(tool.sources || []).filter(Boolean).forEach((id) => {
+      used[id] = used[id] || [];
+      if (!used[id].includes(tool.title)) used[id].push(tool.title);
+    });
+  });
+  return used;
+}
+
+// Finds where each source is used: the lessons that list it, how many quiz questions rest on it,
+// and the Toolkit tools based on it.
+function findSourceUses() {
+  const uses = {};
+  const useOf = (id) => (uses[id] = uses[id] || { lessons: [], questions: 0 });
+  MODULES.forEach((module) => {
+    module.lessons.forEach((lesson, index) => (lesson.sources || []).forEach((id) => {
+      const number = module.number + "." + (index + 1);
+      if (!useOf(id).lessons.includes(number)) useOf(id).lessons.push(number);
+    }));
+  });
+  QUESTIONS.forEach((question) => { if (question.source) useOf(question.source.id).questions += 1; });
+  Object.entries(findToolkitSources()).forEach(([id, tools]) => { useOf(id).tools = tools; });
+  return uses;
+}
+
+// Joins words the way people write them: "1.1", "1.1 and 1.3", "1.1, 1.2 and 1.3".
+function joinWords(items) {
+  if (items.length < 2) return items.join("");
+  return items.slice(0, -1).join(", ") + " and " + items[items.length - 1];
+}
+
+// Says where a source is used, like "Used in lessons 1.1 and 1.3, and 4 quiz questions."
+// With all three kinds: "Used in lessons 5.1 and 6.2, 2 quiz questions and the Toolkit's Cite AI tool."
+function describeSourceUse(use) {
+  if (!use) return "";
+  const parts = [];
+  if (use.lessons.length) parts.push((use.lessons.length === 1 ? "lesson " : "lessons ") + joinWords(use.lessons));
+  if (use.questions) parts.push(use.questions + (use.questions === 1 ? " quiz question" : " quiz questions"));
+  if (use.tools && use.tools.length) parts.push("the Toolkit’s " + joinWords(use.tools) + (use.tools.length === 1 ? " tool" : " tools"));
+  if (!parts.length) return "";
+  return "Used in " + (parts.length < 3 ? parts.join(", and ") : joinWords(parts)) + ".";
+}
+
 // Lists the sources the site really cites, each with the module numbers that cite it.
 function getCitedSources() {
   const citing = findCitingModules();
+  const toolkit = findToolkitSources();
   return SOURCES
-    .filter((source) => citing[source.id])
-    .map((source) => ({ source, modules: Array.from(citing[source.id]).sort((a, b) => a - b) }))
+    .filter((source) => citing[source.id] || toolkit[source.id])
+    .map((source) => ({ source, modules: citing[source.id] ? Array.from(citing[source.id]).sort((a, b) => a - b) : [] }))
     .sort((a, b) => a.source.lead.localeCompare(b.source.lead));
 }
 
@@ -61,7 +110,7 @@ function renderFacts(cited) {
   if (!line) return;
   line.replaceChildren(
     "Built on ", makeElement("strong", "", String(cited.length) + " cited sources"),
-    ". All ", makeElement("strong", "", String(QUESTIONS.length) + " quiz questions"),
+    ". All ", makeElement("strong", "", String(QUESTIONS.length) + " quiz and challenge questions"),
     " name the source they rest on, and there’s no live AI anywhere on the site."
   );
 }
@@ -79,11 +128,6 @@ function renderStatus(cited) {
 
 /* ---------- One source ---------- */
 
-// Writes "modules 1, 3 and 5" for a source used in more than one module.
-function describeModules(modules) {
-  if (modules.length < 2) return "unit " + modules[0];
-  return "units " + modules.slice(0, -1).join(", ") + " and " + modules[modules.length - 1];
-}
 
 // Builds one source row, set like an APA reference list: the full citation with its link,
 // then one small muted line (the website, the modules when it is shared, and "Checked"
@@ -103,10 +147,11 @@ function buildSourceRow(entry) {
   const meta = makeElement("p", "source-meta");
   const site = getSourceSite(source.url);
   if (site) meta.append(makeElement("span", "", site));
-  const used = "Used in " + describeModules(entry.modules);
-  meta.append(makeElement("span", entry.modules.length > 1 ? "" : "visually-hidden", used));
   if (source.checked) meta.append(buildCheckedMark());
-  words.append(apa, meta);
+  words.append(apa);
+  const use = describeSourceUse(refsUses[source.id]);
+  if (use) words.append(makeElement("p", "source-use", use));   // where we use it, worked out from the lessons and questions
+  words.append(meta);
 
   row.append(tile, words, buildSourceActions(source));
   return row;
@@ -175,6 +220,8 @@ function renderSourceGroups(cited) {
     const own = cited.filter((entry) => entry.modules.length < 2 && entry.modules[0] === module.number);
     if (own.length) groups.push(buildSourceGroup(String(module.number), "Unit " + module.number + ": " + module.title, own));
   });
+  const toolOnly = cited.filter((entry) => !entry.modules.length);
+  if (toolOnly.length) groups.push(buildSourceGroup("toolkit", "Used in the Toolkit", toolOnly));
   container.replaceChildren(...groups);
 }
 
@@ -186,7 +233,7 @@ function renderFilters() {
   const choices = [["all", "All"]];
   container.querySelectorAll(".source-group").forEach((group) => {
     const key = group.dataset.group;
-    choices.push([key, key === "shared" ? "Shared" : "Unit " + key]);
+    choices.push([key, key === "shared" ? "Shared" : key === "toolkit" ? "Toolkit" : "Unit " + key]);
   });
   box.replaceChildren(...choices.map(([key, label]) => {
     const button = makeElement("button", "refs-filter", label);
@@ -288,13 +335,35 @@ function renderQuestionOrigins() {
   box.replaceChildren(bar, legend, review);
 }
 
+/* ---------- On this page ---------- */
+
+// Lights the "On this page" link for the section you're reading as you scroll.
+function watchSectionInView() {
+  const links = Array.from(document.querySelectorAll(".refs-jump a"));
+  if (!links.length || typeof IntersectionObserver !== "function") return;
+  const linkFor = new Map(links.map((link) => [link.getAttribute("href").slice(1), link]));
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      links.forEach((link) => link.removeAttribute("aria-current"));
+      linkFor.get(entry.target.id).setAttribute("aria-current", "location");
+    });
+  }, { rootMargin: "-15% 0px -70% 0px" });
+  linkFor.forEach((link, id) => {
+    const heading = document.getElementById(id);
+    if (heading) observer.observe(heading);
+  });
+}
+
 /* ---------- The page ---------- */
 
 // Fills the References page from sources.js and the quiz questions.
 function startReferences() {
   if (typeof SOURCES === "undefined" || typeof QUESTIONS === "undefined") return;
   const cited = getCitedSources();
+  refsUses = findSourceUses();
   renderFacts(cited);
+  document.querySelectorAll('[data-refs="source-count"]').forEach((count) => { count.textContent = String(cited.length); });
   renderStatus(cited);
   renderSourceGroups(cited);
   renderFilters();
@@ -303,6 +372,7 @@ function startReferences() {
   renderLessonNote();
   applySourceView();
   renderQuestionOrigins();
+  watchSectionInView();
 }
 
 startReferences();

@@ -25,7 +25,8 @@ function createEmptyState() {
     // Choices from the first-visit setup. Fixed lists only: nothing here names the student.
     profile: { onboarded: false, reason: "", experience: "", dailyGoal: 20, tourSeen: false },
     days: {},                 // like { "2026-11-29": { xp: 30, lessons: 1, activities: 1, quizzes: 0 } }
-    bonus: {}                 // first-try answers per lesson, like { "foundations/lesson-1": 3 }
+    bonus: {},                // first-try answers per lesson, like { "foundations/lesson-1": 3 }
+    challenge: {}             // each challenge question's first try: true if right, like { "Q-FND-C1": true, "Q-FND-C2": false }
   };
 }
 
@@ -52,6 +53,16 @@ function keepCounts(record) {
   Object.keys(record).forEach((key) => {
     const count = Number(record[key]);
     if (Number.isFinite(count) && count >= 0) kept[key] = count;
+  });
+  return kept;
+}
+
+// Keeps only the entries of a { key: true or false } record, so a stray value can't add XP.
+function keepFlags(record) {
+  const kept = {};
+  if (!isPlainRecord(record)) return kept;
+  Object.keys(record).forEach((key) => {
+    if (typeof record[key] === "boolean") kept[key] = record[key];
   });
   return kept;
 }
@@ -90,7 +101,8 @@ function fillMissingFields(record) {
     profile: { ...empty.profile, ...(isPlainRecord(record.profile) ? record.profile : {}) },
     reflections: isPlainRecord(record.reflections) ? record.reflections : {},
     days: isPlainRecord(record.days) ? record.days : {},
-    bonus: keepCounts(record.bonus)
+    bonus: keepCounts(record.bonus),
+    challenge: keepFlags(record.challenge)   // records saved before the challenge round get {}
   };
 }
 
@@ -239,6 +251,19 @@ function recordQuizScore(moduleId, score) {
     logToday(state, "quizzes", firstPass ? (typeof XP_PER_QUIZ_PASS === "number" ? XP_PER_QUIZ_PASS : 50) : 0);
     saveState(state);
   }
+}
+
+// Saves the first try at one challenge question: true if it was right. Only the first try
+// ever counts, so a replay can't earn the XP again. Returns the XP added (5, or 0 if it was
+// wrong or already tried).
+function recordChallengeAnswer(questionId, isRight) {
+  const state = loadState();
+  if (state.challenge[questionId] !== undefined) return 0;
+  state.challenge[questionId] = Boolean(isRight);
+  const xp = isRight ? (typeof XP_PER_CHALLENGE === "number" ? XP_PER_CHALLENGE : 5) : 0;
+  if (xp > 0) logToday(state, null, xp);
+  saveState(state);
+  return xp;
 }
 
 // Saves first-visit setup choices, like { dailyGoal: 30 } or { onboarded: true }.

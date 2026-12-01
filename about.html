@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script>document.documentElement.classList.add("js");</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="js/ripple-transition.js"></script>
+  <title>About Flare | Flare Academy</title>
+  <meta name="description" content="Who Flare Academy is for, what you learn, how lessons work, the four Ds, Ember, and how the site is built.">
+  <!-- Link previews (Open Graph): the picture and words a chat app or social site shows for a shared link.
+       The image path is relative; make it a full address once the site has its final, team-ID-only URL. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Flare Academy">
+  <meta property="og:title" content="About Flare | Flare Academy">
+  <meta property="og:description" content="Who Flare Academy is for, what you learn, how lessons work, the four Ds, Ember, and how the site is built.">
+  <meta property="og:image" content="assets/brand/social-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Flare Academy: Learn AI. Think critically. Take responsibility.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/brand/favicon-64.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/brand/touch-icon-180.png">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/lesson.css">
+  <link rel="stylesheet" href="css/phoenix.css">
+  <link rel="stylesheet" href="css/about.css">
+  <script src="js/config.js" defer></script>
+  <script src="js/curriculum.js" defer></script>
+  <script src="js/sources.js" defer></script>
+  <script src="js/content/m1-foundations.js" defer></script>
+  <script src="js/content/m2-framework.js" defer></script>
+  <script src="js/content/m3-delegation.js" defer></script>
+  <script src="js/content/m4-description.js" defer></script>
+  <script src="js/content/m5-discernment.js" defer></script>
+  <script src="js/content/m6-diligence.js" defer></script>
+  <script src="js/content/m7-frontier.js" defer></script>
+  <script src="js/storage.js" defer></script>
+  <script src="js/progress.js" defer></script>
+  <script src="js/fx.js" defer></script>
+  <script src="js/ember-art.js" defer></script>
+  <script src="js/phoenix.js" defer></script>
+  <script src="js/icons.js" defer></script>
+  <script src="js/app.js" defer></script>
+  <script src="js/about-page.js" defer></script>
+</head>
+<body data-page="about">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header" id="site-header"></header>
+
+  <!-- DRAFT: drafted with Claude Code (AI) for our team; we rewrite this page in our own words before we submit. -->
+  <main class="site-main about" id="main" tabindex="-1">
+    <section class="about-head" aria-labelledby="page-title">
+      <h1 id="page-title">About Flare</h1>
+      <p class="about-lead">Flare Academy is a free course for high school students, grades 9 to 12, on using AI well: how it works, how to ask it for help, how to check what it gives back, and how to use it honestly.</p>
+      <p class="about-facts" id="about-facts">Every unit, lesson and quiz is open without an account.</p>
+      <p class="about-updated">Last updated <time datetime="2026-11-30">30 November 2026</time></p>   <!-- change this date whenever the page changes -->
+      <div class="about-actions">
+        <a class="button button-primary" href="learn.html">Start learning</a>
+        <a class="button button-quiet" href="references.html">Sources and credits</a>
+      </div>
+    </section>
+
+    <section class="about-section" aria-labelledby="purpose-title">
+      <h2 id="purpose-title">Why Flare exists</h2>
+      <p>Chatbots already show up in homework, essays and group projects. Most students are never shown what is happening inside one, when to trust its answer, or where the line is between getting help and handing in work that isn’t theirs.</p>
+      <p>Flare is our team’s answer to that. It is a student project for the TSA Webmaster event, and it has four goals for you:</p>
+      <ul class="about-goals">
+        <li><strong>Understand AI</strong> well enough to explain how a chatbot writes an answer and why it can be wrong.</li>
+        <li><strong>Ask for help well</strong>: give AI a clear goal, the right context and a format, then improve the request.</li>
+        <li><strong>Check what comes back</strong> before you trust it, quote it or turn it in.</li>
+        <li><strong>Use AI responsibly</strong>: protect private information, be honest about AI help and keep the thinking yours.</li>
+      </ul>
+    </section>
+
+    <section class="about-section" aria-labelledby="approach-title">
+      <h2 id="approach-title">How you learn here</h2>
+      <p>Every lesson is built around one moment where a common belief about AI turns out to be wrong. You make a guess first, try it for yourself, then see what really happens.</p>
+      <ul class="about-ways" id="about-ways">
+        <li data-icon="lesson"><strong>Short explanations</strong><span>One idea per lesson, about <span data-about="minutes">10</span> minutes each, with diagrams instead of walls of text.</span></li>
+        <li data-icon="pencil"><strong>Real school situations</strong><span>Homework, essays, group projects and studying for tests.</span></li>
+        <li data-icon="activity"><strong>Hands-on practice</strong><span>Guess the next word, compare two answers, spot the claim that isn’t backed up, or train a simple sorter yourself.</span></li>
+        <li data-icon="chat"><strong>Feedback on every answer</strong><span>Every quiz choice explains why it’s right or not quite, and Ember says what to notice.</span></li>
+      </ul>
+    </section>
+
+    <section class="about-section" aria-labelledby="ds-title">
+      <h2 id="ds-title">The four Ds</h2>
+      <p>The heart of the course is four skills for working with AI. Unit 2 introduces them, and Units 3 to 6 each practice one.</p>
+      <ul class="about-ds" id="about-ds">
+        <li data-unit-id="delegation"><strong>Delegation</strong><span>Deciding what work to give AI, what to keep doing yourself, and which tool fits the job.</span></li>
+        <li data-unit-id="description"><strong>Description</strong><span>Telling AI clearly what you want: the goal, the context, the format and an example.</span></li>
+        <li data-unit-id="discernment"><strong>Discernment</strong><span>Judging what AI gives back: is it accurate, does it make sense, and is it what you asked for?</span></li>
+        <li data-unit-id="diligence"><strong>Diligence</strong><span>Using AI responsibly: honesty about AI help, privacy, and owning the final work.</span></li>
+      </ul>
+      <p class="about-credit">The four Ds come from the AI Fluency Framework by Rick Dakan and Joseph Feller with Anthropic (2025), used under the <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="noopener">CC BY-NC-SA 4.0</a> license. We rewrote it for high school students; see <a href="references.html#licenses-title">Licenses</a>.</p>
+    </section>
+
+    <section class="about-section" aria-labelledby="ember-title">
+      <h2 id="ember-title">How Ember guides you</h2>
+      <p>Ember is a small phoenix who learns beside you. Ember points out what to notice on each card, reacts to your answers and cheers when you finish. Every line Ember says was written by our team ahead of time: Ember is scripted, not a chatbot.</p>
+      <p>Ember is also how you see your progress. Ember grows through five stages as you earn XP:</p>
+      <ol class="about-stages" id="about-stages">
+        <li>Spark</li>
+        <li>Hatchling</li>
+        <li>Fledgling</li>
+        <li>Firebird</li>
+        <li>Phoenix</li>
+      </ol>
+      <p class="about-credit">Ember’s artwork was made by our team with an AI image tool; the <a href="references.html#assets-title">credits</a> say how.</p>
+    </section>
+
+    <section class="about-section" aria-labelledby="works-title">
+      <h2 id="works-title">How the site works</h2>
+      <dl class="about-works">
+        <div><dt>HTML</dt><dd>The structure of every page: the headings, lessons, buttons and links.</dd></div>
+        <div><dt>CSS</dt><dd>The look: the evening sky, the colours, the layout on phones and computers, and the gentle motion.</dd></div>
+        <div><dt>JavaScript</dt><dd>What happens when you act: lessons, quizzes, the practice activities, XP and Ember.</dd></div>
+        <div><dt>Your progress</dt><dd>Saved only in your own browser, as one small record. There are no accounts, and nothing is sent anywhere. <a href="help.html">Help</a> explains how to keep or clear it.</dd></div>
+        <div><dt>Hosting</dt><dd>GitHub Pages serves the files, and Git keeps every version.</dd></div>
+        <div><dt>No live AI</dt><dd>Nothing on the site runs AI. Any made-up AI answer is labeled as a practice example written by our team.</dd></div>
+      </dl>
+    </section>
+
+    <section class="about-section about-close" aria-labelledby="close-title">
+      <h2 id="close-title">Ready to start?</h2>
+      <p>Ember asks three quick questions, then suggests where to begin.</p>
+      <div class="about-actions">
+        <a class="button button-primary" href="learn.html">Start learning</a>
+        <a class="button button-quiet" href="references.html">Sources and credits</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="site-footer"></footer>
+  <div class="toast-region" id="toast-region" aria-live="polite"></div>
+  <noscript><p class="notice">Flare Academy needs JavaScript for lessons and saved progress.</p></noscript>
+</body>
+</html>
